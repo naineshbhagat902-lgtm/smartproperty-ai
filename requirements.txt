@@ -4,4 +4,4 @@ matplotlib>=3.9
 plotly>=5.24
 scikit-learn>=1.6
 edge-tts>=7.0
-mcp>=1.9
+mcp>=1.28,<2
