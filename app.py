@@ -1554,15 +1554,59 @@ with st.container(border=True):
             if parsed_voice.get("max_budget") is not None:
                 st.session_state["global_search_max_budget"] = max(0, parsed_voice["max_budget"])
             if parsed_voice.get("city"):
-                st.session_state["_voice_search_notice"] = (
-                    f'Voice search filled the filters for {parsed_voice["city"]}. '
-                    "Review the values and press Search Properties."
+                _voice_city = parsed_voice["city"]
+                _voice_budget = parsed_voice.get("max_budget")
+                _voice_budget_text = (
+                    f"a budget of around {int(_voice_budget)} lakh rupees"
+                    if _voice_budget is not None else "your requested budget"
                 )
+                _voice_reply = (
+                    f"Absolutely! I'll look for properties in {_voice_city} with "
+                    f"{_voice_budget_text}. I've updated your search filters and I'm "
+                    "starting the property search now."
+                )
+                st.session_state["_voice_search_notice"] = _voice_reply
+                # Run the actual property search on the next Streamlit pass.
+                st.session_state["_voice_auto_search"] = True
+                _search_language = str(voice_search_event.get("language") or "en-IN")
+                _search_gender = str(voice_search_event.get("gender") or "female")
+                _search_voices = {
+                    "en-IN": {"female": "en-IN-NeerjaNeural", "male": "en-IN-PrabhatNeural"},
+                    "hi-IN": {"female": "hi-IN-SwaraNeural", "male": "hi-IN-MadhurNeural"},
+                    "mr-IN": {"female": "mr-IN-AarohiNeural", "male": "mr-IN-ManoharNeural"},
+                }
+                _search_voice = _search_voices.get(
+                    _search_language, _search_voices["en-IN"]
+                ).get(_search_gender, "en-IN-NeerjaNeural")
+                st.session_state["_voice_search_voice_name"] = _search_voice
+                try:
+                    st.session_state["voice_natural_audio"] = _make_natural_voice_audio(
+                        _voice_reply, _search_voice
+                    )
+                    st.session_state["voice_natural_audio_label"] = "Voice search response"
+                    st.session_state["voice_natural_audio_autoplay"] = True
+                except Exception as _voice_error:
+                    st.session_state["voice_natural_audio_error"] = str(_voice_error)[:220]
             else:
-                st.session_state["_voice_search_notice"] = (
-                    "I heard: " + transcript + ". I could not confidently identify a city. "
-                    "Please enter the Indian city or locality manually, then press Search Properties."
+                _voice_reply = (
+                    "I heard your request, but I couldn't identify the city. "
+                    "Please say the Indian city or locality, and I'll search for you."
                 )
+                st.session_state["_voice_search_notice"] = _voice_reply
+                _search_language = str(voice_search_event.get("language") or "en-IN")
+                _search_voices = {
+                    "en-IN": "en-IN-NeerjaNeural",
+                    "hi-IN": "hi-IN-SwaraNeural",
+                    "mr-IN": "mr-IN-AarohiNeural",
+                }
+                try:
+                    st.session_state["voice_natural_audio"] = _make_natural_voice_audio(
+                        _voice_reply, _search_voices.get(_search_language, "en-IN-NeerjaNeural")
+                    )
+                    st.session_state["voice_natural_audio_label"] = "Voice assistant response"
+                    st.session_state["voice_natural_audio_autoplay"] = True
+                except Exception as _voice_error:
+                    st.session_state["voice_natural_audio_error"] = str(_voice_error)[:220]
             st.rerun()
 
     if st.session_state.get("_voice_search_notice"):
@@ -1594,12 +1638,13 @@ with st.container(border=True):
         live_bhk = st.selectbox("Bedrooms", ["Any", "1", "2", "3", "4", "5"], key="global_search_bedrooms")
     with filter_col4:
         live_result_count = st.selectbox("Results to show", [5, 10, 20, 30, 50], index=1, key="global_search_result_count")
+    _voice_triggered_search = st.session_state.pop("_voice_auto_search", False)
     run_live_search = st.button(
         "🔎 Search Properties",
         type="primary",
         use_container_width=True,
         key="run_unified_property_search"
-    )
+    ) or _voice_triggered_search
 
     if run_live_search:
         if not live_city:
@@ -1663,6 +1708,28 @@ with st.container(border=True):
                         f"Found {len(live_rows)} unique {live_search_type.lower()} result(s) "
                         f"for {display_location}. Showing up to {len(live_rows)}."
                     )
+                    if _voice_triggered_search:
+                        _spoken_listings = st.session_state.get("voice_last_results", [])[:3]
+                        _spoken_details = " ".join(
+                            f"Option {i}: {item.get('title', 'Property listing')}, "
+                            f"{item.get('place', display_location)}, priced at "
+                            f"{item.get('price', 'price not supplied')}."
+                            for i, item in enumerate(_spoken_listings, start=1)
+                        )
+                        _results_reply = (
+                            f"Great news! I found {len(live_rows)} matching properties "
+                            f"in {display_location}. Your property options are ready. "
+                            + (_spoken_details if _spoken_details else "You can review the property cards on your screen.")
+                        )
+                        try:
+                            st.session_state["voice_natural_audio"] = _make_natural_voice_audio(
+                                _results_reply,
+                                st.session_state.get("_voice_search_voice_name", "en-IN-NeerjaNeural")
+                            )
+                            st.session_state["voice_natural_audio_label"] = "Your property search results"
+                            st.session_state["voice_natural_audio_autoplay"] = True
+                        except Exception as _voice_error:
+                            st.session_state["voice_natural_audio_error"] = str(_voice_error)[:220]
                     for row_start in range(0, len(live_rows), 2):
                         card_cols = st.columns(2)
                         for card_col, item in zip(card_cols, live_rows[row_start:row_start + 2]):
@@ -1866,6 +1933,20 @@ with st.container(border=True):
                                     st.rerun()
                                 st.divider()
                 else:
+                    if _voice_triggered_search:
+                        _no_results_reply = (
+                            f"I couldn't find matching properties in {display_location} "
+                            "with those filters. We can try a nearby locality or a wider budget."
+                        )
+                        try:
+                            st.session_state["voice_natural_audio"] = _make_natural_voice_audio(
+                                _no_results_reply,
+                                st.session_state.get("_voice_search_voice_name", "en-IN-NeerjaNeural")
+                            )
+                            st.session_state["voice_natural_audio_label"] = "Property search update"
+                            st.session_state["voice_natural_audio_autoplay"] = True
+                        except Exception as _voice_error:
+                            st.session_state["voice_natural_audio_error"] = str(_voice_error)[:220]
                     api_message = (
                         live_payload.get("message") or live_payload.get("note")
                         if isinstance(live_payload, dict) else None
@@ -3391,6 +3472,17 @@ if isinstance(_voice_assistant_event, dict):
         if _event_type == "assistant_question" and _voice_question:
             st.session_state["voice_assistant_question"] = _voice_question
             st.session_state["voice_assistant_answer"] = _build_voice_assistant_answer(_voice_question)
+            # Automatically speak every conversational answer; no second
+            # "read aloud" action is required from the user.
+            try:
+                with st.spinner("Preparing your spoken response…"):
+                    st.session_state["voice_natural_audio"] = _make_natural_voice_audio(
+                        st.session_state["voice_assistant_answer"], _voice_name
+                    )
+                st.session_state["voice_natural_audio_label"] = "AI assistant response"
+                st.session_state["voice_natural_audio_autoplay"] = True
+            except Exception as _voice_error:
+                st.session_state["voice_natural_audio_error"] = str(_voice_error)[:220]
             st.rerun()
 
         _speech_text = ""
@@ -3420,14 +3512,23 @@ if isinstance(_voice_assistant_event, dict):
 if st.session_state.get("voice_natural_audio"):
     st.markdown("#### 🔊 Natural AI voice playback")
     st.caption(st.session_state.get("voice_natural_audio_label", "SmartProperty AI voice-over"))
-    st.audio(st.session_state["voice_natural_audio"], format="audio/mp3")
+    st.audio(
+        st.session_state["voice_natural_audio"],
+        format="audio/mp3",
+        autoplay=st.session_state.pop("voice_natural_audio_autoplay", False),
+    )
+    if st.session_state.get("voice_natural_audio_error"):
+        st.warning(
+            "The text response is ready, but voice playback could not be prepared: "
+            + st.session_state.pop("voice_natural_audio_error")
+        )
     if st.button("Clear generated audio", key="clear_natural_voice_audio"):
         st.session_state.pop("voice_natural_audio", None)
         st.session_state.pop("voice_natural_audio_label", None)
         st.rerun()
 
 st.caption(
-    "Voice search uses your browser microphone. Spoken answers use a natural neural voice. "
-    "The generated audio is created when you press a read-aloud button; playback is provided "
-    "as a single audio track to avoid the pauses and interruptions of browser speech synthesis."
+    "Voice search listens through your browser microphone. SmartProperty AI now replies "
+    "with a natural neural voice automatically, alongside the written response. "
+    "Your browser may require audio permission or a playback tap if autoplay is restricted."
 )
