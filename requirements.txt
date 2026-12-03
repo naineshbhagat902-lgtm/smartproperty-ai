@@ -1,5 +1,7 @@
-streamlit>=1.40.0
-PyMuPDF>=1.24.0
-pytesseract>=0.3.10
-Pillow>=10.0.0
-openai>=1.40.0
+streamlit>=1.40
+pandas>=2.2
+matplotlib>=3.9
+plotly>=5.24
+scikit-learn>=1.6
+edge-tts>=7.0
+mcp>=1.9
