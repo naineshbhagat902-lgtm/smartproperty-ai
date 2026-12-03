@@ -185,3 +185,16 @@ The vision is to explore smarter ways of understanding real estate through techn
 <p align="center">
   <sub>© SmartProperty AI | Educational Project</sub>
 </p>
+
+## Voice Studio update
+
+The main India property-search panel now includes the voice experience: 
+
+- Search by microphone in English (India), Hindi, or Marathi.
+- Select one of five original character styles: Bollywood narrator, Funny comedy, Cricket commentator, Luxury property agent, or Royal judge.
+- Choose a natural female or male Indian neural voice.
+- Type or speak follow-up requests such as “Show cheaper options” or “What about Navi Mumbai?” in the same panel.
+- The app speaks its response and can read out the matching search results.
+
+The Bollywood narrator is an original dramatic style, not an imitation or clone of a real celebrity. Voice generation uses the Edge neural TTS service through `edge-tts`; microphone recognition uses the browser Speech Recognition API (Chrome or Edge is recommended). Browser microphone permission and audio playback policies apply.
+
