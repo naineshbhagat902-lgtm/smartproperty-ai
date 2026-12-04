@@ -73,6 +73,110 @@ html, body {
     width: 100%;
   }
 }
+
+.voice-pack-store {
+  margin: 8px 0 10px;
+  padding: 12px;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 16px;
+  background: rgba(255,255,255,.46);
+  box-shadow: 0 8px 24px rgba(55,85,130,.07);
+}
+
+.store-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  margin-bottom:9px;
+  font-size:13px;
+  font-weight:800;
+  color:#203d63;
+}
+
+.store-heading small {
+  font-size:10px;
+  color:#6c7f99;
+  font-weight:600;
+}
+
+.pack-grid {
+  display:grid;
+  grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:7px;
+}
+
+.pack-card {
+  min-width:0;
+  min-height:77px;
+  padding:8px 5px;
+  border:1px solid rgba(125,155,195,.25);
+  border-radius:12px;
+  background:rgba(255,255,255,.72);
+  color:#244365;
+  text-align:center;
+  cursor:pointer;
+  font:600 11px Inter,sans-serif;
+}
+
+.pack-card .pack-icon {
+  display:block;
+  font-size:20px;
+  margin-bottom:4px;
+}
+
+.pack-card .pack-name {
+  display:block;
+  line-height:1.15;
+}
+
+.pack-card .pack-state {
+  display:block;
+  margin-top:5px;
+  font-size:9px;
+  color:#7386a0;
+}
+
+.pack-card.selected {
+  border:2px solid #648fe8;
+  background:linear-gradient(145deg,#edf5ff,#f3efff);
+  padding:7px 4px;
+}
+
+.pack-card.equipped .pack-state {
+  color:#16845b;
+  font-weight:800;
+}
+
+.pack-actions {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-top:9px;
+}
+
+#equipPack {
+  min-height:32px;
+  padding:7px 12px;
+  border:0;
+  border-radius:9px;
+  color:white;
+  background:linear-gradient(110deg,#426fca,#755ac8);
+  font-size:11px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+#packDescription {
+  color:#647b98;
+  font-size:10px;
+  line-height:1.35;
+}
+
+@media(max-width:520px) {
+  .pack-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+}
 </style>
 </head>
 
@@ -86,17 +190,10 @@ html, body {
     <option value="mr-IN">मराठी</option>
   </select>
 
-  <select id="personality" aria-label="Voice personality">
-    <option value="bollywood">🎬 Bollywood narrator</option>
-    <option value="comedy">😂 Funny comedy</option>
-    <option value="cricket">🏏 Cricket commentator</option>
-    <option value="luxury_agent" selected>🏡 Luxury property agent</option>
-    <option value="royal_judge">⚖️ Royal judge</option>
-  </select>
-
-  <select id="gender" aria-label="Voice gender">
-    <option value="female">Female voice</option>
-    <option value="male">Male voice</option>
+  <select id="gender" aria-label="Voice identity">
+    <option value="auto" selected>Pack's voice</option>
+    <option value="female">Female override</option>
+    <option value="male">Male override</option>
   </select>
 
   <button id="listen" type="button">
@@ -104,6 +201,18 @@ html, body {
   </button>
 
 </div>
+
+<section class="voice-pack-store" aria-label="Voice pack store">
+  <div class="store-heading">
+    <span>🎮 VOICE PACK STORE</span>
+    <small>Free voice styles · Equip one pack</small>
+  </div>
+  <div id="packGrid" class="pack-grid"></div>
+  <div class="pack-actions">
+    <span id="packDescription">Choose a pack to preview its style.</span>
+    <button id="equipPack" type="button">Equip Pack</button>
+  </div>
+</section>
 
 <div id="status" role="status" aria-live="polite">
   Voice search ready.
@@ -113,12 +222,76 @@ html, body {
 (function() {
 
   const language = document.getElementById('language');
-  const personality = document.getElementById('personality');
   const gender = document.getElementById('gender');
   const listen = document.getElementById('listen');
   const status = document.getElementById('status');
+  const packGrid = document.getElementById('packGrid');
+  const equipPack = document.getElementById('equipPack');
+  const packDescription = document.getElementById('packDescription');
 
+  const packs = {
+    bollywood: {
+      name: 'Bollywood', icon: '🎬',
+      description: 'Deep, slow, cinematic narrator delivery.'
+    },
+    comedy: {
+      name: 'Comedy', icon: '😂',
+      description: 'Playful, expressive and quick comic delivery.'
+    },
+    cricket: {
+      name: 'Cricket', icon: '🏏',
+      description: 'Fast, energetic sports-commentary delivery.'
+    },
+    luxury_agent: {
+      name: 'Luxury', icon: '🏡',
+      description: 'Smooth, calm and premium property-agent delivery.'
+    },
+    royal_judge: {
+      name: 'Royal Judge', icon: '⚖️',
+      description: 'Deep, measured and authoritative delivery.'
+    }
+  };
+
+  let activePack = 'luxury_agent';
+  let selectedPack = activePack;
   let recognition = null;
+
+  function renderPackStore() {
+    packGrid.innerHTML = Object.keys(packs).map(key => {
+      const pack = packs[key];
+      const selected = key === selectedPack ? ' selected' : '';
+      const equipped = key === activePack ? ' equipped' : '';
+      const state = key === activePack ? '✓ EQUIPPED' :
+                    key === selectedPack ? 'SELECTED' : 'VOICE PACK';
+      return `<button type="button" class="pack-card${selected}${equipped}" data-pack="${key}">
+        <span class="pack-icon">${pack.icon}</span>
+        <span class="pack-name">${pack.name}</span>
+        <span class="pack-state">${state}</span>
+      </button>`;
+    }).join('');
+    packDescription.textContent = packs[selectedPack].description;
+    equipPack.textContent = selectedPack === activePack ? 'Equipped ✓' : 'Equip Pack';
+  }
+
+  packGrid.addEventListener('click', function(event) {
+    const card = event.target.closest('[data-pack]');
+    if (!card) return;
+    selectedPack = card.getAttribute('data-pack');
+    renderPackStore();
+  });
+
+  equipPack.addEventListener('click', function() {
+    activePack = selectedPack;
+    renderPackStore();
+    status.textContent = packs[activePack].name + ' voice pack equipped.';
+    send({
+      type: 'voice_pack_equipped',
+      personality: activePack,
+      event_id: String(Date.now()) + '-' + Math.random().toString(16).slice(2)
+    });
+  });
+
+  renderPackStore();
 
   function send(value) {
     window.parent.postMessage({
@@ -191,7 +364,7 @@ html, body {
         transcript: transcript,
         language: language.value,
         gender: gender.value,
-        personality: personality.value,
+        personality: activePack,
         event_id: String(Date.now()) + '-' +
           Math.random().toString(16).slice(2)
       });
@@ -239,6 +412,11 @@ html, body {
 
       if (args.voice_status) {
         status.textContent = args.voice_status;
+      }
+      if (args.selected_pack && packs[args.selected_pack]) {
+        activePack = args.selected_pack;
+        selectedPack = args.selected_pack;
+        renderPackStore();
       }
 
       resize();
