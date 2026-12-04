@@ -527,12 +527,14 @@ def _make_natural_voice_audio(text, voice_name, personality="luxury_agent"):
     import edge_tts
 
     async def _render():
+        # Edge TTS uses the selected neural voice identity; these prosody
+        # presets make each original character noticeably different.
         style_settings = {
-            "bollywood": ("-9%", "+2Hz"),
-            "comedy": ("+7%", "+3Hz"),
-            "cricket": ("+12%", "+2Hz"),
-            "luxury_agent": ("-7%", "-1Hz"),
-            "royal_judge": ("-12%", "-2Hz"),
+            "bollywood": ("-16%", "+5Hz"),
+            "comedy": ("+13%", "+5Hz"),
+            "cricket": ("+19%", "+4Hz"),
+            "luxury_agent": ("-10%", "-2Hz"),
+            "royal_judge": ("-18%", "-4Hz"),
         }
         rate, pitch = style_settings.get(str(personality), style_settings["luxury_agent"])
         communicate = edge_tts.Communicate(
@@ -548,6 +550,65 @@ def _make_natural_voice_audio(text, voice_name, personality="luxury_agent"):
         return b"".join(audio_parts)
 
     return asyncio.run(_render())
+
+
+def _play_voice_audio(audio_bytes, spoken_text, language="en-IN",
+                      gender="female", personality="luxury_agent"):
+    """Play generated MP3 without showing a player; use browser TTS if autoplay fails."""
+    import base64
+    audio_b64 = base64.b64encode(audio_bytes).decode("ascii")
+    safe_text = json.dumps(str(spoken_text or ""), ensure_ascii=False)
+    safe_language = json.dumps(str(language or "en-IN"))
+    safe_gender = json.dumps(str(gender or "female"))
+    safe_personality = json.dumps(str(personality or "luxury_agent"))
+    st.components.v1.html(
+        f"""
+        <audio id="smartproperty-auto-voice" autoplay playsinline
+               style="display:none"
+               src="data:audio/mp3;base64,{audio_b64}"></audio>
+        <script>
+        (() => {{
+          const audio = document.getElementById("smartproperty-auto-voice");
+          const text = {safe_text};
+          const lang = {safe_language};
+          const gender = {safe_gender};
+          const style = {safe_personality};
+          const speakFallback = () => {{
+            if (!("speechSynthesis" in window) || !text) return;
+            window.speechSynthesis.cancel();
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = lang;
+            const presets = {{
+              bollywood: [0.82, 1.18],
+              comedy: [1.12, 1.15],
+              cricket: [1.20, 1.12],
+              luxury_agent: [0.90, 0.96],
+              royal_judge: [0.80, 0.88]
+            }};
+            const preset = presets[style] || presets.luxury_agent;
+            utterance.rate = preset[0];
+            utterance.pitch = preset[1];
+            const voices = window.speechSynthesis.getVoices();
+            const langPrefix = lang.split("-")[0].toLowerCase();
+            const matching = voices.filter(v =>
+              (v.lang || "").toLowerCase().startsWith(langPrefix)
+            );
+            const genderWords = gender === "male"
+              ? ["male", "man", "prabhat", "madhur", "manohar"]
+              : ["female", "woman", "neerja", "swara", "aarohi"];
+            const preferred = matching.find(v =>
+              genderWords.some(word => v.name.toLowerCase().includes(word))
+            );
+            if (preferred) utterance.voice = preferred;
+            window.speechSynthesis.speak(utterance);
+          }};
+          audio.play().catch(() => speakFallback());
+          audio.addEventListener("error", speakFallback, {{ once: true }});
+        }})();
+        </script>
+        """,
+        height=0,
+    )
 
 
 def _voice_personality_text(text, personality, language="en-IN"):
@@ -1640,14 +1701,8 @@ with st.container(border=True):
                 st.session_state["_voice_search_voice_name"] = _search_voice
                 st.session_state["_voice_search_personality"] = _personality
                 st.session_state["_voice_search_language"] = _search_language
-                try:
-                    st.session_state["voice_natural_audio"] = _make_natural_voice_audio(
-                        _voice_reply, _search_voice, _personality
-                    )
-                    st.session_state["voice_natural_audio_label"] = "Voice search response"
-                    st.session_state["voice_natural_audio_autoplay"] = True
-                except Exception as _voice_error:
-                    st.session_state["voice_natural_audio_error"] = str(_voice_error)[:220]
+                # Speak once, after the matching property results are ready.
+                st.session_state["_voice_search_gender"] = _search_gender
             else:
                 _voice_reply = (
                     "I heard your request, but I couldn't identify the city. "
@@ -1656,20 +1711,24 @@ with st.container(border=True):
                 _search_language = str(voice_search_event.get("language") or "en-IN")
                 _voice_reply = _voice_personality_text(_voice_reply, voice_search_event.get("personality"), _search_language)
                 st.session_state["_voice_search_notice"] = _voice_reply
-                _search_voices = {
-                    "en-IN": "en-IN-NeerjaNeural",
-                    "hi-IN": "hi-IN-SwaraNeural",
-                    "mr-IN": "mr-IN-AarohiNeural",
+                _voice_targets = {
+                    "en-IN": {"female": "en-IN-NeerjaNeural", "male": "en-IN-PrabhatNeural"},
+                    "hi-IN": {"female": "hi-IN-SwaraNeural", "male": "hi-IN-MadhurNeural"},
+                    "mr-IN": {"female": "mr-IN-AarohiNeural", "male": "mr-IN-ManoharNeural"},
                 }
+                _gender = str(voice_search_event.get("gender") or "female")
+                _voice_name = _voice_targets.get(_search_language, _voice_targets["en-IN"]).get(_gender, "en-IN-NeerjaNeural")
                 try:
-                    st.session_state["voice_natural_audio"] = _make_natural_voice_audio(
-                        _voice_reply, _search_voices.get(_search_language, "en-IN-NeerjaNeural"),
+                    _clarification_audio = _make_natural_voice_audio(
+                        _voice_reply, _voice_name,
                         voice_search_event.get("personality", "luxury_agent")
                     )
-                    st.session_state["voice_natural_audio_label"] = "Voice assistant response"
-                    st.session_state["voice_natural_audio_autoplay"] = True
+                    _play_voice_audio(
+                        _clarification_audio, _voice_reply, _search_language,
+                        _gender, voice_search_event.get("personality", "luxury_agent")
+                    )
                 except Exception as _voice_error:
-                    st.session_state["voice_natural_audio_error"] = str(_voice_error)[:220]
+                    st.warning("Voice could not be generated. Check that edge-tts is installed in requirements.txt.")
             st.rerun()
 
     # Conversational follow-ups live beside the main property search.
@@ -1701,6 +1760,9 @@ with st.container(border=True):
                 "mr-IN": {"female": "mr-IN-AarohiNeural", "male": "mr-IN-ManoharNeural"},
             }
             _gender = str(voice_search_event.get("gender") or "female")
+            st.session_state["_voice_search_gender"] = _gender
+            st.session_state["_voice_search_language"] = _lang
+            st.session_state["_voice_search_personality"] = _style
             _voice_name = _voice_targets.get(_lang, _voice_targets["en-IN"]).get(_gender, "en-IN-NeerjaNeural")
             try:
                 st.session_state["voice_natural_audio"] = _make_natural_voice_audio(_answer, _voice_name, _style)
@@ -1711,19 +1773,21 @@ with st.container(border=True):
             st.session_state["_voice_assistant_event_id"] = str(voice_search_event.get("event_id") or "")
             st.rerun()
 
-    # Voice replies are played automatically without rendering a separate audio player.
+    # Automatically play a follow-up response without showing an audio player.
     if st.session_state.get("voice_natural_audio"):
-        import base64
-        _audio_b64 = base64.b64encode(st.session_state.pop("voice_natural_audio")).decode("ascii")
-        st.components.v1.html(
-            f'<audio autoplay playsinline style="display:none" '
-            f'src="data:audio/mp3;base64,{_audio_b64}"></audio>',
-            height=0,
+        _queued_audio = st.session_state.pop("voice_natural_audio")
+        _queued_text = st.session_state.pop("voice_assistant_answer", "")
+        _queued_lang = st.session_state.get("_voice_search_language", "en-IN")
+        _queued_gender = st.session_state.get("_voice_search_gender", "female")
+        _queued_style = st.session_state.get("_voice_search_personality", "luxury_agent")
+        _play_voice_audio(
+            _queued_audio, _queued_text, _queued_lang,
+            _queued_gender, _queued_style
         )
         st.session_state.pop("voice_natural_audio_label", None)
         st.session_state.pop("voice_natural_audio_autoplay", None)
     if st.session_state.get("voice_natural_audio_error"):
-        st.caption("Voice response could not be prepared. Please try again.")
+        st.caption("Voice response could not be prepared. Check edge-tts in requirements.txt.")
         st.session_state.pop("voice_natural_audio_error", None)
 
     search_col1, search_col2 = st.columns([1.5, 1])
@@ -1837,20 +1901,27 @@ with st.container(border=True):
                             _results_reply = (f"छान! {display_location} मध्ये {len(live_rows)} प्रॉपर्टी पर्याय मिळाले आहेत. तुमचे पर्याय तयार आहेत. " + (_spoken_details if _spoken_details else "तुम्ही स्क्रीनवर प्रॉपर्टी कार्ड पाहू शकता."))
                         else:
                             _results_reply = (f"Great news! I found {len(live_rows)} matching properties in {display_location}. Your property options are ready. " + (_spoken_details if _spoken_details else "You can review the property cards on your screen."))
+                        _results_reply = _voice_personality_text(
+                            _results_reply,
+                            st.session_state.get("_voice_search_personality", "luxury_agent"),
+                            _result_language
+                        )
                         try:
                             _results_audio = _make_natural_voice_audio(
                                 _results_reply,
                                 st.session_state.get("_voice_search_voice_name", "en-IN-NeerjaNeural"),
                                 st.session_state.get("_voice_search_personality", "luxury_agent")
                             )
-                            import base64
-                            _results_b64 = base64.b64encode(_results_audio).decode("ascii")
-                            st.components.v1.html(
-                                f'<audio autoplay playsinline style="display:none" src="data:audio/mp3;base64,{_results_b64}"></audio>',
-                                height=0,
+                            _play_voice_audio(
+                                _results_audio, _results_reply, _result_language,
+                                st.session_state.get("_voice_search_gender", "female"),
+                                st.session_state.get("_voice_search_personality", "luxury_agent")
                             )
                         except Exception as _voice_error:
-                            st.session_state["voice_natural_audio_error"] = str(_voice_error)[:220]
+                            st.warning(
+                                "Voice could not be generated. Add edge-tts to requirements.txt "
+                                f"and redeploy. Details: {str(_voice_error)[:160]}"
+                            )
                     for row_start in range(0, len(live_rows), 2):
                         card_cols = st.columns(2)
                         for card_col, item in zip(card_cols, live_rows[row_start:row_start + 2]):
@@ -2055,9 +2126,26 @@ with st.container(border=True):
                                 st.divider()
                 else:
                     if _voice_triggered_search:
-                        _no_results_reply = (
-                            f"I couldn't find matching properties in {display_location} "
-                            "with those filters. We can try a nearby locality or a wider budget."
+                        _result_language = st.session_state.get("_voice_search_language", "en-IN")
+                        if _result_language == "hi-IN":
+                            _no_results_reply = (
+                                f"{display_location} में इन फ़िल्टर के साथ प्रॉपर्टी नहीं मिली। "
+                                "हम पास की लोकेशन या थोड़ा बड़ा बजट आज़मा सकते हैं।"
+                            )
+                        elif _result_language == "mr-IN":
+                            _no_results_reply = (
+                                f"{display_location} मध्ये या फिल्टर्सनुसार प्रॉपर्टी सापडली नाही. "
+                                "आपण जवळची जागा किंवा थोडे मोठे बजेट वापरून पाहू शकतो."
+                            )
+                        else:
+                            _no_results_reply = (
+                                f"I couldn't find matching properties in {display_location} "
+                                "with those filters. We can try a nearby locality or a wider budget."
+                            )
+                        _no_results_reply = _voice_personality_text(
+                            _no_results_reply,
+                            st.session_state.get("_voice_search_personality", "luxury_agent"),
+                            _result_language
                         )
                         try:
                             _no_results_audio = _make_natural_voice_audio(
@@ -2065,14 +2153,17 @@ with st.container(border=True):
                                 st.session_state.get("_voice_search_voice_name", "en-IN-NeerjaNeural"),
                                 st.session_state.get("_voice_search_personality", "luxury_agent")
                             )
-                            import base64
-                            _no_results_b64 = base64.b64encode(_no_results_audio).decode("ascii")
-                            st.components.v1.html(
-                                f'<audio autoplay playsinline style="display:none" src="data:audio/mp3;base64,{_no_results_b64}"></audio>',
-                                height=0,
+                            _play_voice_audio(
+                                _no_results_audio, _no_results_reply,
+                                _result_language,
+                                st.session_state.get("_voice_search_gender", "female"),
+                                st.session_state.get("_voice_search_personality", "luxury_agent")
                             )
                         except Exception as _voice_error:
-                            st.session_state["voice_natural_audio_error"] = str(_voice_error)[:220]
+                            st.warning(
+                                "Voice could not be generated. Add edge-tts to requirements.txt "
+                                f"and redeploy. Details: {str(_voice_error)[:160]}"
+                            )
                     api_message = (
                         live_payload.get("message") or live_payload.get("note")
                         if isinstance(live_payload, dict) else None
