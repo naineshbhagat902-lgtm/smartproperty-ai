@@ -1247,6 +1247,47 @@ button[kind]:active,[data-testid="stBaseButton"]:active {
   *,*:before,*:after {scroll-behavior:auto !important;transition:none !important;animation:none !important}
 }
 
+
+
+/* SMARTPROPERTY SIGNATURE MOTION LAYER — section-specific, lightweight */
+:root{--sp-blue:#258fe8;--sp-cyan:#72d8ff;--sp-ease:cubic-bezier(.2,.75,.25,1)}
+html,body,.stApp,.stApp button,.stApp input,.stApp textarea,.stApp select,
+.stApp [data-testid="stMarkdownContainer"],.stApp [data-testid="stWidgetLabel"]{
+ font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text","Helvetica Neue",Arial,sans-serif!important;
+ text-rendering:optimizeLegibility;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+.stApp{position:relative;isolation:isolate}
+.stApp:before{content:"";position:fixed;z-index:0;inset:-18%;pointer-events:none;opacity:.38;filter:blur(38px);
+ background:radial-gradient(ellipse at 16% 24%,rgba(83,177,255,.17),transparent 25%),radial-gradient(ellipse at 84% 38%,rgba(111,211,255,.13),transparent 26%),radial-gradient(ellipse at 52% 88%,rgba(118,145,255,.11),transparent 28%);animation:sp-ambient 26s ease-in-out infinite alternate}
+.stApp [data-testid="stAppViewContainer"],.stApp [data-testid="stHeader"],.stApp .block-container{position:relative;z-index:1}
+@keyframes sp-ambient{0%{transform:translate3d(-1%,-1%,0) scale(.99)}100%{transform:translate3d(1.3%,1.5%,0) scale(1.035)}}
+@keyframes sp-arrive{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.stApp .block-container{animation:sp-arrive .65s var(--sp-ease) both}
+.stApp h2,.stApp h3{transition:color .35s ease,text-shadow .35s ease}
+.stApp h2:hover,.stApp h3:hover{color:#245b91!important;text-shadow:0 3px 18px rgba(78,158,226,.13)}
+/* Form controls: cool focus halo */
+.stApp input,.stApp textarea,.stApp [data-baseweb="select"]>div,.stApp [data-testid="stNumberInput"] button{transition:border-color .25s ease,box-shadow .28s ease,background .28s ease,transform .28s ease!important}
+.stApp input:focus,.stApp textarea:focus,.stApp [data-baseweb="select"]:focus-within>div{border-color:rgba(68,157,235,.76)!important;box-shadow:0 0 0 3px rgba(76,165,245,.13),0 8px 22px rgba(53,127,199,.10),inset 0 1px 1px white!important}
+/* Raised glass buttons with a moving specular highlight */
+.stApp .stButton>button,.stApp .stDownloadButton>button,.stApp .stLinkButton>a,.stApp [data-testid="stFormSubmitButton"] button{position:relative!important;isolation:isolate;overflow:hidden!important;transform:translateZ(0);box-shadow:0 5px 0 rgba(109,145,183,.13),0 10px 23px rgba(45,104,166,.10),inset 0 1.5px 0 rgba(255,255,255,.98),inset 0 -1px 0 rgba(102,151,201,.14)!important;transition:transform .24s var(--sp-ease),box-shadow .28s ease,border-color .28s ease!important}
+.stApp .stButton>button:before,.stApp .stDownloadButton>button:before,.stApp .stLinkButton>a:before,.stApp [data-testid="stFormSubmitButton"] button:before{content:"";position:absolute;z-index:-1;top:-45%;left:-80%;width:48%;height:190%;pointer-events:none;transform:skewX(-22deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.72),transparent);transition:left .72s var(--sp-ease)}
+.stApp .stButton>button:hover,.stApp .stDownloadButton>button:hover,.stApp .stLinkButton>a:hover,.stApp [data-testid="stFormSubmitButton"] button:hover{transform:translateY(-3px)!important;border-color:rgba(113,184,241,.82)!important;box-shadow:0 7px 0 rgba(109,145,183,.10),0 17px 32px rgba(40,119,193,.17),0 0 22px rgba(109,196,255,.17),inset 0 1.5px 0 white!important}
+.stApp .stButton>button:hover:before,.stApp .stDownloadButton>button:hover:before,.stApp .stLinkButton>a:hover:before,.stApp [data-testid="stFormSubmitButton"] button:hover:before{left:140%}
+.stApp .stButton>button:active,.stApp .stDownloadButton>button:active,.stApp .stLinkButton>a:active,.stApp [data-testid="stFormSubmitButton"] button:active{transform:translateY(1px) scale(.985)!important;box-shadow:0 2px 7px rgba(45,104,166,.14),inset 0 2px 5px rgba(64,112,163,.12)!important}
+/* KPI tiles: buoyant depth */
+.stApp [data-testid="stMetric"]{transform:translateZ(0);transition:transform .38s var(--sp-ease),box-shadow .38s ease,border-color .38s ease!important}
+.stApp [data-testid="stMetric"]:hover{transform:perspective(900px) translateY(-5px) rotateX(1deg)!important;border-color:rgba(120,192,247,.76)!important;box-shadow:0 20px 42px rgba(44,115,183,.14),0 0 24px rgba(101,190,255,.16),inset 0 1px 2px white!important}
+/* Charts: hover glow, restrained lift */
+.stApp [data-testid="stPlotlyChart"],.stApp [data-testid="stVegaLiteChart"],.stApp [data-testid="stArrowVegaLiteChart"]{position:relative;transform:translateZ(0);transition:transform .42s var(--sp-ease),box-shadow .42s ease,border-color .42s ease!important}
+.stApp [data-testid="stPlotlyChart"]:hover,.stApp [data-testid="stVegaLiteChart"]:hover,.stApp [data-testid="stArrowVegaLiteChart"]:hover{transform:translateY(-4px) scale(1.003);border-color:rgba(105,185,244,.76)!important;box-shadow:0 19px 42px rgba(42,111,177,.12),0 0 26px rgba(89,181,255,.16),inset 0 1px 2px white!important}
+/* Expanders and bordered content: glass edge light */
+.stApp [data-testid="stExpander"],.stApp [data-testid="stVerticalBlockBorderWrapper"]{transition:border-color .34s ease,box-shadow .34s ease,transform .34s var(--sp-ease)!important}
+.stApp [data-testid="stExpander"]:hover{border-color:rgba(116,187,241,.7)!important;box-shadow:0 13px 30px rgba(45,112,179,.10),inset 0 1px 1px white!important}
+/* Property imagery: slow cinematic zoom on hover */
+.stApp [data-testid="stImage"] img{transition:transform .75s var(--sp-ease),filter .75s ease!important}
+.stApp [data-testid="stImage"]:hover img{transform:scale(1.025);filter:saturate(1.055)}
+.stApp iframe{border-radius:22px}
+@media(prefers-reduced-motion:reduce){.stApp:before,.stApp .block-container{animation:none!important}.stApp *,.stApp *:before,.stApp *:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
+
 </style>
 """, unsafe_allow_html=True)
 
