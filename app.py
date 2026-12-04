@@ -1023,6 +1023,79 @@ def _first_value(record, *keys):
     return None
 
 
+
+def _live_number(value):
+    """Extract a numeric value from API fields such as '1,250 sq ft'."""
+    if value in (None, "", "N/A", "Not available"):
+        return None
+    if isinstance(value, (int, float)):
+        return float(value)
+    match = re.search(r"-?\d[\d,]*(?:\.\d+)?", str(value))
+    if not match:
+        return None
+    try:
+        return float(match.group(0).replace(",", ""))
+    except ValueError:
+        return None
+
+
+def _live_price_lakh(record):
+    """Convert a sale listing's price fields to INR lakh without using CSV defaults."""
+    raw = _first_value(record, "priceText", "price_text", "askingPrice", "asking_price", "price", "amount")
+    if raw is None:
+        return None
+    if isinstance(raw, (int, float)):
+        number = float(raw)
+        # Provider numeric amounts are normally rupees; smaller values are treated as lakh.
+        return number / 100000 if number >= 100000 else number
+    text = str(raw).strip().replace(",", "")
+    number = _live_number(text)
+    if number is None:
+        return None
+    lowered = text.casefold()
+    if any(token in lowered for token in ("crore", " crores", " cr")):
+        return number * 100
+    if any(token in lowered for token in ("lakh", " lakhs", " lac", " lacs")) or re.search(r"\bL\b", text, re.I):
+        return number
+    if "₹" in text or "inr" in lowered or "rs." in lowered or "rupee" in lowered:
+        return number / 100000 if number >= 100000 else number
+    return number / 100000 if number >= 100000 else number
+
+
+def _normalise_live_listing(record, fallback_location=""):
+    """Map provider listing fields into one dashboard schema."""
+    if not isinstance(record, dict):
+        record = {}
+    title = _first_value(record, "title", "name", "propertyName", "property_name") or "Live property listing"
+    city = _first_value(record, "city", "locality", "address", "location") or fallback_location or "Live search area"
+    prop_type = _first_value(record, "propertyType", "property_type", "type", "propertyCategory") or "Property"
+    transaction = str(_first_value(record, "listingType", "listing_type", "transaction", "purpose") or "Sale").casefold()
+    is_rent = "rent" in transaction or "lease" in transaction
+    raw_price = _first_value(record, "priceText", "price_text", "askingPrice", "asking_price", "price", "amount")
+    price_lakh = None if is_rent else _live_price_lakh(record)
+    rent_value = _live_number(_first_value(record, "monthlyRent", "monthly_rent", "rentAmount", "rent_amount", "monthlyPrice"))
+    if is_rent and rent_value is None:
+        rent_value = _live_number(raw_price)
+    area_raw = _first_value(record, "areaSqft", "area_sqft", "builtUpAreaSqft", "carpetAreaSqft", "superBuiltUpAreaSqft", "areaText", "area", "size")
+    area_sqft = _live_number(area_raw)
+    if area_sqft is not None and isinstance(area_raw, str) and re.search(r"m(?:²|2|\s*sq\.?\s*m)", area_raw, re.I):
+        area_sqft *= 10.7639
+    bedrooms = _live_number(_first_value(record, "bhk", "bedrooms", "beds", "bedroomCount"))
+    age = _live_number(_first_value(record, "buildingAge", "building_age", "propertyAge", "age"))
+    price_per_sqft = (price_lakh * 100000 / area_sqft) if price_lakh and area_sqft and area_sqft > 0 else None
+    gross_yield = ((rent_value * 12) / (price_lakh * 100000) * 100) if rent_value and price_lakh and price_lakh > 0 else None
+    return {
+        "property_name": str(title), "location": str(city), "city": str(city),
+        "property_type": str(prop_type), "price_lakh": price_lakh,
+        "area_sqft": area_sqft, "monthly_rent": rent_value,
+        "building_age": age, "bedrooms": bedrooms,
+        "price_per_sqft": price_per_sqft, "gross_yield": gross_yield,
+        "listing_type": "For rent" if is_rent else "For sale",
+        "price_display": str(raw_price) if raw_price is not None else "Not supplied",
+        "listing_id": _first_value(record, "id", "propertyId", "propertyid", "listing_id", "listingId"),
+    }
+
+
 def _listing_image_urls(record):
     """Extract genuine provider photo URLs, including Untera's documented images[] field."""
     image_keys = {
@@ -1739,11 +1812,7 @@ difference_percent = (
 st.markdown("## Property Dashboard")
 
 if _selected_is_international:
-    st.warning(
-        "An international listing is selected. Its original currency is preserved, "
-        "but the current valuation, affordability and locality models are trained on "
-        "Indian sample data in INR. They are intentionally not applied to this foreign listing; the existing dashboard below remains based on its Indian sample dataset."
-    )
+    st.warning("International listing analytics require currency-aware market data and are not calculated by the INR dashboard.")
     st.info(
         "Selected international listing: "
         + str(_selected_listing_display.get("title") or "Property listing")
@@ -1753,7 +1822,7 @@ if _selected_is_international:
         + str(_selected_listing_display.get("_display_location") or _selected_listing_display.get("city") or "")
     )
 else:
-    st.caption("Choose ‘Use this listing for AI dashboard’ on any live API result to apply that property’s available details to the dashboard. Until then, dashboard estimates use a sample property from the model dataset.")
+    st.caption("Search live properties below. The first API result will automatically power the dashboard; you can choose another listing from its property card.")
 
 st.caption(
     "Your intelligent real estate dashboard powered by "
@@ -2004,6 +2073,31 @@ with st.container(border=True):
                             seen_listing_keys.add(dedupe_key)
                             unique_rows.append(candidate)
                     live_rows = unique_rows
+                    # The live API response becomes the single source for the dashboard,
+                    # charts and comparable listings. CSV remains only the ML training reference.
+                    st.session_state["live_api_results"] = live_rows
+                    st.session_state["live_api_search_meta"] = {
+                        "location": display_location,
+                        "transaction": live_search_type,
+                        "provider": provider_name,
+                        "country": live_country,
+                    }
+                    if live_rows:
+                        _first_live = dict(live_rows[0])
+                        _first_live["_provider"] = provider_name
+                        _first_live["_country_code"] = currency_code
+                        _first_live["_country_name"] = live_country
+                        _first_live["_is_international"] = False
+                        _first_live.setdefault("city", _first_live.get("city") or _first_live.get("locality") or display_location)
+                        _first_live.setdefault("listingType", "Rent" if live_search_type == "For rent" else "Sale")
+                        st.session_state["selected_live_property"] = _first_live
+                        _first_norm = _normalise_live_listing(_first_live, display_location)
+                        if _first_norm.get("price_lakh") is not None:
+                            st.session_state["new_property_price"] = max(1.0, float(_first_norm["price_lakh"]))
+                        if _first_norm.get("monthly_rent") is not None:
+                            st.session_state["new_monthly_rent"] = max(0, int(_first_norm["monthly_rent"]))
+                    else:
+                        st.session_state.pop("selected_live_property", None)
                     st.session_state["voice_last_results"] = [
                         {
                             "title": str(_first_value(item, "title", "name") or "Property listing"),
@@ -2254,6 +2348,11 @@ with st.container(border=True):
                                         selected_live["_display_price"] = price_display
                                         selected_live["_display_location"] = display_location
                                     st.session_state["selected_live_property"] = selected_live
+                                    _chosen_norm = _normalise_live_listing(selected_live, display_location)
+                                    if _chosen_norm.get("price_lakh") is not None:
+                                        st.session_state["new_property_price"] = max(1.0, float(_chosen_norm["price_lakh"]))
+                                    if _chosen_norm.get("monthly_rent") is not None:
+                                        st.session_state["new_monthly_rent"] = max(0, int(_chosen_norm["monthly_rent"]))
                                     st.rerun()
                                 st.divider()
                 else:
@@ -2338,31 +2437,102 @@ st.caption(
 )
 
 # ==========================================
+# LIVE API -> SINGLE DASHBOARD DATA SOURCE
+# ==========================================
+
+_dashboard_meta = st.session_state.get("live_api_search_meta", {})
+_dashboard_raw_rows = st.session_state.get("live_api_results", [])
+_dashboard_selected = st.session_state.get("selected_live_property", {})
+_dashboard_live_mode = isinstance(_dashboard_selected, dict) and bool(_dashboard_selected)
+
+_live_dashboard_records = [
+    _normalise_live_listing(row, _dashboard_meta.get("location", location))
+    for row in _dashboard_raw_rows if isinstance(row, dict)
+]
+live_dashboard_df = pd.DataFrame(_live_dashboard_records)
+if not live_dashboard_df.empty:
+    live_dashboard_df = live_dashboard_df.drop_duplicates(
+        subset=["property_name", "location", "price_display"], keep="first"
+    ).reset_index(drop=True)
+
+_live_rent_available = False
+_is_rental_listing = False
+if _dashboard_live_mode:
+    _selected_live = _dashboard_selected
+    _selected_listing_display = dict(_dashboard_selected)
+    _selected_is_international = False
+    _selected_norm = _normalise_live_listing(_dashboard_selected, _dashboard_meta.get("location", ""))
+    location = str(_selected_norm.get("city") or _dashboard_meta.get("location") or location)
+    property_type = str(_selected_norm.get("property_type") or "Property")
+    _is_rental_listing = _selected_norm.get("listing_type") == "For rent"
+    price_lakh = float(_selected_norm["price_lakh"] or 0) if not _is_rental_listing else 0.0
+    area = int(_selected_norm["area_sqft"] or 0) if _selected_norm.get("area_sqft") else 0
+    age = int(_selected_norm["building_age"] or 0) if _selected_norm.get("building_age") else 0
+    monthly_rent = int(_selected_norm["monthly_rent"] or 0) if _selected_norm.get("monthly_rent") is not None else 0
+    _live_rent_available = _selected_norm.get("monthly_rent") is not None
+    price_rupees = price_lakh * 100000
+    price_per_sqft = price_rupees / area if price_rupees > 0 and area > 0 else 0
+    annual_rent = monthly_rent * 12
+    gross_yield = (annual_rent / price_rupees * 100) if price_rupees > 0 and _live_rent_available else 0
+    if not _is_rental_listing and price_lakh > 0 and area > 0:
+        input_data = pd.DataFrame([{
+            "city": location, "property_type": property_type,
+            "area_sqft": area, "building_age": age
+        }])
+        predicted_lakh = max(0, float(model.predict(input_data)[0]))
+    else:
+        predicted_lakh = 0.0
+    difference = price_lakh - predicted_lakh
+    difference_percent = difference / predicted_lakh * 100 if predicted_lakh > 0 else 0
+    compare_location = True
+else:
+    _selected_is_international = False
+    _selected_listing_display = {}
+    _live_rent_available = False
+
+# The charts and comparison table use only the current API response after a search.
+# Before the first search, show a clear empty state rather than silently using CSV records.
+_live_comparable_df = live_dashboard_df.copy() if not live_dashboard_df.empty else pd.DataFrame(
+    columns=["property_name", "location", "city", "property_type", "price_lakh", "area_sqft", "monthly_rent", "building_age", "bedrooms", "price_per_sqft", "gross_yield", "listing_type", "price_display", "listing_id"]
+)
+if not _live_comparable_df.empty:
+    _live_comparable_df["price_per_sqft"] = pd.to_numeric(_live_comparable_df["price_per_sqft"], errors="coerce")
+    _live_comparable_df["price_lakh"] = pd.to_numeric(_live_comparable_df["price_lakh"], errors="coerce")
+    _live_comparable_df["area_sqft"] = pd.to_numeric(_live_comparable_df["area_sqft"], errors="coerce")
+    _live_comparable_df["monthly_rent"] = pd.to_numeric(_live_comparable_df["monthly_rent"], errors="coerce")
+
+# ==========================================
 # 1. MAIN PROPERTY KPI CARDS
 # ==========================================
 
 st.markdown("### 📊 Property Overview")
+if _dashboard_live_mode:
+    st.caption("Live dashboard · Values are connected to your selected API property and current search results.")
+elif st.session_state.get("live_api_search_meta"):
+    st.info("Your current API search did not return a selected listing. Run another search to refresh the live dashboard.")
+else:
+    st.info("Search for a live property above. The dashboard will switch from demo data to the API listing automatically.")
 
 m1, m2, m3, m4 = st.columns(4)
 
 m1.metric(
     "🏠 Asking Price",
-    _selected_listing_display.get("_display_price", "N/A") if _selected_is_international else f"₹{price_lakh:,.1f} L"
+    (f"₹{monthly_rent:,.0f} / month" if _is_rental_listing else (f"₹{price_lakh:,.1f} L" if _dashboard_live_mode else f"₹{price_lakh:,.1f} L"))
 )
 
 m2.metric(
     "🤖 AI Estimated Value",
-    "Not available for international listings" if _selected_is_international else f"₹{predicted_lakh:,.1f} L"
+    f"₹{predicted_lakh:,.1f} L" if predicted_lakh > 0 and not _is_rental_listing else "Not available"
 )
 
 m3.metric(
     "📐 Price / Sq. Ft.",
-    "N/A" if _selected_is_international else f"₹{price_per_sqft:,.0f}"
+    f"₹{price_per_sqft:,.0f}" if price_per_sqft > 0 else "Not supplied"
 )
 
 m4.metric(
     "💰 Rental Yield",
-    "N/A" if _selected_is_international else f"{gross_yield:.2f}%"
+    f"{gross_yield:.2f}%" if _live_rent_available and gross_yield > 0 else "Not supplied"
 )
 
 st.divider()
@@ -2384,19 +2554,13 @@ with ai_col1:
 
     st.markdown("#### 📈 AI Price Analysis")
 
-    if _selected_is_international:
-        st.info("AI valuation is unavailable for this international listing because the current model is trained on Indian INR-denominated sample data.")
+    if predicted_lakh <= 0:
+        st.info("AI valuation is unavailable because the selected API listing did not provide enough sale-price and area details.")
     else:
-        st.metric(
-            "AI Estimated Property Value",
-            f"₹{predicted_lakh:,.2f} L"
-        )
+        st.metric("AI Estimated Property Value", f"₹{predicted_lakh:,.2f} L")
+        st.write(f"Your live asking price is ₹{price_lakh:,.2f} lakh.")
 
-        st.write(
-            f"Your asking price is ₹{price_lakh:,.2f} lakh."
-        )
-
-    if _selected_is_international:
+    if predicted_lakh <= 0:
         pass
     elif difference > 0:
 
@@ -2425,28 +2589,10 @@ with ai_col2:
 
     st.markdown("#### 💡 Investment Snapshot")
 
-    if _selected_is_international:
-        st.info("Rental yield and INR price-per-square-foot metrics are not calculated for this foreign-currency listing.")
-    else:
-        st.metric(
-            "Annual Rental Income",
-            f"₹{annual_rent:,.0f}"
-        )
-
-        st.metric(
-            "Monthly Rental Income",
-            f"₹{monthly_rent:,.0f}"
-        )
-
-        st.metric(
-            "Gross Rental Yield",
-            f"{gross_yield:.2f}%"
-        )
-
-        st.metric(
-            "Price per Sq. Ft.",
-            f"₹{price_per_sqft:,.0f}"
-        )
+    st.metric("Monthly Rental Income", f"₹{monthly_rent:,.0f}" if _live_rent_available else "Not supplied by provider")
+    st.metric("Annual Rental Income", f"₹{annual_rent:,.0f}" if _live_rent_available else "Not supplied by provider")
+    st.metric("Gross Rental Yield", f"{gross_yield:.2f}%" if _live_rent_available and gross_yield > 0 else "Not available")
+    st.metric("Price per Sq. Ft.", f"₹{price_per_sqft:,.0f}" if price_per_sqft > 0 else "Not supplied")
 
 st.divider()
 
@@ -2456,7 +2602,7 @@ st.divider()
 
 st.markdown("### 🧠 Smart AI Recommendation")
 
-if predicted_lakh > 0:
+if predicted_lakh > 0 and not _is_rental_listing:
 
     if abs(difference_percent) <= 10:
 
@@ -2489,9 +2635,7 @@ else:
     )
 
 st.caption(
-    "AI insights are based on your sample CSV dataset and "
-    "Random Forest model. They are estimates, not verified "
-    "market valuations or investment advice."
+    "The Random Forest model is trained on the project's sample CSV, but the selected property's inputs and asking price come from the live API listing. This is an estimate, not a verified market valuation."
 )
 
 st.divider()
@@ -2549,7 +2693,9 @@ with left:
 with right:
     st.markdown("### Assessment")
 
-    if abs(difference_percent) <= 10:
+    if predicted_lakh <= 0:
+        st.info("A price assessment is unavailable because the API listing does not contain enough data for the model.")
+    elif abs(difference_percent) <= 10:
         st.info(
             "The asking price is within 10% of the model estimate. "
             "Check more comparable properties before deciding."
@@ -2565,93 +2711,48 @@ with right:
             "the model estimate. Verify property condition and documents."
         )
 
-    st.write(f"Estimated annual rent: ₹{annual_rent:,.0f}")
-    st.write(f"Estimated monthly rent: ₹{monthly_rent:,.0f}")
+    st.write(f"Estimated annual rent: ₹{annual_rent:,.0f}" if _live_rent_available else "Rental data was not supplied by the listing API.")
+    st.write(f"Estimated monthly rent: ₹{monthly_rent:,.0f}" if _live_rent_available else "")
 
     st.caption(
         "Gross yield excludes maintenance, vacancy, taxes and "
         "other ownership costs."
     )
 
-# Comparable sample properties
-st.markdown("## 🏘️ Comparable properties")
+# Comparable properties from the current live API search (never from the CSV dataset).
+st.markdown("## 🏘️ Comparable live properties")
 
-comparison = properties.copy()
-
-if compare_location:
-    comparison = comparison[comparison["city"] == location]
-comparison["price_per_sqft"] = (
-    comparison["price_lakh"] * 100000 / comparison["area_sqft"]
-)
+comparison = _live_comparable_df.copy()
+if not comparison.empty:
+    comparison = comparison[comparison["price_lakh"].notna() & comparison["area_sqft"].notna()]
 
 if not comparison.empty:
-    median_price = comparison["price_per_sqft"].median()
-    st.metric(
-        "Sample median price per sq. ft.",
-        f"₹{median_price:,.0f}"
-    )
-
+    median_price = comparison["price_per_sqft"].dropna().median()
+    if pd.notna(median_price):
+        st.metric("Live search median price per sq. ft.", f"₹{median_price:,.0f}")
+    display_columns = [c for c in ["property_name", "location", "property_type", "price_lakh", "area_sqft", "monthly_rent", "bedrooms", "price_per_sqft"] if c in comparison.columns]
     st.dataframe(
-        comparison[[
-            "property_name", "location", "property_type",
-            "price_lakh", "area_sqft", "monthly_rent",
-            "building_age", "price_per_sqft"
-        ]].rename(columns={
-            "property_name": "Property",
-            "price_lakh": "Price (₹ lakh)",
-            "area_sqft": "Area (sq. ft.)",
-            "monthly_rent": "Monthly rent (₹)",
-            "building_age": "Age (years)",
+        comparison[display_columns].rename(columns={
+            "property_name": "Property", "location": "Location", "property_type": "Type",
+            "price_lakh": "Price (₹ lakh)", "area_sqft": "Area (sq. ft.)",
+            "monthly_rent": "Monthly rent (₹)", "bedrooms": "Bedrooms",
             "price_per_sqft": "Price / sq. ft. (₹)"
-        }),
-        use_container_width=True,
-        hide_index=True
+        }), use_container_width=True, hide_index=True
     )
-
-    st.markdown("### 🏙️ Property Price Distribution")
-
-    fig = px.bar(
-        comparison,
-        x="property_name",
-        y="price_lakh",
-        color="price_lakh",
-        color_continuous_scale=["#60A5FA", "#A78BFA", "#6366F1"],
-        labels={
-            "property_name": "Property",
-            "price_lakh": "Price (₹ lakh)"
-        },
-        text="price_lakh"
-    )
-
-    fig.update_traces(
-        marker_line_width=0,
-        texttemplate="₹%{y:.1f} L",
-        textposition="outside",
-        marker_cornerradius=10
-    )
-
-    fig.update_layout(
-        paper_bgcolor="rgba(255,255,255,0)",
-        plot_bgcolor="rgba(255,255,255,0)",
-        font=dict(color="#243B53", size=13),
-        height=450,
-        margin=dict(l=20, r=20, t=40, b=30),
-        coloraxis_showscale=False,
-        xaxis=dict(showgrid=False),
-        yaxis=dict(
-            showgrid=True,
-            gridcolor="rgba(100,140,200,0.15)"
-        ),
-        bargap=0.35
-    )
-
-    st.plotly_chart(
-        fig,
-        use_container_width=True,
-        config={"displayModeBar": False}
-    )
+    st.markdown("### 🏙️ Live Property Price Distribution")
+    chart_data = comparison.dropna(subset=["price_lakh"]).copy()
+    if not chart_data.empty:
+        fig = px.bar(
+            chart_data, x="property_name", y="price_lakh", color="price_lakh",
+            color_continuous_scale=["#60A5FA", "#A78BFA", "#6366F1"],
+            labels={"property_name": "Live API property", "price_lakh": "Price (₹ lakh)"},
+            text="price_lakh"
+        )
+        fig.update_traces(marker_line_width=0, texttemplate="₹%{y:.1f} L", textposition="outside")
+        fig.update_layout(paper_bgcolor="rgba(255,255,255,0)", plot_bgcolor="rgba(255,255,255,0)", font=dict(color="#243B53", size=13), height=450, margin=dict(l=20, r=20, t=40, b=30), coloraxis_showscale=False, xaxis=dict(showgrid=False), yaxis=dict(showgrid=True, gridcolor="rgba(100,140,200,0.15)"), bargap=0.35)
+        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 else:
-    st.info("No comparable properties found for this selection.")
+    st.info("Search properties above. This table and chart will populate from the live API results; CSV sample records are not used as comparables.")
 
 # Download report
 st.markdown("## 📥 Download your analysis")
@@ -2739,57 +2840,53 @@ st.info(
 
 st.subheader("🏠 1. Selected Property Overview")
 
-property_data = properties[
-    (properties["city"] == location) &
-    (properties["property_type"].astype(str).str.strip() == str(property_type).strip())
-].copy()
+property_data = _live_comparable_df.copy()
+if not property_data.empty:
+    property_data = property_data[
+        property_data["location"].astype(str).str.contains(re.escape(str(location)), case=False, na=False)
+        | property_data["city"].astype(str).str.contains(re.escape(str(location)), case=False, na=False)
+    ].copy()
 
 p1, p2, p3, p4 = st.columns(4)
 
 p1.metric("Selected Location", location)
 p2.metric("Property Type", property_type)
-p3.metric("Asking Price", f"₹{price_lakh:,.2f} L")
-p4.metric("Property Area", f"{area:,.0f} sq. ft.")
+p3.metric("Asking Price", f"₹{monthly_rent:,.0f} / month" if _is_rental_listing else (f"₹{price_lakh:,.2f} L" if price_lakh > 0 else "Not supplied"))
+p4.metric("Property Area", f"{area:,.0f} sq. ft." if area > 0 else "Not supplied")
 
-# Compare with actual CSV records
+# Compare with current live API records
 if not property_data.empty:
 
-    average_price = property_data["price_lakh"].median()
-    average_rent = property_data["monthly_rent"].median()
-    average_area = property_data["area_sqft"].median()
+    average_price = pd.to_numeric(property_data["price_lakh"], errors="coerce").median()
+    average_rent = pd.to_numeric(property_data["monthly_rent"], errors="coerce").median()
+    average_area = pd.to_numeric(property_data["area_sqft"], errors="coerce").median()
 
-    st.markdown("#### 📊 Dataset Comparison")
+    st.markdown("#### 📊 Live Search Comparison")
 
     d1, d2, d3 = st.columns(3)
 
     d1.metric(
-        "Sample Median Property Price",
+        "Median Live Property Price",
         f"₹{average_price:,.2f} L"
     )
 
     d2.metric(
-        "Sample Median Monthly Rent",
-        f"₹{average_rent:,.0f}"
+        "Median Monthly Rent",
+        f"₹{average_rent:,.0f}" if pd.notna(average_rent) else "Not supplied"
     )
 
     d3.metric(
-        "Sample Median Property Area",
+        "Median Live Property Area",
         f"{average_area:,.0f} sq. ft."
     )
 
-    st.caption(
-        f"Comparison uses {len(property_data)} matching records "
-        f"from your CSV for {location} and {property_type}."
-    )
+    st.caption(f"Comparison uses {len(property_data)} live API listing(s) from the current search for {location}.")
 
 else:
     average_price = None
     average_rent = None
 
-    st.warning(
-        "No matching property records are available "
-        "for this location and property type."
-    )
+    st.info("No live comparable API records are available yet. Run a property search above to populate this section.")
 
 # =====================================================
 # 2. YOUR FINANCIAL PROFILE
@@ -3368,254 +3465,44 @@ st.caption(
 )
 
 # ==========================================
-# SMART PROPERTY ANALYZER - NEW FEATURES
+# SMART PROPERTY ANALYZER — LIVE API INSIGHTS
 # ==========================================
-
-import streamlit as st
 
 st.divider()
 st.header("🏡 Smart Property Risk & Opportunity Analyzer")
+st.write("Review the current live search results and the selected property's available listing facts.")
+st.subheader("📍 1. Live Locality & Listing Analysis")
 
-st.write(
-    "Analyze the locality and estimate possible "
-    "property investment returns."
-)
-
-
-# ==========================================
-# FEATURE 1: AUTOMATIC SMART LOCALITY ANALYSIS
-# ==========================================
-
-st.subheader("📍 1. Smart Locality Analysis")
-
-st.caption(
-    f"Locality information is automatically calculated "
-    f"from your CSV dataset for {location}."
-)
-
-# Get only properties from the selected location
-locality_data = properties[
-    properties["city"] == location
-].copy()
-
-if locality_data.empty:
-
-    st.warning(
-        f"No locality data is available for {location}. "
-        "Please add records for this location in your CSV."
-    )
-
+if _live_comparable_df.empty:
+    st.info("Search a property above to generate live locality and listing insights. The dashboard will not substitute old CSV locality records.")
 else:
-
-    # --------------------------------------
-    # Clean and process CSV values
-    # --------------------------------------
-
-    # Fix spelling variations
-    locality_data["water_supply"] = (
-        locality_data["water_supply"]
-        .astype(str)
-        .str.strip()
-        .str.lower()
-        .replace({
-            "avarage": "Average",
-            "average": "Average",
-            "good": "Good",
-            "poor": "Poor",
-            "unknown": "Unknown"
-        })
-    )
-
-    # Extract number from values like 3/month
-    power_values = pd.to_numeric(
-        locality_data["power_cuts_per_month"]
-        .astype(str)
-        .str.extract(r"(\d+(?:\.\d+)?)")[0],
-        errors="coerce"
-    )
-
-    # Convert internet quality into numerical scores
-    internet_mapping = {
-        "poor": 3,
-        "average": 6,
-        "good": 8,
-        "excellent": 10,
-        "exelent": 10
-    }
-
-    internet_values = (
-        locality_data["internet_quality"]
-        .astype(str)
-        .str.strip()
-        .str.lower()
-        .map(internet_mapping)
-    )
-
-    # --------------------------------------
-    # Calculate locality statistics
-    # --------------------------------------
-
-    water_mode = locality_data["water_supply"].mode()
-
-    water = (
-        water_mode.iloc[0]
-        if not water_mode.empty else "Unknown"
-    )
-
-    avg_power_cuts = power_values.mean()
-
-    avg_internet = internet_values.mean()
-
-    avg_hospital_distance = (
-        pd.to_numeric(
-            locality_data["hospital_distance_km"],
-            errors="coerce"
-        ).mean()
-    )
-
-    # --------------------------------------
-    # Calculate locality score
-    # --------------------------------------
-
-    water_scores = {
-        "Good": 100,
-        "Average": 60,
-        "Poor": 20,
-        "Unknown": None
-    }
-
-    water_score = water_scores.get(water)
-
-    electricity_score = (
-        max(0, 100 - avg_power_cuts * 5)
-        if pd.notna(avg_power_cuts) else None
-    )
-
-    internet_score = (
-        avg_internet * 10
-        if pd.notna(avg_internet) else None
-    )
-
-    available_scores = [
-        (water_score, 0.40),
-        (electricity_score, 0.30),
-        (internet_score, 0.30)
-    ]
-
-    available_scores = [
-        (score, weight)
-        for score, weight in available_scores
-        if score is not None
-    ]
-
-    total_weight = sum(
-        weight for score, weight in available_scores
-    )
-
-    locality_score = (
-        sum(
-            score * weight
-            for score, weight in available_scores
-        ) / total_weight
-        if total_weight > 0 else 0
-    )
-
-    # --------------------------------------
-    # Display automatic locality dashboard
-    # --------------------------------------
-
-    st.markdown(f"### 📊 {location} Locality Dashboard")
-
-    st.caption(
-        f"Based on {len(locality_data)} property records "
-        "in your dataset."
-    )
-
-    c1, c2, c3, c4 = st.columns(4)
-
-    c1.metric(
-        "Locality Score",
-        f"{locality_score:.1f}/100"
-    )
-
-    c2.metric(
-        "Water Supply",
-        water
-    )
-
-    c3.metric(
-        "Power Cuts / Month",
-        f"{avg_power_cuts:.1f}"
-        if pd.notna(avg_power_cuts) else "N/A"
-    )
-
-    c4.metric(
-        "Internet Quality",
-        f"{avg_internet:.1f}/10"
-        if pd.notna(avg_internet) else "N/A"
-    )
-
-    st.divider()
-
-    c5, c6 = st.columns(2)
-
-    c5.metric(
-        "Average Hospital Distance",
-        f"{avg_hospital_distance:.2f} km"
-        if pd.notna(avg_hospital_distance) else "N/A"
-    )
-
-    c6.metric(
-        "Properties Analysed",
-        len(locality_data)
-    )
-
-    # --------------------------------------
-    # Locality recommendation
-    # --------------------------------------
-
-    if locality_score >= 80:
-        st.success(
-            f"{location} has a good estimated locality score."
-        )
-
-    elif locality_score >= 50:
-        st.warning(
-            f"{location} has a moderate estimated locality score."
-        )
-
-    else:
-        st.error(
-            f"{location} has a low estimated locality score."
-        )
-
-    # --------------------------------------
-    # Show selected location records
-    # --------------------------------------
-
-    with st.expander("View locality data from CSV"):
-
-        st.dataframe(
-            locality_data[
-                [
-                    "property_name",
-                    "location",
-                    "water_supply",
-                    "power_cuts_per_month",
-                    "internet_quality",
-                    "hospital_distance_km"
-                ]
-            ],
-            use_container_width=True,
-            hide_index=True
-        )
-
-    st.caption(
-        "Scores are illustrative calculations based on your "
-        "CSV records, not verified live locality information. "
-        "Hospital distance is displayed separately and is not "
-        "included in the locality score."
-    )
+    _api_rows = _live_comparable_df.copy()
+    _api_prices = pd.to_numeric(_api_rows.get("price_lakh"), errors="coerce")
+    _api_areas = pd.to_numeric(_api_rows.get("area_sqft"), errors="coerce")
+    _api_rents = pd.to_numeric(_api_rows.get("monthly_rent"), errors="coerce")
+    _api_types = _api_rows.get("property_type", pd.Series(dtype=str)).dropna().astype(str)
+    _api_bhk = pd.to_numeric(_api_rows.get("bedrooms"), errors="coerce")
+    _median_price = _api_prices.median() if not _api_prices.empty else float("nan")
+    _median_area = _api_areas.median() if not _api_areas.empty else float("nan")
+    _median_rent = _api_rents.median() if not _api_rents.empty else float("nan")
+    _median_bhk = _api_bhk.median() if not _api_bhk.empty else float("nan")
+    _l1, _l2, _l3, _l4 = st.columns(4)
+    _l1.metric("Live Listings Analysed", len(_api_rows))
+    _l2.metric("Median Asking Price", f"₹{_median_price:,.1f} L" if pd.notna(_median_price) else "Not supplied")
+    _l3.metric("Median Area", f"{_median_area:,.0f} sq. ft." if pd.notna(_median_area) else "Not supplied")
+    _l4.metric("Median Bedrooms", f"{_median_bhk:.1f} BHK" if pd.notna(_median_bhk) else "Not supplied")
+    if pd.notna(_median_rent):
+        st.metric("Median Monthly Rent supplied by API", f"₹{_median_rent:,.0f}")
+    if not _api_types.empty:
+        _type_counts = _api_types.value_counts().rename_axis("Property Type").reset_index(name="Listings")
+        st.markdown("#### Property mix in current API results")
+        _type_fig = px.pie(_type_counts, names="Property Type", values="Listings", hole=0.55)
+        _type_fig.update_layout(paper_bgcolor="rgba(255,255,255,0)", plot_bgcolor="rgba(255,255,255,0)", font=dict(color="#243B53"), height=340)
+        st.plotly_chart(_type_fig, use_container_width=True, config={"displayModeBar": False})
+    st.caption("Only fields returned by the live listing provider are analysed. Water supply, power cuts, internet quality and hospital distance are not inferred when the API does not provide them.")
+    with st.expander("View normalised live API listing data"):
+        _show_cols = [c for c in ["property_name", "location", "property_type", "price_lakh", "area_sqft", "monthly_rent", "building_age", "bedrooms", "price_per_sqft"] if c in _api_rows.columns]
+        st.dataframe(_api_rows[_show_cols], use_container_width=True, hide_index=True)
 
 
 # ==========================================
@@ -3637,7 +3524,7 @@ with col3:
     property_price = st.number_input(
         "Current Property Price (₹ lakh)",
         min_value=1.0,
-        value=50.0,
+        value=max(1.0, float(price_lakh)) if price_lakh > 0 else 50.0,
         step=1.0,
         key="new_property_price"
     )
@@ -3645,7 +3532,7 @@ with col3:
     monthly_rent = st.number_input(
         "Expected Monthly Rent (₹)",
         min_value=0,
-        value=20000,
+        value=max(0, int(monthly_rent)),
         step=1000,
         key="new_monthly_rent"
     )
