@@ -1174,6 +1174,79 @@ section[data-testid="stSidebar"] [role="button"]:hover {
   .sp-announcement-bar { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
 }
 
+
+/* APPLE-INSPIRED SYSTEM TYPOGRAPHY + TACTILE LIQUID GLASS CONTROLS */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700;750;800;850&display=swap');
+:root {
+  --sp-ink:#172b45;
+  --sp-glass-edge:rgba(255,255,255,.88);
+  --sp-glass-blue:rgba(107,164,226,.28);
+}
+html, body, [data-testid="stAppViewContainer"], [data-testid="stMarkdownContainer"],
+.stApp, button, input, textarea, select, label, p, span, div {
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","SF Pro Text",
+  "Helvetica Neue",Inter,Arial,sans-serif !important;
+  font-optical-sizing:auto;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+button[kind], [data-testid="stBaseButton"], .stButton>button,
+.stDownloadButton>button, [data-baseweb="select"]>div,
+[data-testid="stNumberInput"] button, [data-testid="stTextInput"] input,
+[data-testid="stNumberInput"] input, [data-testid="stTextArea"] textarea,
+[data-testid="stDateInput"] input, [data-testid="stMultiSelect"]>div,
+[data-testid="stSelectbox"] [data-baseweb="select"]>div {
+  border:1px solid rgba(255,255,255,.92) !important;
+  border-radius:15px !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.84),rgba(224,238,255,.48)) !important;
+  box-shadow:0 5px 0 rgba(119,151,190,.12),0 9px 22px rgba(48,84,132,.09),
+             inset 0 1.5px 0 rgba(255,255,255,.98),
+             inset 0 -1px 0 rgba(121,157,201,.12) !important;
+  transition:transform .22s cubic-bezier(.2,.8,.2,1),box-shadow .22s ease,
+             border-color .22s ease,filter .22s ease !important;
+}
+.stButton>button:hover,.stDownloadButton>button:hover,
+button[kind]:hover,[data-testid="stBaseButton"]:hover {
+  transform:translateY(-2px) !important;
+  border-color:rgba(111,169,235,.75) !important;
+  box-shadow:0 7px 0 rgba(91,137,193,.12),0 13px 27px rgba(44,111,194,.16),
+             0 0 20px rgba(108,178,255,.20),
+             inset 0 1.5px 0 #fff !important;
+  filter:saturate(1.08);
+}
+.stButton>button:active,.stDownloadButton>button:active,
+button[kind]:active,[data-testid="stBaseButton"]:active {
+  transform:translateY(1px) scale(.985) !important;
+  box-shadow:0 2px 0 rgba(91,137,193,.10),0 4px 10px rgba(44,111,194,.12),
+             inset 0 2px 5px rgba(74,112,161,.12) !important;
+}
+[data-baseweb="select"]>div:hover,
+[data-testid="stNumberInput"] button:hover {
+  border-color:rgba(103,163,232,.82) !important;
+  box-shadow:0 7px 18px rgba(44,111,194,.13),0 0 16px rgba(108,178,255,.16),
+             inset 0 1px 0 #fff !important;
+}
+[data-testid="stVerticalBlockBorderWrapper"] {
+  border-color:rgba(255,255,255,.86) !important;
+  box-shadow:0 14px 35px rgba(49,86,135,.08),inset 0 1px 0 #fff !important;
+  backdrop-filter:blur(24px) saturate(170%);
+}
+[data-testid="stPlotlyChart"], [data-testid="stVegaLiteChart"],
+[data-testid="stArrowVegaLiteChart"], [data-testid="stImage"],
+[data-testid="stMetric"], [data-testid="stDataFrame"] {
+  border-radius:18px;
+  transition:transform .28s cubic-bezier(.2,.8,.2,1),filter .28s ease,
+             box-shadow .28s ease;
+}
+[data-testid="stPlotlyChart"]:hover,[data-testid="stVegaLiteChart"]:hover,
+[data-testid="stArrowVegaLiteChart"]:hover,[data-testid="stMetric"]:hover {
+  transform:translateY(-3px);
+  filter:drop-shadow(0 8px 15px rgba(58,125,204,.15));
+}
+@media(prefers-reduced-motion:reduce) {
+  *,*:before,*:after {scroll-behavior:auto !important;transition:none !important;animation:none !important}
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -4509,12 +4582,45 @@ st.caption(
 
 # Voice conversation and audio playback are embedded in the main India property-search panel.
 
-# Premium branded closing section — BLUORNG-inspired cinematic footer
+# Premium blue liquid-orb signature + branded closing section
 st.components.v1.html(r"""
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-*{box-sizing:border-box}html,body{margin:0;background:transparent;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.foot{--px:50%;--py:50%;position:relative;min-height:330px;margin:26px 0 8px;padding:62px 22px 30px;overflow:hidden;border-radius:30px;color:#edf5ff;background:radial-gradient(circle at var(--px) var(--py),rgba(85,144,205,.24),transparent 32%),radial-gradient(ellipse at 50% 120%,rgba(60,100,151,.25),transparent 55%),linear-gradient(145deg,#101b2a,#17283c 55%,#0b1420);box-shadow:0 22px 55px rgba(20,39,63,.22),inset 0 1px 0 rgba(255,255,255,.18);text-align:center;isolation:isolate;opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}.foot.visible{opacity:1;transform:translateY(0)}.foot:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,transparent 15%,rgba(255,255,255,.055) 48%,transparent 70%);transform:translateX(-100%);animation:sweep 8s ease-in-out infinite}.mini{width:76px;height:76px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#657d98,#f8fcff,#7489a2,#fff,#526b85,#dceafa,#657d98);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 26px rgba(155,202,255,.22),inset 0 2px 4px #fff;transform:rotateX(58deg) rotateZ(-22deg);animation:float 5s ease-in-out infinite}.mini span{width:51px;height:51px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#f9fdff,#a8bdd3 65%,#526b85);transform:rotateZ(22deg) rotateX(-58deg);color:#183452;font-size:27px;box-shadow:inset 0 2px 5px #fff,inset 0 -4px 7px #536b84}.brand{margin:0;color:#f4f8ff;font-size:clamp(27px,4vw,42px);font-weight:850;letter-spacing:-.055em}.brand span{color:#91b9e5}.tag{margin:11px auto 0;max-width:530px;color:#b5c5d8;font-size:13px;line-height:1.6}.rule{width:min(420px,70%);height:1px;margin:30px auto 20px;background:linear-gradient(90deg,transparent,rgba(211,230,250,.42),transparent)}.footnote{margin:0;color:#8398b1;font-size:10px;letter-spacing:.18em;text-transform:uppercase}.foot:after{content:"SMARTER SPACES · BETTER DECISIONS";display:block;margin-top:28px;color:rgba(198,216,237,.22);font-size:clamp(10px,1.5vw,14px);font-weight:800;letter-spacing:.28em}@keyframes float{0%,100%{translate:0 0}50%{translate:0 -8px}}@keyframes sweep{0%,65%,100%{transform:translateX(-100%)}82%{transform:translateX(100%)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.foot{opacity:1;transform:none}}
-</style></head><body><footer class="foot" id="foot"><div class="mini"><span>⌂</span></div><h2 class="brand">SmartProperty <span>AI</span></h2><p class="tag">Discover with clarity. Analyse with confidence. Find a place to call yours.</p><div class="rule"></div><p class="footnote">Intelligent Property Discovery · India</p></footer><script>
-(()=>{const f=document.getElementById('foot');if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){f.classList.add('visible');io.disconnect()}}),{threshold:.15});io.observe(f)}else f.classList.add('visible');f.addEventListener('pointermove',e=>{const r=f.getBoundingClientRect();f.style.setProperty('--px',((e.clientX-r.left)/r.width*100)+'%');f.style.setProperty('--py',((e.clientY-r.top)/r.height*100)+'%')})})();
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,sans-serif}
+.orb-scene{--px:50%;--py:50%;position:relative;isolation:isolate;min-height:420px;margin:28px 0 18px;padding:28px 18px 24px;overflow:hidden;border-radius:32px;border:1px solid rgba(255,255,255,.78);background:radial-gradient(ellipse at var(--px) var(--py),rgba(115,202,255,.30),transparent 34%),radial-gradient(ellipse at 50% 12%,rgba(211,239,255,.96),rgba(185,220,248,.78) 43%,rgba(224,237,251,.80) 78%),linear-gradient(135deg,#eaf6ff,#dcecff 52%,#eef1ff);box-shadow:0 24px 60px rgba(46,94,150,.16),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -14px 32px rgba(82,139,196,.13);text-align:center;opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.orb-scene.visible{opacity:1;transform:translateY(0)}
+.orb-scene:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 12%,rgba(255,255,255,.42) 48%,transparent 72%);transform:translateX(-110%);animation:orb-panel-glint 9s ease-in-out infinite}
+.orb-kicker{margin:0 0 7px;color:#54769c;font-size:10px;font-weight:850;letter-spacing:.22em;text-transform:uppercase}
+.orb-heading{margin:0;color:#173a61;font-size:clamp(21px,3.4vw,30px);font-weight:850;letter-spacing:-.045em}
+.orb-stage{position:relative;height:235px;max-width:650px;margin:0 auto;display:grid;place-items:center;perspective:1000px;touch-action:pan-y}
+.blue-orb{position:absolute;width:clamp(155px,24vw,215px);aspect-ratio:1;border-radius:50%;transform-style:preserve-3d;will-change:transform;transition:transform .24s cubic-bezier(.2,.7,.25,1);background:radial-gradient(circle at 31% 21%,rgba(255,255,255,.99) 0 3%,rgba(194,241,255,.96) 9%,transparent 23%),radial-gradient(ellipse at 35% 35%,#a5f2ff 0%,#40caff 24%,#087ce8 54%,#064db5 72%,#062f83 100%);box-shadow:inset -19px -22px 36px rgba(0,27,105,.48),inset 11px 10px 25px rgba(255,255,255,.82),0 20px 48px rgba(0,91,205,.30),0 0 58px rgba(36,158,255,.36);animation:blue-orb-drift 7.5s ease-in-out infinite}
+.blue-orb:before{content:"";position:absolute;inset:5%;border-radius:50%;background:conic-gradient(from 10deg,transparent 0 18%,rgba(255,255,255,.68) 25%,transparent 34% 57%,rgba(108,226,255,.58) 67%,transparent 76%);filter:blur(8px);mix-blend-mode:screen;animation:blue-orb-current 13s linear infinite}
+.blue-orb:after{content:"";position:absolute;inset:12% 8% 35% 12%;border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(255,255,255,.08) 48%,transparent 72%);filter:blur(7px);transform:rotate(-24deg);animation:blue-orb-shimmer 5.5s ease-in-out infinite}
+.orb-ring{position:absolute;width:clamp(195px,34vw,290px);height:clamp(70px,12vw,100px);border:2px solid rgba(255,255,255,.70);border-left-color:rgba(26,133,255,.75);border-right-color:rgba(56,194,255,.85);border-radius:50%;transform:rotate(-16deg);filter:drop-shadow(0 5px 10px rgba(0,91,205,.2));animation:orb-ring-turn 16s linear infinite}
+.orb-ring.ring-two{width:clamp(210px,37vw,315px);height:clamp(84px,14vw,116px);transform:rotate(23deg);border-color:rgba(255,255,255,.4);border-top-color:rgba(27,126,255,.72);animation-direction:reverse;animation-duration:22s}
+.orb-caption{position:relative;z-index:2;margin:0 auto;color:#54769c;font-size:11px;letter-spacing:.12em;font-weight:750}
+.foot{position:relative;margin:14px 0 6px;padding:28px 18px 22px;border-radius:24px;color:#edf5ff;background:radial-gradient(ellipse at 50% 0%,rgba(46,130,211,.22),transparent 58%),linear-gradient(145deg,#101b2a,#17283c 55%,#0b1420);box-shadow:0 22px 55px rgba(20,39,63,.2),inset 0 1px 0 rgba(255,255,255,.18);text-align:center}
+.brand{margin:0;color:#f4f8ff;font-size:clamp(25px,4vw,38px);font-weight:850;letter-spacing:-.055em}.brand span{color:#91b9e5}
+.tag{margin:9px auto 0;max-width:530px;color:#b5c5d8;font-size:13px;line-height:1.6}
+.rule{width:min(420px,70%);height:1px;margin:22px auto 16px;background:linear-gradient(90deg,transparent,rgba(211,230,250,.42),transparent)}
+.footnote{margin:0;color:#9bb0c8;font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+@keyframes blue-orb-drift{0%,100%{translate:0 5px;scale:.98}50%{translate:0 -9px;scale:1.025}}
+@keyframes blue-orb-current{to{transform:rotate(360deg)}}
+@keyframes blue-orb-shimmer{0%,100%{opacity:.55;translate:-3px 0}50%{opacity:.95;translate:5px 2px}}
+@keyframes orb-ring-turn{0%{rotate:0deg}100%{rotate:360deg}}
+@keyframes orb-panel-glint{0%,60%,100%{transform:translateX(-110%);opacity:.3}82%{transform:translateX(110%);opacity:.8}}
+@media(max-width:600px){.orb-scene{min-height:370px;padding:24px 12px 20px;border-radius:24px}.orb-stage{height:205px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.orb-scene{opacity:1;transform:none}}
+</style></head><body>
+<section class="orb-scene" id="orbScene" aria-label="SmartProperty AI animated blue liquid orb">
+<p class="orb-kicker">A smarter world of property</p>
+<h2 class="orb-heading">Discover a brighter place to call home</h2>
+<div class="orb-stage"><div class="orb-ring ring-two"></div><div class="orb-ring"></div><div class="blue-orb" id="blueOrb"></div></div>
+<p class="orb-caption">DISCOVER · ANALYSE · INVEST</p>
+</section>
+<footer class="foot" id="foot"><h2 class="brand">SmartProperty <span>AI</span></h2><p class="tag">Discover with clarity. Analyse with confidence. Find a place to call yours.</p><div class="rule"></div><p class="footnote">Intelligent Property Discovery · India</p></footer>
+<script>
+(()=>{const s=document.getElementById('orbScene'),o=document.getElementById('blueOrb');if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){s.classList.add('visible');io.disconnect()}}),{threshold:.12});io.observe(s)}else s.classList.add('visible');let raf=0;s.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{o.style.transform=`rotateX(${(.5-y)*17}deg) rotateY(${(x-.5)*20}deg) translateZ(12px)`;s.style.setProperty('--px',(x*100)+'%');s.style.setProperty('--py',(y*100)+'%')})});s.addEventListener('pointerleave',()=>{o.style.transform='';s.style.setProperty('--px','50%');s.style.setProperty('--py','50%')})})();
 </script></body></html>
-""", height=365, scrolling=False)
+""", height=690, scrolling=False)
 
