@@ -521,6 +521,57 @@ def _parse_voice_property_search(transcript):
 
 
 
+VOICE_PACK_DEFAULT_GENDER = {
+    "bollywood": "male",
+    "comedy": "female",
+    "cricket": "male",
+    "luxury_agent": "female",
+    "royal_judge": "male",
+}
+
+# Five different standard Indian neural voice identities where the locale offers them.
+# Marathi currently uses its available Aarohi/Manohar pair with distinct pack prosody.
+VOICE_PACK_VOICE_IDS = {
+    "en-IN": {
+        "bollywood": {"male": "en-IN-PrabhatNeural", "female": "en-IN-AartiNeural"},
+        "comedy": {"male": "en-IN-AaravNeural", "female": "en-IN-KavyaNeural"},
+        "cricket": {"male": "en-IN-KunalNeural", "female": "en-IN-AashiNeural"},
+        "luxury_agent": {"male": "en-IN-ArjunNeural", "female": "en-IN-NeerjaNeural"},
+        "royal_judge": {"male": "en-IN-RehaanNeural", "female": "en-IN-AnanyaNeural"},
+    },
+    "hi-IN": {
+        "bollywood": {"male": "hi-IN-MadhurNeural", "female": "hi-IN-SwaraNeural"},
+        "comedy": {"male": "hi-IN-AaravNeural", "female": "hi-IN-KavyaNeural"},
+        "cricket": {"male": "hi-IN-KunalNeural", "female": "hi-IN-SwaraNeural"},
+        "luxury_agent": {"male": "hi-IN-AaravNeural", "female": "hi-IN-AnanyaNeural"},
+        "royal_judge": {"male": "hi-IN-RehaanNeural", "female": "hi-IN-KavyaNeural"},
+    },
+    "mr-IN": {
+        "bollywood": {"male": "mr-IN-ManoharNeural", "female": "mr-IN-AarohiNeural"},
+        "comedy": {"male": "mr-IN-ManoharNeural", "female": "mr-IN-AarohiNeural"},
+        "cricket": {"male": "mr-IN-ManoharNeural", "female": "mr-IN-AarohiNeural"},
+        "luxury_agent": {"male": "mr-IN-ManoharNeural", "female": "mr-IN-AarohiNeural"},
+        "royal_judge": {"male": "mr-IN-ManoharNeural", "female": "mr-IN-AarohiNeural"},
+    },
+}
+
+
+def _resolve_voice_pack(language="en-IN", requested_gender="auto", personality="luxury_agent"):
+    """Resolve a pack-specific neural voice identity and its actual gender."""
+    language = str(language or "en-IN")
+    personality = str(personality or "luxury_agent")
+    requested_gender = str(requested_gender or "auto").lower()
+    actual_gender = (
+        VOICE_PACK_DEFAULT_GENDER.get(personality, "female")
+        if requested_gender == "auto" else requested_gender
+    )
+    if actual_gender not in ("male", "female"):
+        actual_gender = VOICE_PACK_DEFAULT_GENDER.get(personality, "female")
+    language_packs = VOICE_PACK_VOICE_IDS.get(language, VOICE_PACK_VOICE_IDS["en-IN"])
+    pack_voices = language_packs.get(personality, language_packs["luxury_agent"])
+    return pack_voices.get(actual_gender, pack_voices["female"]), actual_gender
+
+
 @st.cache_data(ttl=86400, max_entries=40, show_spinner=False)
 def _make_natural_voice_audio(text, voice_name, personality="luxury_agent"):
     """Generate one continuous neural-voice MP3 with subtle character pacing."""
@@ -530,11 +581,12 @@ def _make_natural_voice_audio(text, voice_name, personality="luxury_agent"):
         # Edge TTS uses the selected neural voice identity; these prosody
         # presets make each original character noticeably different.
         style_settings = {
-            "bollywood": ("-16%", "+5Hz"),
-            "comedy": ("+13%", "+5Hz"),
-            "cricket": ("+19%", "+4Hz"),
-            "luxury_agent": ("-10%", "-2Hz"),
-            "royal_judge": ("-18%", "-4Hz"),
+            # Original character presets: delivery direction, not celebrity imitation.
+            "bollywood": ("-20%", "+8Hz"),
+            "comedy": ("+16%", "+8Hz"),
+            "cricket": ("+22%", "+6Hz"),
+            "luxury_agent": ("-8%", "-2Hz"),
+            "royal_judge": ("-22%", "-6Hz"),
         }
         rate, pitch = style_settings.get(str(personality), style_settings["luxury_agent"])
         communicate = edge_tts.Communicate(
@@ -554,7 +606,7 @@ def _make_natural_voice_audio(text, voice_name, personality="luxury_agent"):
 
 def _play_voice_audio(audio_bytes, spoken_text, language="en-IN",
                       gender="female", personality="luxury_agent"):
-    """Play generated MP3 without showing a player; use browser TTS if autoplay fails."""
+    """Autoplay a neural MP3 and expose a stop control in the same player frame."""
     import base64
     audio_b64 = base64.b64encode(audio_bytes).decode("ascii")
     safe_text = json.dumps(str(spoken_text or ""), ensure_ascii=False)
@@ -563,27 +615,56 @@ def _play_voice_audio(audio_bytes, spoken_text, language="en-IN",
     safe_personality = json.dumps(str(personality or "luxury_agent"))
     st.components.v1.html(
         f"""
+        <div style="display:flex;align-items:center;gap:10px;padding:4px 0;
+                    font-family:Inter,Arial,sans-serif;">
+          <button id="smartproperty-stop-voice" type="button"
+            style="border:1px solid #e7b5b5;border-radius:10px;padding:8px 14px;
+                   background:#fff1f1;color:#9d2424;font-weight:750;cursor:pointer;">
+            ■ Stop Voice
+          </button>
+          <span id="smartproperty-voice-status"
+            style="font-size:12px;color:#64748b;">Voice narration playing…</span>
+        </div>
         <audio id="smartproperty-auto-voice" autoplay playsinline
                style="display:none"
                src="data:audio/mp3;base64,{audio_b64}"></audio>
         <script>
         (() => {{
           const audio = document.getElementById("smartproperty-auto-voice");
+          const stop = document.getElementById("smartproperty-stop-voice");
+          const status = document.getElementById("smartproperty-voice-status");
           const text = {safe_text};
           const lang = {safe_language};
           const gender = {safe_gender};
           const style = {safe_personality};
+          let stopped = false;
+          let fallbackStarted = false;
+          const stopPlayback = () => {{
+            stopped = true;
+            try {{ audio.pause(); audio.currentTime = 0; }} catch(e) {{}}
+            if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+            status.textContent = "Voice stopped.";
+            stop.disabled = true;
+            stop.textContent = "✓ Voice Stopped";
+          }};
+          stop.addEventListener("click", stopPlayback);
+          audio.addEventListener("ended", () => {{
+            if (!stopped) status.textContent = "Voice narration finished.";
+            stop.disabled = true;
+            stop.textContent = "✓ Finished";
+          }});
           const speakFallback = () => {{
-            if (!("speechSynthesis" in window) || !text) return;
+            if (stopped || fallbackStarted || !("speechSynthesis" in window) || !text) return;
+            fallbackStarted = true;
             window.speechSynthesis.cancel();
             const utterance = new SpeechSynthesisUtterance(text);
             utterance.lang = lang;
             const presets = {{
-              bollywood: [0.82, 1.18],
-              comedy: [1.12, 1.15],
-              cricket: [1.20, 1.12],
-              luxury_agent: [0.90, 0.96],
-              royal_judge: [0.80, 0.88]
+              bollywood: [0.78, 0.82],
+              comedy: [1.16, 1.20],
+              cricket: [1.22, 1.12],
+              luxury_agent: [0.92, 0.96],
+              royal_judge: [0.76, 0.78]
             }};
             const preset = presets[style] || presets.luxury_agent;
             utterance.rate = preset[0];
@@ -607,7 +688,7 @@ def _play_voice_audio(audio_bytes, spoken_text, language="en-IN",
         }})();
         </script>
         """,
-        height=0,
+        height=54,
     )
 
 
@@ -1652,8 +1733,22 @@ with st.container(border=True):
         mode="search",
         key="smartproperty_voice_search",
         assistant_answer=st.session_state.get("voice_assistant_answer", ""),
+        selected_pack=st.session_state.get("active_voice_pack", "luxury_agent"),
         default=None
     )
+
+    # Equip events are independent from searches, just like selecting a game voice pack.
+    if (isinstance(voice_search_event, dict)
+            and voice_search_event.get("type") == "voice_pack_equipped"):
+        _pack_event_id = str(voice_search_event.get("event_id") or "")
+        if _pack_event_id and _pack_event_id != st.session_state.get("_voice_pack_event_id"):
+            _allowed_packs = {"bollywood", "comedy", "cricket", "luxury_agent", "royal_judge"}
+            _new_pack = str(voice_search_event.get("personality") or "luxury_agent")
+            if _new_pack in _allowed_packs:
+                st.session_state["active_voice_pack"] = _new_pack
+                st.session_state["_voice_pack_event_id"] = _pack_event_id
+                st.session_state["_voice_pack_notice"] = _new_pack.replace("_", " ").title()
+                st.rerun()
     if isinstance(voice_search_event, dict) and voice_search_event.get("type", "voice_search") == "voice_search":
         event_id = str(voice_search_event.get("event_id") or "")
         if event_id and event_id != st.session_state.get("_voice_search_event_id"):
@@ -1689,15 +1784,10 @@ with st.container(border=True):
                 st.session_state["_voice_search_notice"] = _voice_reply
                 # Run the actual property search on the next Streamlit pass.
                 st.session_state["_voice_auto_search"] = True
-                _search_gender = str(voice_search_event.get("gender") or "female")
-                _search_voices = {
-                    "en-IN": {"female": "en-IN-NeerjaNeural", "male": "en-IN-PrabhatNeural"},
-                    "hi-IN": {"female": "hi-IN-SwaraNeural", "male": "hi-IN-MadhurNeural"},
-                    "mr-IN": {"female": "mr-IN-AarohiNeural", "male": "mr-IN-ManoharNeural"},
-                }
-                _search_voice = _search_voices.get(
-                    _search_language, _search_voices["en-IN"]
-                ).get(_search_gender, "en-IN-NeerjaNeural")
+                _requested_gender = str(voice_search_event.get("gender") or "auto")
+                _search_voice, _search_gender = _resolve_voice_pack(
+                    _search_language, _requested_gender, _personality
+                )
                 st.session_state["_voice_search_voice_name"] = _search_voice
                 st.session_state["_voice_search_personality"] = _personality
                 st.session_state["_voice_search_language"] = _search_language
@@ -1711,13 +1801,11 @@ with st.container(border=True):
                 _search_language = str(voice_search_event.get("language") or "en-IN")
                 _voice_reply = _voice_personality_text(_voice_reply, voice_search_event.get("personality"), _search_language)
                 st.session_state["_voice_search_notice"] = _voice_reply
-                _voice_targets = {
-                    "en-IN": {"female": "en-IN-NeerjaNeural", "male": "en-IN-PrabhatNeural"},
-                    "hi-IN": {"female": "hi-IN-SwaraNeural", "male": "hi-IN-MadhurNeural"},
-                    "mr-IN": {"female": "mr-IN-AarohiNeural", "male": "mr-IN-ManoharNeural"},
-                }
-                _gender = str(voice_search_event.get("gender") or "female")
-                _voice_name = _voice_targets.get(_search_language, _voice_targets["en-IN"]).get(_gender, "en-IN-NeerjaNeural")
+                _gender_requested = str(voice_search_event.get("gender") or "auto")
+                _voice_name, _gender = _resolve_voice_pack(
+                    _search_language, _gender_requested,
+                    voice_search_event.get("personality", "luxury_agent")
+                )
                 try:
                     _clarification_audio = _make_natural_voice_audio(
                         _voice_reply, _voice_name,
@@ -1754,16 +1842,11 @@ with st.container(border=True):
             _answer = _voice_personality_text(_answer, _style, _lang)
             st.session_state["voice_assistant_answer"] = _answer
             st.session_state["_voice_search_notice"] = _answer
-            _voice_targets = {
-                "en-IN": {"female": "en-IN-NeerjaNeural", "male": "en-IN-PrabhatNeural"},
-                "hi-IN": {"female": "hi-IN-SwaraNeural", "male": "hi-IN-MadhurNeural"},
-                "mr-IN": {"female": "mr-IN-AarohiNeural", "male": "mr-IN-ManoharNeural"},
-            }
-            _gender = str(voice_search_event.get("gender") or "female")
+            _gender_requested = str(voice_search_event.get("gender") or "auto")
+            _voice_name, _gender = _resolve_voice_pack(_lang, _gender_requested, _style)
             st.session_state["_voice_search_gender"] = _gender
             st.session_state["_voice_search_language"] = _lang
             st.session_state["_voice_search_personality"] = _style
-            _voice_name = _voice_targets.get(_lang, _voice_targets["en-IN"]).get(_gender, "en-IN-NeerjaNeural")
             try:
                 st.session_state["voice_natural_audio"] = _make_natural_voice_audio(_answer, _voice_name, _style)
                 st.session_state["voice_natural_audio_label"] = "SmartProperty AI — " + _style.replace("_", " ").title()
