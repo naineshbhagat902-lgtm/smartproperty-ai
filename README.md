@@ -186,15 +186,17 @@ The vision is to explore smarter ways of understanding real estate through techn
   <sub>© SmartProperty AI | Educational Project</sub>
 </p>
 
-## Voice Studio update
+## Voice Pack Studio update
 
-The main India property-search panel now includes the voice experience: 
+The main India property-search panel includes a PUBG-inspired voice-pack selector:
 
+- Equip one of five original styles: Bollywood narrator, Comedy host, Cricket commentator, Luxury property agent, or Royal judge.
+- Each pack applies its own dialogue framing, speaking rate, pitch, and default voice identity. English and Hindi packs use five different default neural voice identities; Marathi uses its currently available male/female pair with distinct pack delivery styles.
+- Use the pack's default voice or override it with a male/female Indian neural voice.
 - Search by microphone in English (India), Hindi, or Marathi.
-- Select one of five original character styles: Bollywood narrator, Funny comedy, Cricket commentator, Luxury property agent, or Royal judge.
-- Choose a natural female or male Indian neural voice.
-- Type or speak follow-up requests such as “Show cheaper options” or “What about Navi Mumbai?” in the same panel.
-- The app speaks its response and can read out the matching search results.
+- Speak follow-up requests such as “Show cheaper options” or “What about Navi Mumbai?” in the same panel.
+- Generated replies and voice-triggered property results are spoken automatically.
+- A **Stop Voice** control stops the current MP3 or browser speech immediately.
 
-The Bollywood narrator is an original dramatic style, not an imitation or clone of a real celebrity. Voice generation uses the Edge neural TTS service through `edge-tts`; microphone recognition uses the browser Speech Recognition API (Chrome or Edge is recommended). Browser microphone permission and audio playback policies apply.
+This is a free-first hybrid voice-pack system: the pack selection and character styles are bundled with the app, while new dialogue is generated dynamically through `edge-tts`. It does not download separate celebrity voice models or clone real people. The Bollywood narrator is an original cinematic style; the cricket pack is an original sports-commentary style. Microphone recognition uses the browser Speech Recognition API (Chrome or Edge is recommended). Browser microphone permission, network access for Edge TTS, and audio playback policies apply.
 
