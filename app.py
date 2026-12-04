@@ -605,6 +605,155 @@ iframe {
     }
 }
 
+
+
+/* =========================================================
+   EXHIBITION POLISH — 3D LIQUID GLASS + SOFT PAGE ENTRANCE
+   CSS-only: keeps Streamlit widgets and app logic unchanged
+========================================================= */
+
+/* Gentle page entrance when the app loads */
+@keyframes sp-page-arrive {
+    0%   { opacity: 0; transform: translateY(13px) scale(.995); filter: blur(5px); }
+    65%  { opacity: 1; filter: blur(0); }
+    100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes sp-soft-glow {
+    0%, 100% { box-shadow: 0 10px 24px rgba(38,76,125,.10), inset 0 1px 1px rgba(255,255,255,.98), inset 0 -3px 0 rgba(85,120,165,.08); }
+    50%      { box-shadow: 0 14px 32px rgba(38,76,125,.16), 0 0 20px rgba(255,255,255,.55), inset 0 1px 1px #fff, inset 0 -3px 0 rgba(85,120,165,.08); }
+}
+@keyframes sp-shine-pass {
+    0%   { transform: translateX(-160%) skewX(-18deg); opacity: 0; }
+    18%  { opacity: .72; }
+    55%, 100% { transform: translateX(260%) skewX(-18deg); opacity: 0; }
+}
+.block-container {
+    animation: sp-page-arrive .85s cubic-bezier(.2,.75,.25,1) both;
+}
+
+/* A little depth on every regular action button */
+.stButton > button,
+.stDownloadButton > button,
+.stLinkButton > a {
+    position: relative !important;
+    overflow: hidden !important;
+    isolation: isolate;
+    transform: translateY(0) perspective(700px) rotateX(0deg) !important;
+    box-shadow:
+        0 7px 0 rgba(92,119,153,.13),
+        0 11px 23px rgba(34,62,98,.12),
+        inset 0 1.5px 1px rgba(255,255,255,1),
+        inset 0 -1px 0 rgba(105,135,170,.12) !important;
+    transition:
+        transform .22s cubic-bezier(.2,.8,.2,1),
+        box-shadow .22s ease,
+        filter .22s ease,
+        background .22s ease !important;
+}
+.stButton > button::before,
+.stDownloadButton > button::before,
+.stLinkButton > a::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 42%;
+    pointer-events: none;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.68), transparent);
+    transform: translateX(-160%) skewX(-18deg);
+}
+.stButton > button:hover,
+.stDownloadButton > button:hover,
+.stLinkButton > a:hover {
+    transform: translateY(-3px) perspective(700px) rotateX(2deg) !important;
+    filter: saturate(1.06);
+    box-shadow:
+        0 9px 0 rgba(92,119,153,.10),
+        0 17px 30px rgba(34,62,98,.17),
+        0 0 18px rgba(255,255,255,.65),
+        inset 0 1.5px 1px #fff,
+        inset 0 -1px 0 rgba(105,135,170,.10) !important;
+}
+.stButton > button:hover::before,
+.stDownloadButton > button:hover::before,
+.stLinkButton > a:hover::before {
+    animation: sp-shine-pass .85s ease-out;
+}
+.stButton > button:active,
+.stDownloadButton > button:active,
+.stLinkButton > a:active {
+    transform: translateY(3px) scale(.992) !important;
+    box-shadow:
+        0 2px 0 rgba(92,119,153,.12),
+        0 4px 10px rgba(34,62,98,.10),
+        inset 0 2px 5px rgba(67,91,122,.12),
+        inset 0 1px 1px rgba(255,255,255,.85) !important;
+}
+
+/* Main Search Properties CTA — raised, sculpted glass button */
+.st-key-run_unified_property_search button {
+    min-height: 54px !important;
+    padding: .78rem 1.5rem !important;
+    border: 1px solid rgba(255,255,255,.98) !important;
+    border-radius: 19px !important;
+    color: #173b65 !important;
+    font-size: 1.02rem !important;
+    font-weight: 780 !important;
+    letter-spacing: -.015em !important;
+    background:
+        linear-gradient(155deg, rgba(255,255,255,.96) 0%, rgba(239,247,255,.82) 42%, rgba(208,226,246,.70) 100%) !important;
+    box-shadow:
+        0 5px 0 rgba(116,145,180,.24),
+        0 12px 26px rgba(47,88,140,.17),
+        0 0 0 1px rgba(255,255,255,.48),
+        inset 0 2px 2px rgba(255,255,255,1),
+        inset 0 -3px 5px rgba(91,132,181,.12) !important;
+    animation: sp-soft-glow 5s ease-in-out 1.1s infinite;
+}
+.st-key-run_unified_property_search button:hover {
+    transform: translateY(-4px) perspective(800px) rotateX(2deg) !important;
+    background:
+        linear-gradient(155deg, rgba(255,255,255,1) 0%, rgba(232,244,255,.94) 48%, rgba(197,220,247,.84) 100%) !important;
+    box-shadow:
+        0 8px 0 rgba(116,145,180,.20),
+        0 19px 36px rgba(47,88,140,.22),
+        0 0 25px rgba(255,255,255,.82),
+        inset 0 2px 2px #fff,
+        inset 0 -3px 5px rgba(91,132,181,.10) !important;
+}
+.st-key-run_unified_property_search button:active {
+    transform: translateY(3px) scale(.99) !important;
+    animation: none !important;
+    box-shadow:
+        0 2px 0 rgba(116,145,180,.20),
+        0 4px 10px rgba(47,88,140,.12),
+        inset 0 3px 7px rgba(91,132,181,.18) !important;
+}
+
+/* Gentle staggered arrival for the first-level dashboard sections */
+.block-container > div {
+    animation: sp-page-arrive .72s cubic-bezier(.2,.75,.25,1) both;
+}
+.block-container > div:nth-child(2) { animation-delay: .07s; }
+.block-container > div:nth-child(3) { animation-delay: .13s; }
+.block-container > div:nth-child(4) { animation-delay: .19s; }
+
+/* Keep movement tasteful and accessible */
+@media (prefers-reduced-motion: reduce) {
+    .block-container,
+    .block-container > div,
+    .st-key-run_unified_property_search button {
+        animation: none !important;
+    }
+    .stButton > button,
+    .stDownloadButton > button,
+    .stLinkButton > a {
+        transition: none !important;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
