@@ -854,143 +854,154 @@ iframe {
 
 
 /* =========================================================
-   FULL VISIBLE FORM EXPERIENCE — LIQUID GLASS CONTROLS
-   Search fields, dropdowns, number inputs, sliders and voice
-   pack selectors receive matching depth and micro-motion.
+   SMARTPROPERTY AI — GLOBAL INTERACTIVE LIQUID GLASS POLISH
+   Applies to charts, chart marks, cards, metrics, controls,
+   tables, images, tabs, expanders and action surfaces.
+   CSS-only: preserves Python/API/business logic.
 ========================================================= */
-@keyframes sp-control-arrive {
-  from { opacity: 0; transform: translateY(7px); }
-  to   { opacity: 1; transform: translateY(0); }
+@keyframes sp-global-enter {
+  from { opacity: 0; transform: translateY(12px) scale(.992); filter: blur(3px); }
+  to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
-@keyframes sp-focus-bloom {
-  0% { box-shadow: 0 0 0 0 rgba(105,151,211,0); }
-  45% { box-shadow: 0 0 0 4px rgba(105,151,211,.14), 0 10px 24px rgba(53,88,135,.12), inset 0 1px 2px rgba(255,255,255,.95); }
-  100% { box-shadow: 0 0 0 2px rgba(105,151,211,.10), 0 7px 18px rgba(53,88,135,.09), inset 0 1px 2px rgba(255,255,255,.95); }
+@keyframes sp-glass-breathe {
+  0%,100% { box-shadow: 0 10px 28px rgba(43,75,116,.08), inset 0 1px 1px rgba(255,255,255,.92); }
+  50% { box-shadow: 0 14px 34px rgba(43,75,116,.12), 0 0 16px rgba(255,255,255,.40), inset 0 1px 1px #fff; }
 }
-
-/* Main search form: location, purpose, budget, bedrooms, results */
-.stApp [data-testid="stTextInput"] input,
-.stApp [data-testid="stNumberInput"] input,
-.stApp [data-testid="stDateInput"] input,
-.stApp [data-testid="stTimeInput"] input,
-.stApp [data-testid="stTextArea"] textarea,
-.stApp [data-baseweb="select"] > div,
-.stApp [data-baseweb="input"] > div,
-.stApp [data-baseweb="textarea"] > div {
-  border: 1px solid rgba(255,255,255,.96) !important;
-  border-radius: 17px !important;
-  background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(239,246,254,.62)) !important;
-  color: #1d3554 !important;
-  box-shadow: 0 4px 0 rgba(103,132,168,.08), 0 8px 19px rgba(40,68,105,.075), inset 0 1.5px 1px rgba(255,255,255,1), inset 0 -1px 2px rgba(96,128,166,.08) !important;
-  backdrop-filter: blur(24px) saturate(175%) !important;
-  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
-  transition: transform .2s ease, box-shadow .22s ease, border-color .22s ease, background .22s ease !important;
+@keyframes sp-chart-shine {
+  0% { transform: translateX(-140%) skewX(-18deg); opacity: 0; }
+  22% { opacity: .55; }
+  65%,100% { transform: translateX(340%) skewX(-18deg); opacity: 0; }
 }
 
-/* Lift fields gently on hover without moving their layout */
-.stApp [data-testid="stTextInput"]:hover input,
-.stApp [data-testid="stNumberInput"]:hover [data-baseweb="input"] > div,
-.stApp [data-testid="stDateInput"]:hover input,
-.stApp [data-testid="stTimeInput"]:hover input,
-.stApp [data-testid="stTextArea"]:hover textarea,
-.stApp [data-baseweb="select"]:hover > div {
-  border-color: rgba(255,255,255,1) !important;
-  box-shadow: 0 5px 0 rgba(103,132,168,.10), 0 12px 23px rgba(40,68,105,.12), inset 0 1.5px 1px #fff !important;
+/* Entrance animation for the visible app content */
+.stApp .main .block-container { animation: sp-global-enter .8s cubic-bezier(.2,.75,.25,1) both; }
+
+/* All visible glass cards and content surfaces become interactive */
+[data-testid="stMetric"],
+[data-testid="stPlotlyChart"],
+[data-testid="stVegaLiteChart"],
+[data-testid="stArrowVegaLiteChart"],
+[data-testid="stDataFrame"],
+[data-testid="stTable"],
+[data-testid="stExpander"],
+[data-testid="stAlert"],
+[data-testid="stImage"],
+[data-testid="stVideo"],
+div[data-testid="stVerticalBlockBorderWrapper"]:has(> div),
+.stTabs [data-baseweb="tab-list"],
+.st-key-property-card-0, [class*="st-key-property-card-"] {
+  position: relative;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1),
+              box-shadow .28s ease, border-color .28s ease,
+              background .28s ease, filter .28s ease !important;
+}
+
+/* Hover glow + lift across cards, charts, tables, images and metrics */
+[data-testid="stMetric"]:hover,
+[data-testid="stPlotlyChart"]:hover,
+[data-testid="stVegaLiteChart"]:hover,
+[data-testid="stArrowVegaLiteChart"]:hover,
+[data-testid="stDataFrame"]:hover,
+[data-testid="stTable"]:hover,
+[data-testid="stExpander"]:hover,
+[data-testid="stAlert"]:hover,
+[data-testid="stImage"]:hover,
+[data-testid="stVideo"]:hover,
+div[data-testid="stVerticalBlockBorderWrapper"]:has(> div):hover {
+  transform: translateY(-4px) scale(1.003);
+  border-color: rgba(255,255,255,.98) !important;
+  filter: saturate(1.035);
+  box-shadow: 0 20px 44px rgba(42,76,121,.14),
+              0 0 22px rgba(255,255,255,.68),
+              inset 0 1px 1px rgba(255,255,255,1) !important;
+}
+
+/* Charts: stronger glass frame and soft light sweep on hover */
+[data-testid="stPlotlyChart"],
+[data-testid="stVegaLiteChart"],
+[data-testid="stArrowVegaLiteChart"] {
+  overflow: hidden !important;
+  border: 1px solid rgba(255,255,255,.86) !important;
+  border-radius: 24px !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.40), rgba(235,243,251,.16)) !important;
+  box-shadow: 0 12px 30px rgba(42,76,121,.075), inset 0 1px 1px rgba(255,255,255,.96) !important;
+}
+[data-testid="stPlotlyChart"]::after,
+[data-testid="stVegaLiteChart"]::after,
+[data-testid="stArrowVegaLiteChart"]::after {
+  content: ""; position: absolute; z-index: 5; pointer-events: none;
+  top: -10%; bottom: -10%; left: -55%; width: 30%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.40), transparent);
+  opacity: 0;
+}
+[data-testid="stPlotlyChart"]:hover::after,
+[data-testid="stVegaLiteChart"]:hover::after,
+[data-testid="stArrowVegaLiteChart"]:hover::after { animation: sp-chart-shine 1.05s ease-out; }
+
+/* Plotly SVG marks (bars, pie slices, points, lines): hover = glow + slight pop */
+.js-plotly-plot .plotly .bar,
+.js-plotly-plot .plotly .slice,
+.js-plotly-plot .plotly .point,
+.js-plotly-plot .plotly .scatterlayer path,
+.js-plotly-plot .plotly .scatterlayer circle,
+.js-plotly-plot .plotly .pielayer path,
+.js-plotly-plot .plotly .barlayer path {
+  transition: filter .2s ease, opacity .2s ease, transform .2s ease !important;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.js-plotly-plot .plotly .bar:hover,
+.js-plotly-plot .plotly .slice:hover,
+.js-plotly-plot .plotly .point:hover,
+.js-plotly-plot .plotly .scatterlayer path:hover,
+.js-plotly-plot .plotly .scatterlayer circle:hover,
+.js-plotly-plot .plotly .pielayer path:hover,
+.js-plotly-plot .plotly .barlayer path:hover {
+  filter: drop-shadow(0 0 7px rgba(92,164,235,.72)) brightness(1.08) !important;
+  transform: scale(1.025);
+}
+.js-plotly-plot .plotly .hoverlayer { filter: drop-shadow(0 3px 10px rgba(45,85,135,.16)); }
+
+/* Inputs, dropdowns, sliders, checkboxes and radio controls */
+.stTextInput input, .stNumberInput input, .stTextArea textarea,
+[data-baseweb="select"] > div, [data-baseweb="input"] > div,
+[data-baseweb="textarea"] > div, [data-testid="stSlider"],
+[data-testid="stCheckbox"], [data-testid="stRadio"],
+[data-testid="stMultiSelect"] {
+  transition: box-shadow .22s ease, transform .22s ease, border-color .22s ease !important;
+}
+.stTextInput input:focus, .stNumberInput input:focus, .stTextArea textarea:focus,
+[data-baseweb="select"] > div:focus-within, [data-baseweb="input"] > div:focus-within,
+[data-baseweb="textarea"] > div:focus-within {
+  border-color: rgba(105,165,225,.9) !important;
+  box-shadow: 0 0 0 3px rgba(105,165,225,.15), 0 8px 22px rgba(55,105,165,.10),
+              inset 0 1px 2px rgba(255,255,255,.95) !important;
   transform: translateY(-1px);
 }
 
-/* Focus: visible soft glass halo, not a harsh browser outline */
-.stApp [data-testid="stTextInput"] input:focus,
-.stApp [data-testid="stNumberInput"] input:focus,
-.stApp [data-testid="stDateInput"] input:focus,
-.stApp [data-testid="stTimeInput"] input:focus,
-.stApp [data-testid="stTextArea"] textarea:focus,
-.stApp [data-baseweb="select"] > div:focus-within,
-.stApp [data-baseweb="input"] > div:focus-within {
-  outline: none !important;
-  border-color: rgba(113,157,218,.78) !important;
-  animation: sp-focus-bloom .36s ease-out both;
-}
+/* Tabs, expanders and navigation affordances */
+.stTabs [data-baseweb="tab"] { transition: transform .2s ease, box-shadow .2s ease, background .2s ease !important; }
+.stTabs [data-baseweb="tab"]:hover { transform: translateY(-2px); box-shadow: 0 7px 16px rgba(40,75,120,.10); }
+[data-testid="stExpander"] summary:hover { background: rgba(255,255,255,.22); }
 
-/* Dropdown popovers and menus also match the frosted-glass surface */
-.stApp [data-baseweb="popover"] > div,
-.stApp [role="listbox"],
-.stApp [data-baseweb="menu"] {
-  background: rgba(247,251,255,.94) !important;
-  border: 1px solid rgba(255,255,255,.98) !important;
-  border-radius: 16px !important;
-  box-shadow: 0 16px 38px rgba(35,59,91,.16), inset 0 1px 1px #fff !important;
-  backdrop-filter: blur(28px) saturate(180%) !important;
+/* Sidebar links and interactive elements also receive subtle feedback */
+section[data-testid="stSidebar"] button,
+section[data-testid="stSidebar"] a,
+section[data-testid="stSidebar"] [role="button"] {
+  transition: transform .2s ease, box-shadow .2s ease, filter .2s ease !important;
 }
-.stApp [role="option"] { transition: background .16s ease, transform .16s ease !important; }
-.stApp [role="option"]:hover { background: rgba(210,228,249,.62) !important; }
-
-/* Number-input +/- controls: matching 3D mini glass buttons */
-.stApp [data-testid="stNumberInput"] button,
-.stApp [data-testid="stSelectbox"] button,
-.stApp [data-testid="stMultiSelect"] button,
-.stApp [data-testid="stDateInput"] button {
-  border: 1px solid rgba(255,255,255,.98) !important;
-  border-radius: 13px !important;
-  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(221,235,250,.78)) !important;
-  box-shadow: 0 3px 0 rgba(100,128,163,.14), 0 6px 12px rgba(36,65,103,.10), inset 0 1px 1px #fff !important;
-  transition: transform .18s ease, box-shadow .18s ease !important;
-}
-.stApp [data-testid="stNumberInput"] button:hover,
-.stApp [data-testid="stSelectbox"] button:hover,
-.stApp [data-testid="stMultiSelect"] button:hover,
-.stApp [data-testid="stDateInput"] button:hover {
-  transform: translateY(-2px) !important;
-  box-shadow: 0 5px 0 rgba(100,128,163,.10), 0 10px 18px rgba(36,65,103,.14), inset 0 1px 1px #fff !important;
-}
-.stApp [data-testid="stNumberInput"] button:active,
-.stApp [data-testid="stSelectbox"] button:active,
-.stApp [data-testid="stMultiSelect"] button:active,
-.stApp [data-testid="stDateInput"] button:active { transform: translateY(2px) scale(.97) !important; }
-
-/* Slider track and thumb */
-.stApp [data-testid="stSlider"] [data-baseweb="slider"] [role="slider"] {
-  border: 2px solid rgba(255,255,255,.98) !important;
-  box-shadow: 0 3px 9px rgba(36,65,103,.22), inset 0 1px 1px #fff !important;
-  transition: box-shadow .2s ease, transform .2s ease !important;
-}
-.stApp [data-testid="stSlider"] [data-baseweb="slider"] [role="slider"]:hover {
-  transform: scale(1.12);
-  box-shadow: 0 5px 13px rgba(36,65,103,.25), 0 0 0 5px rgba(255,255,255,.25) !important;
-}
-
-/* Radio / segmented choices and voice-pack tiles */
-.stApp [data-testid="stRadio"] label,
-.stApp [data-testid="stSegmentedControl"] button,
-.stApp [data-testid="stPills"] button {
-  transition: transform .2s ease, box-shadow .2s ease, background .2s ease !important;
-}
-.stApp [data-testid="stRadio"] label:hover,
-.stApp [data-testid="stSegmentedControl"] button:hover,
-.stApp [data-testid="stPills"] button:hover {
+section[data-testid="stSidebar"] button:hover,
+section[data-testid="stSidebar"] a:hover,
+section[data-testid="stSidebar"] [role="button"]:hover {
   transform: translateY(-2px);
-}
-.stApp [data-testid="stRadio"] label:has(input:checked) {
-  border-color: rgba(101,146,211,.78) !important;
-  box-shadow: 0 5px 15px rgba(50,88,140,.12), inset 0 1px 1px #fff !important;
+  filter: drop-shadow(0 4px 8px rgba(54,93,140,.16));
 }
 
-/* Gentle reveal for top-level controls as the page loads */
-.stApp [data-testid="stTextInput"],
-.stApp [data-testid="stNumberInput"],
-.stApp [data-testid="stSelectbox"],
-.stApp [data-testid="stRadio"],
-.stApp [data-testid="stSlider"],
-.stApp [data-testid="stDownloadButton"] {
-  animation: sp-control-arrive .55s cubic-bezier(.2,.75,.25,1) both;
-}
-
+/* Keep motion elegant and accessible */
 @media (prefers-reduced-motion: reduce) {
-  .stApp [data-testid="stTextInput"], .stApp [data-testid="stNumberInput"],
-  .stApp [data-testid="stSelectbox"], .stApp [data-testid="stRadio"],
-  .stApp [data-testid="stSlider"], .stApp [data-testid="stDownloadButton"] { animation: none !important; }
-  .stApp input, .stApp textarea, .stApp [data-baseweb="select"] > div,
-  .stApp button, .stApp [role="button"] { transition: none !important; }
+  .stApp .main .block-container, *, *::before, *::after {
+    animation: none !important; transition: none !important; scroll-behavior: auto !important;
+  }
 }
 
 </style>
