@@ -376,6 +376,235 @@ hr {
     color: #172b49 !important;
 }
 
+
+/* =========================================
+   SMARTPROPERTY AI — REFINED APPLE LIQUID GLASS
+   Exhibition-safe visual layer: CSS only
+========================================= */
+
+:root {
+    --lg-ink: #172235;
+    --lg-muted: #637187;
+    --lg-edge: rgba(255,255,255,.78);
+    --lg-surface: rgba(255,255,255,.24);
+    --lg-surface-strong: rgba(255,255,255,.42);
+    --lg-shadow: 0 18px 48px rgba(34, 52, 78, .11);
+}
+
+/* Calm ambient canvas: neutral, premium, no neon gradients */
+.stApp {
+    background:
+      radial-gradient(ellipse at 14% 8%, rgba(255,255,255,.92), transparent 34%),
+      radial-gradient(ellipse at 88% 16%, rgba(211,226,241,.62), transparent 38%),
+      radial-gradient(ellipse at 52% 100%, rgba(224,232,240,.72), transparent 44%),
+      linear-gradient(145deg, #edf1f5 0%, #e7edf3 48%, #f4f6f8 100%) !important;
+    color: var(--lg-ink);
+}
+
+/* Main content gets a little more breathing room */
+.block-container {
+    max-width: 1480px;
+    padding-top: 2.1rem;
+    padding-bottom: 4.5rem;
+}
+
+/* Apple-like typography */
+h1, h2, h3, h4 {
+    letter-spacing: -.045em !important;
+    color: #172235 !important;
+}
+p, label, .stCaption, [data-testid="stMarkdownContainer"] {
+    text-rendering: optimizeLegibility;
+}
+
+/* Deep, translucent sidebar */
+section[data-testid="stSidebar"] {
+    background: rgba(247,250,253,.30) !important;
+    border-right: 1px solid rgba(255,255,255,.82) !important;
+    box-shadow: 12px 0 42px rgba(40,55,75,.07) !important;
+    backdrop-filter: blur(38px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(38px) saturate(185%) !important;
+}
+section[data-testid="stSidebar"] > div {
+    background: transparent !important;
+}
+
+/* Shared liquid-glass surface treatment */
+[data-testid="stMetric"],
+[data-testid="stExpander"],
+[data-testid="stAlert"],
+[data-testid="stDataFrame"],
+[data-testid="stTable"],
+[data-testid="stPlotlyChart"],
+[data-testid="stVegaLiteChart"],
+[data-testid="stArrowVegaLiteChart"],
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: linear-gradient(145deg,
+        rgba(255,255,255,.43) 0%,
+        rgba(255,255,255,.19) 48%,
+        rgba(235,242,249,.27) 100%) !important;
+    border: 1px solid rgba(255,255,255,.82) !important;
+    border-top-color: rgba(255,255,255,.98) !important;
+    border-radius: 24px !important;
+    backdrop-filter: blur(34px) saturate(185%) !important;
+    -webkit-backdrop-filter: blur(34px) saturate(185%) !important;
+    box-shadow:
+        0 16px 42px rgba(39,57,82,.085),
+        inset 0 1px 1px rgba(255,255,255,.96),
+        inset 0 -1px 0 rgba(255,255,255,.22) !important;
+}
+
+/* Gentle specular highlight on bordered content surfaces */
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    position: relative;
+    overflow: hidden;
+}
+div[data-testid="stVerticalBlockBorderWrapper"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(90deg,
+        transparent, rgba(255,255,255,.98), transparent);
+    pointer-events: none;
+    z-index: 1;
+}
+div[data-testid="stVerticalBlockBorderWrapper"] > div {
+    background: transparent !important;
+}
+
+/* Metric cards: clearer hierarchy and subtle lift */
+[data-testid="stMetric"] {
+    padding: 19px 20px !important;
+    transition: transform .28s ease, box-shadow .28s ease,
+                background .28s ease !important;
+}
+[data-testid="stMetric"]:hover {
+    transform: translateY(-4px);
+    box-shadow:
+      0 22px 50px rgba(39,57,82,.13),
+      inset 0 1px 1px rgba(255,255,255,.98) !important;
+}
+[data-testid="stMetricLabel"] {
+    color: #64748b !important;
+    font-weight: 650 !important;
+}
+[data-testid="stMetricValue"] {
+    color: #172235 !important;
+    font-weight: 760 !important;
+}
+
+/* Form controls: translucent, softly inset */
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea,
+[data-baseweb="select"] > div,
+[data-baseweb="input"] > div,
+[data-baseweb="textarea"] > div {
+    background: rgba(255,255,255,.43) !important;
+    color: #172235 !important;
+    border: 1px solid rgba(255,255,255,.90) !important;
+    border-radius: 16px !important;
+    box-shadow:
+      inset 0 1px 2px rgba(255,255,255,.95),
+      0 4px 14px rgba(40,55,75,.035) !important;
+    backdrop-filter: blur(24px) saturate(175%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+}
+[data-baseweb="select"] *,
+.stTextInput input::placeholder,
+.stNumberInput input::placeholder,
+.stTextArea textarea::placeholder {
+    color: #66758a !important;
+}
+
+/* Buttons: floating glass pills */
+.stButton > button,
+.stDownloadButton > button,
+.stLinkButton > a {
+    background: linear-gradient(145deg,
+      rgba(255,255,255,.72), rgba(238,244,250,.34)) !important;
+    color: #203c5d !important;
+    border: 1px solid rgba(255,255,255,.96) !important;
+    border-radius: 999px !important;
+    padding: .48rem 1.05rem !important;
+    box-shadow:
+      0 8px 22px rgba(37,57,82,.085),
+      inset 0 1px 1px rgba(255,255,255,1) !important;
+    backdrop-filter: blur(24px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(24px) saturate(180%) !important;
+    font-weight: 650 !important;
+    transition: transform .22s ease, box-shadow .22s ease,
+                background .22s ease !important;
+}
+.stButton > button:hover,
+.stDownloadButton > button:hover,
+.stLinkButton > a:hover {
+    transform: translateY(-2px);
+    background: rgba(255,255,255,.82) !important;
+    box-shadow:
+      0 13px 28px rgba(37,57,82,.13),
+      inset 0 1px 1px #fff !important;
+}
+
+/* Tabs become a clean floating segmented control */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 6px;
+    background: rgba(255,255,255,.27) !important;
+    border: 1px solid rgba(255,255,255,.78) !important;
+    border-radius: 999px !important;
+    padding: 5px !important;
+    backdrop-filter: blur(26px) saturate(180%) !important;
+    -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+}
+.stTabs [data-baseweb="tab"] {
+    border-radius: 999px !important;
+    color: #596a80 !important;
+}
+.stTabs [aria-selected="true"] {
+    background: rgba(255,255,255,.78) !important;
+    box-shadow: 0 4px 14px rgba(40,55,75,.08),
+                inset 0 1px 1px #fff !important;
+    color: #172235 !important;
+}
+
+/* Expanders and data views */
+[data-testid="stExpander"] summary {
+    color: #26364b !important;
+    font-weight: 650 !important;
+}
+[data-testid="stDataFrame"] {
+    overflow: hidden;
+}
+hr {
+    border-color: rgba(255,255,255,.82) !important;
+}
+
+/* Keep embedded maps, media and images crisp inside glass layouts */
+[data-testid="stImage"] img,
+iframe {
+    border-radius: 18px;
+}
+
+/* Respect reduced-motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        transition-duration: .01ms !important;
+        animation-duration: .01ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+@media (max-width: 768px) {
+    .block-container {
+        padding: 1rem .8rem 3rem;
+    }
+    [data-testid="stMetric"],
+    [data-testid="stExpander"],
+    div[data-testid="stVerticalBlockBorderWrapper"] {
+        border-radius: 19px !important;
+    }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
