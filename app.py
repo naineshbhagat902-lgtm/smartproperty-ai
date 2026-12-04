@@ -740,6 +740,103 @@ iframe {
 .block-container > div:nth-child(3) { animation-delay: .13s; }
 .block-container > div:nth-child(4) { animation-delay: .19s; }
 
+/* =========================================================
+   GLOBAL APP-WIDE BUTTON SYSTEM — ALL BUTTONS A TO Z
+   Applies the same sculpted 3D liquid-glass interaction to
+   Streamlit buttons, form submits, download/link buttons,
+   and embedded app buttons without changing Python logic.
+========================================================= */
+.stApp button:not(:disabled),
+.stApp [role="button"],
+.stApp [data-testid="stLinkButton"] a,
+.stApp a[data-testid="stPageLink"] {
+    position: relative !important;
+    overflow: hidden !important;
+    isolation: isolate;
+    border: 1px solid rgba(255,255,255,.94) !important;
+    border-radius: 16px !important;
+    background: linear-gradient(150deg,
+        rgba(255,255,255,.88) 0%,
+        rgba(242,248,255,.68) 52%,
+        rgba(218,233,250,.56) 100%) !important;
+    color: #1d426b !important;
+    box-shadow:
+        0 5px 0 rgba(100,128,163,.15),
+        0 10px 22px rgba(36,65,103,.11),
+        inset 0 1.5px 1px rgba(255,255,255,1),
+        inset 0 -2px 3px rgba(91,125,166,.09) !important;
+    backdrop-filter: blur(22px) saturate(175%) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(175%) !important;
+    transition:
+        transform .22s cubic-bezier(.2,.8,.2,1),
+        box-shadow .22s ease,
+        filter .22s ease,
+        background .22s ease !important;
+}
+
+/* Shine layer shared by every button */
+.stApp button:not(:disabled)::after,
+.stApp [role="button"]::after,
+.stApp [data-testid="stLinkButton"] a::after,
+.stApp a[data-testid="stPageLink"]::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: -15%;
+    bottom: -15%;
+    left: -55%;
+    width: 38%;
+    pointer-events: none;
+    background: linear-gradient(100deg,
+        transparent 0%, rgba(255,255,255,.12) 25%,
+        rgba(255,255,255,.78) 50%, rgba(255,255,255,.12) 75%, transparent 100%);
+    transform: translateX(-160%) skewX(-18deg);
+    opacity: 0;
+}
+
+.stApp button:not(:disabled):hover,
+.stApp [role="button"]:hover,
+.stApp [data-testid="stLinkButton"] a:hover,
+.stApp a[data-testid="stPageLink"]:hover {
+    transform: translateY(-3px) perspective(750px) rotateX(2deg) !important;
+    filter: saturate(1.08) brightness(1.015);
+    background: linear-gradient(150deg,
+        rgba(255,255,255,.98), rgba(239,247,255,.84) 55%, rgba(211,230,250,.72)) !important;
+    box-shadow:
+        0 8px 0 rgba(100,128,163,.11),
+        0 17px 30px rgba(36,65,103,.17),
+        0 0 18px rgba(255,255,255,.62),
+        inset 0 1.5px 1px #fff,
+        inset 0 -2px 3px rgba(91,125,166,.08) !important;
+}
+
+.stApp button:not(:disabled):hover::after,
+.stApp [role="button"]:hover::after,
+.stApp [data-testid="stLinkButton"] a:hover::after,
+.stApp a[data-testid="stPageLink"]:hover::after {
+    animation: sp-shine-pass .85s ease-out;
+}
+
+.stApp button:not(:disabled):active,
+.stApp [role="button"]:active,
+.stApp [data-testid="stLinkButton"] a:active,
+.stApp a[data-testid="stPageLink"]:active {
+    transform: translateY(2px) scale(.992) !important;
+    filter: brightness(.99);
+    box-shadow:
+        0 2px 0 rgba(100,128,163,.13),
+        0 4px 9px rgba(36,65,103,.10),
+        inset 0 2px 5px rgba(67,91,122,.13),
+        inset 0 1px 1px rgba(255,255,255,.9) !important;
+}
+
+/* Keep disabled controls calm and clearly disabled */
+.stApp button:disabled {
+    opacity: .55 !important;
+    cursor: not-allowed !important;
+    filter: saturate(.65);
+}
+
 /* Keep movement tasteful and accessible */
 @media (prefers-reduced-motion: reduce) {
     .block-container,
