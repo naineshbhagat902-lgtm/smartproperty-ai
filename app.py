@@ -1106,9 +1106,99 @@ section[data-testid="stSidebar"] [role="button"]:hover {
   .sp-signature-hero::before, .sp-medallion::after { animation: none !important; }
 }
 
+
+/* SMARTPROPERTY AI — seamless announcement marquee */
+@keyframes sp-announcement-marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.sp-announcement-bar {
+  position: relative;
+  z-index: 999;
+  width: 100%;
+  height: 36px;
+  margin: 0 0 14px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  background: linear-gradient(180deg, #101114 0%, #050608 100%);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 9px;
+  box-shadow: 0 5px 18px rgba(10,20,35,.18),
+              inset 0 1px 0 rgba(255,255,255,.13);
+  color: #f7f9fc;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 2.5%, #000 97.5%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 2.5%, #000 97.5%, transparent 100%);
+}
+.sp-announcement-track {
+  display: flex;
+  align-items: center;
+  width: max-content;
+  flex: 0 0 auto;
+  animation: sp-announcement-marquee 42s linear infinite;
+  will-change: transform;
+}
+.sp-announcement-bar:hover .sp-announcement-track {
+  animation-play-state: paused;
+}
+.sp-announcement-group {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  white-space: nowrap;
+}
+.sp-announcement-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 22px;
+  padding: 0 24px;
+  color: rgba(250,252,255,.94);
+  font-size: 11px;
+  line-height: 1;
+  font-weight: 750;
+  letter-spacing: .105em;
+  text-transform: uppercase;
+}
+.sp-announcement-dot {
+  color: #8db9e8;
+  font-size: 13px;
+  text-shadow: 0 0 10px rgba(115,180,245,.72);
+}
+@media (max-width: 640px) {
+  .sp-announcement-bar { height: 32px; margin-bottom: 10px; border-radius: 7px; }
+  .sp-announcement-track { animation-duration: 34s; }
+  .sp-announcement-item { gap: 14px; padding: 0 16px; font-size: 9px; letter-spacing: .08em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-announcement-track { animation: none; }
+  .sp-announcement-bar { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
+
+# Smooth, seamless announcement ticker inspired by the reference header.
+st.markdown("""
+<div class="sp-announcement-bar" role="region" aria-label="SmartProperty AI announcements">
+  <div class="sp-announcement-track">
+    <div class="sp-announcement-group">
+      <span class="sp-announcement-item">AI-POWERED PROPERTY DISCOVERY <b class="sp-announcement-dot">•</b></span>
+      <span class="sp-announcement-item">SMART BUDGET MATCHING <b class="sp-announcement-dot">•</b></span>
+      <span class="sp-announcement-item">VOICE-ENABLED PROPERTY SEARCH <b class="sp-announcement-dot">•</b></span>
+      <span class="sp-announcement-item">EXPLORE HOMES WITH SMARTPROPERTY AI <b class="sp-announcement-dot">•</b></span>
+      <span class="sp-announcement-item">YOUR NEXT PROPERTY STARTS HERE <b class="sp-announcement-dot">•</b></span>
+    </div>
+    <div class="sp-announcement-group" aria-hidden="true">
+      <span class="sp-announcement-item">AI-POWERED PROPERTY DISCOVERY <b class="sp-announcement-dot">•</b></span>
+      <span class="sp-announcement-item">SMART BUDGET MATCHING <b class="sp-announcement-dot">•</b></span>
+      <span class="sp-announcement-item">VOICE-ENABLED PROPERTY SEARCH <b class="sp-announcement-dot">•</b></span>
+      <span class="sp-announcement-item">EXPLORE HOMES WITH SMARTPROPERTY AI <b class="sp-announcement-dot">•</b></span>
+      <span class="sp-announcement-item">YOUR NEXT PROPERTY STARTS HERE <b class="sp-announcement-dot">•</b></span>
+    </div>
+  </div>
+</div>
+""", unsafe_allow_html=True)
 
 
 BASE_DIR = Path(__file__).parent
