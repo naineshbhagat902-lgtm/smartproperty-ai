@@ -1711,14 +1711,20 @@ with st.container(border=True):
             st.session_state["_voice_assistant_event_id"] = str(voice_search_event.get("event_id") or "")
             st.rerun()
 
-    if st.session_state.get("_voice_search_notice"):
-        st.info(st.session_state.pop("_voice_search_notice"))
+    # Voice replies are played automatically without rendering a separate audio player.
     if st.session_state.get("voice_natural_audio"):
-        st.caption(st.session_state.get("voice_natural_audio_label", "SmartProperty AI voice reply"))
-        st.audio(st.session_state["voice_natural_audio"], format="audio/mp3",
-                 autoplay=st.session_state.pop("voice_natural_audio_autoplay", False))
-        if st.session_state.get("voice_natural_audio_error"):
-            st.caption("Text reply is ready; audio could not be prepared: " + st.session_state.pop("voice_natural_audio_error"))
+        import base64
+        _audio_b64 = base64.b64encode(st.session_state.pop("voice_natural_audio")).decode("ascii")
+        st.components.v1.html(
+            f'<audio autoplay playsinline style="display:none" '
+            f'src="data:audio/mp3;base64,{_audio_b64}"></audio>',
+            height=0,
+        )
+        st.session_state.pop("voice_natural_audio_label", None)
+        st.session_state.pop("voice_natural_audio_autoplay", None)
+    if st.session_state.get("voice_natural_audio_error"):
+        st.caption("Voice response could not be prepared. Please try again.")
+        st.session_state.pop("voice_natural_audio_error", None)
 
     search_col1, search_col2 = st.columns([1.5, 1])
     with search_col1:
@@ -1837,8 +1843,12 @@ with st.container(border=True):
                                 st.session_state.get("_voice_search_voice_name", "en-IN-NeerjaNeural"),
                                 st.session_state.get("_voice_search_personality", "luxury_agent")
                             )
-                            st.caption("🔊 Your property search results")
-                            st.audio(_results_audio, format="audio/mp3", autoplay=True)
+                            import base64
+                            _results_b64 = base64.b64encode(_results_audio).decode("ascii")
+                            st.components.v1.html(
+                                f'<audio autoplay playsinline style="display:none" src="data:audio/mp3;base64,{_results_b64}"></audio>',
+                                height=0,
+                            )
                         except Exception as _voice_error:
                             st.session_state["voice_natural_audio_error"] = str(_voice_error)[:220]
                     for row_start in range(0, len(live_rows), 2):
@@ -2055,8 +2065,12 @@ with st.container(border=True):
                                 st.session_state.get("_voice_search_voice_name", "en-IN-NeerjaNeural"),
                                 st.session_state.get("_voice_search_personality", "luxury_agent")
                             )
-                            st.caption("🔊 Property search update")
-                            st.audio(_no_results_audio, format="audio/mp3", autoplay=True)
+                            import base64
+                            _no_results_b64 = base64.b64encode(_no_results_audio).decode("ascii")
+                            st.components.v1.html(
+                                f'<audio autoplay playsinline style="display:none" src="data:audio/mp3;base64,{_no_results_b64}"></audio>',
+                                height=0,
+                            )
                         except Exception as _voice_error:
                             st.session_state["voice_natural_audio_error"] = str(_voice_error)[:220]
                     api_message = (
