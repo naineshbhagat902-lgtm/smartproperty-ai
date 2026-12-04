@@ -574,32 +574,78 @@ def _resolve_voice_pack(language="en-IN", requested_gender="auto", personality="
 
 @st.cache_data(ttl=86400, max_entries=40, show_spinner=False)
 def _make_natural_voice_audio(text, voice_name, personality="luxury_agent"):
-    """Generate one continuous neural-voice MP3 with subtle character pacing."""
+    """Generate a complete neural MP3 with retries and a locale-safe voice fallback."""
     import edge_tts
 
-    async def _render():
-        # Edge TTS uses the selected neural voice identity; these prosody
-        # presets make each original character noticeably different.
-        style_settings = {
-            # Original character presets: delivery direction, not celebrity imitation.
-            "bollywood": ("-20%", "+8Hz"),
-            "comedy": ("+16%", "+8Hz"),
-            "cricket": ("+22%", "+6Hz"),
-            "luxury_agent": ("-8%", "-2Hz"),
-            "royal_judge": ("-22%", "-6Hz"),
-        }
-        rate, pitch = style_settings.get(str(personality), style_settings["luxury_agent"])
+    requested_voice = str(voice_name or "en-IN-NeerjaNeural")
+    locale = requested_voice.split("-")[0].lower()
+    voice_lower = requested_voice.lower()
+    requested_is_male = any(token in voice_lower for token in (
+        "aarav", "arjun", "kunal", "rehaan", "prabhat", "madhur", "manohar"
+    ))
+
+    # Use only standard Microsoft neural voice IDs documented for each locale.
+    voice_fallbacks = {
+        "en": ("en-IN-PrabhatNeural", "en-IN-AaravNeural", "en-IN-NeerjaNeural", "en-IN-AartiNeural"),
+        "hi": ("hi-IN-MadhurNeural", "hi-IN-AaravNeural", "hi-IN-SwaraNeural", "hi-IN-AnanyaNeural"),
+        "mr": ("mr-IN-ManoharNeural", "mr-IN-AarohiNeural"),
+    }
+    candidates = [requested_voice]
+    # Keep fallback gender consistent whenever the locale offers both genders.
+    if locale == "en":
+        preferred = ("en-IN-PrabhatNeural", "en-IN-AaravNeural") if requested_is_male else ("en-IN-NeerjaNeural", "en-IN-AartiNeural")
+    elif locale == "hi":
+        preferred = ("hi-IN-MadhurNeural", "hi-IN-AaravNeural") if requested_is_male else ("hi-IN-SwaraNeural", "hi-IN-AnanyaNeural")
+    elif locale == "mr":
+        preferred = ("mr-IN-ManoharNeural",) if requested_is_male else ("mr-IN-AarohiNeural",)
+    else:
+        preferred = voice_fallbacks["en"]
+    candidates = list(dict.fromkeys(candidates + list(preferred) + list(voice_fallbacks.get(locale, voice_fallbacks["en"]))))
+
+    # Moderate delivery differences: clear and natural, not artificially slow.
+    style_settings = {
+        "bollywood": ("-8%", "+5Hz"),
+        "comedy": ("+8%", "+5Hz"),
+        "cricket": ("+12%", "+4Hz"),
+        "luxury_agent": ("+0%", "+0Hz"),
+        "royal_judge": ("-10%", "-3Hz"),
+    }
+    rate, pitch = style_settings.get(str(personality), style_settings["luxury_agent"])
+
+    async def _render_with_voice(candidate_voice):
         communicate = edge_tts.Communicate(
-            text=str(text), voice=str(voice_name), rate=rate,
-            volume="+0%", pitch=pitch,
+            text=str(text),
+            voice=candidate_voice,
+            rate=rate,
+            volume="+0%",
+            pitch=pitch,
         )
         audio_parts = []
         async for chunk in communicate.stream():
-            if chunk.get("type") == "audio":
+            if chunk.get("type") == "audio" and chunk.get("data"):
                 audio_parts.append(chunk["data"])
-        if not audio_parts:
-            raise RuntimeError("The neural voice service returned no audio.")
-        return b"".join(audio_parts)
+        audio = b"".join(audio_parts)
+        if not audio:
+            raise RuntimeError("The speech service returned an empty audio response.")
+        return audio
+
+    async def _render():
+        errors = []
+        for candidate_voice in candidates:
+            # Edge's websocket can close before turn.start; retry transient failures.
+            for attempt in range(3):
+                try:
+                    return await asyncio.wait_for(
+                        _render_with_voice(candidate_voice), timeout=60
+                    )
+                except Exception as exc:
+                    errors.append(f"{candidate_voice}: {type(exc).__name__}: {exc}")
+                    if attempt < 2:
+                        await asyncio.sleep(0.8 * (attempt + 1))
+        detail = " | ".join(errors[-3:])
+        raise RuntimeError(
+            "Could not generate speech after retries and voice fallback. " + detail[:500]
+        )
 
     return asyncio.run(_render())
 
@@ -660,11 +706,11 @@ def _play_voice_audio(audio_bytes, spoken_text, language="en-IN",
             const utterance = new SpeechSynthesisUtterance(text);
             utterance.lang = lang;
             const presets = {{
-              bollywood: [0.78, 0.82],
-              comedy: [1.16, 1.20],
-              cricket: [1.22, 1.12],
-              luxury_agent: [0.92, 0.96],
-              royal_judge: [0.76, 0.78]
+              bollywood: [0.92, 0.98],
+              comedy: [1.08, 1.08],
+              cricket: [1.12, 1.04],
+              luxury_agent: [1.00, 1.00],
+              royal_judge: [0.90, 0.94]
             }};
             const preset = presets[style] || presets.luxury_agent;
             utterance.rate = preset[0];
@@ -1816,7 +1862,10 @@ with st.container(border=True):
                         _gender, voice_search_event.get("personality", "luxury_agent")
                     )
                 except Exception as _voice_error:
-                    st.warning("Voice could not be generated. Check that edge-tts is installed in requirements.txt.")
+                    st.warning(
+                        "Voice service is temporarily unavailable after automatic retries. "
+                        f"Please try again. Details: {str(_voice_error)[:220]}"
+                    )
             st.rerun()
 
     # Conversational follow-ups live beside the main property search.
@@ -1870,7 +1919,7 @@ with st.container(border=True):
         st.session_state.pop("voice_natural_audio_label", None)
         st.session_state.pop("voice_natural_audio_autoplay", None)
     if st.session_state.get("voice_natural_audio_error"):
-        st.caption("Voice response could not be prepared. Check edge-tts in requirements.txt.")
+        st.caption("Voice response could not be prepared after automatic retries. Please try again in a moment.")
         st.session_state.pop("voice_natural_audio_error", None)
 
     search_col1, search_col2 = st.columns([1.5, 1])
@@ -2002,8 +2051,8 @@ with st.container(border=True):
                             )
                         except Exception as _voice_error:
                             st.warning(
-                                "Voice could not be generated. Add edge-tts to requirements.txt "
-                                f"and redeploy. Details: {str(_voice_error)[:160]}"
+                                "Voice service is temporarily unavailable after automatic retries. "
+                                f"Your property results are ready; please try voice again. Details: {str(_voice_error)[:220]}"
                             )
                     for row_start in range(0, len(live_rows), 2):
                         card_cols = st.columns(2)
@@ -2244,8 +2293,8 @@ with st.container(border=True):
                             )
                         except Exception as _voice_error:
                             st.warning(
-                                "Voice could not be generated. Add edge-tts to requirements.txt "
-                                f"and redeploy. Details: {str(_voice_error)[:160]}"
+                                "Voice service is temporarily unavailable after automatic retries. "
+                                f"Your property results are ready; please try voice again. Details: {str(_voice_error)[:220]}"
                             )
                     api_message = (
                         live_payload.get("message") or live_payload.get("note")
