@@ -1004,6 +1004,108 @@ section[data-testid="stSidebar"] [role="button"]:hover {
   }
 }
 
+
+
+/* =========================================================
+   SIGNATURE HERO — FLOATING 3D PROPERTY MEDALLION
+   Inspired by the reference site's rotating metallic emblem.
+========================================================= */
+@keyframes sp-hero-reveal {
+  0% { opacity: 0; transform: translateY(24px) scale(.94); filter: blur(8px); }
+  70% { opacity: 1; filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes sp-medallion-float {
+  0%,100% { transform: translateY(0) rotateZ(-8deg) rotateX(8deg); }
+  50% { transform: translateY(-13px) rotateZ(5deg) rotateX(-5deg); }
+}
+@keyframes sp-medallion-spin {
+  0% { transform: rotateY(0deg) rotateZ(-9deg); }
+  50% { transform: rotateY(180deg) rotateZ(5deg); }
+  100% { transform: rotateY(360deg) rotateZ(-9deg); }
+}
+@keyframes sp-medallion-glint {
+  0%,100% { opacity: .18; transform: translateX(-120%) rotate(18deg); }
+  45% { opacity: .75; }
+  65% { opacity: .2; transform: translateX(150%) rotate(18deg); }
+}
+@keyframes sp-hero-halo {
+  0%,100% { opacity: .42; transform: scale(.92); }
+  50% { opacity: .78; transform: scale(1.08); }
+}
+.sp-signature-hero {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 3vw, 42px);
+  min-height: 188px;
+  margin: 0 0 24px;
+  padding: 26px 22px;
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.82);
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(143,196,255,.28), transparent 34%),
+    linear-gradient(125deg, rgba(255,255,255,.62), rgba(222,236,253,.30) 52%, rgba(241,235,255,.42));
+  box-shadow: 0 18px 48px rgba(50,83,132,.10), inset 0 1px 1px rgba(255,255,255,.96);
+  backdrop-filter: blur(26px) saturate(175%);
+  -webkit-backdrop-filter: blur(26px) saturate(175%);
+  animation: sp-hero-reveal 1.15s cubic-bezier(.18,.78,.25,1) both;
+}
+.sp-signature-hero::before {
+  content: ""; position: absolute; z-index: -1;
+  width: 240px; height: 240px; border-radius: 50%;
+  background: radial-gradient(circle, rgba(108,174,255,.24), rgba(151,177,255,.08) 48%, transparent 72%);
+  filter: blur(8px); animation: sp-hero-halo 5s ease-in-out infinite;
+}
+.sp-medallion-stage {
+  position: relative; flex: 0 0 116px; width: 116px; height: 116px;
+  display: grid; place-items: center; perspective: 700px;
+}
+.sp-medallion-shadow {
+  position: absolute; bottom: -7px; width: 76px; height: 17px;
+  border-radius: 50%; background: rgba(44,73,111,.22); filter: blur(9px);
+  animation: sp-hero-halo 4s ease-in-out infinite;
+}
+.sp-medallion {
+  position: relative; width: 94px; height: 94px; border-radius: 50%;
+  display: grid; place-items: center; overflow: hidden;
+  border: 1px solid rgba(255,255,255,.98);
+  background: radial-gradient(circle at 31% 23%, #fff 0%, #e9f2fc 19%, #aabbd0 42%, #f9fcff 57%, #8198b5 76%, #edf5ff 100%);
+  box-shadow: 0 15px 25px rgba(37,64,101,.23), 0 0 24px rgba(255,255,255,.72), inset 0 3px 5px rgba(255,255,255,.98), inset 0 -7px 12px rgba(54,79,112,.25);
+  transform-style: preserve-3d;
+  animation: sp-medallion-float 4.8s ease-in-out infinite, sp-medallion-spin 11s cubic-bezier(.45,.05,.55,.95) infinite;
+}
+.sp-medallion::before {
+  content: ""; position: absolute; inset: 5px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.82);
+  box-shadow: inset 0 1px 4px rgba(255,255,255,.9), 0 0 0 1px rgba(104,128,159,.14);
+}
+.sp-medallion::after {
+  content: ""; position: absolute; top: -20%; bottom: -20%; left: -48%; width: 34%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.88), transparent);
+  filter: blur(1px); animation: sp-medallion-glint 4.2s ease-in-out infinite;
+}
+.sp-medallion svg { width: 51px; height: 51px; position: relative; z-index: 1; filter: drop-shadow(0 2px 2px rgba(35,59,88,.22)); }
+.sp-hero-copy { min-width: 0; text-align: left; animation: sp-hero-reveal 1.35s .12s both; }
+.sp-hero-eyebrow { margin: 0 0 5px; color: #5c7798; font-size: 10px; font-weight: 800; letter-spacing: .22em; text-transform: uppercase; }
+.sp-hero-title { margin: 0; color: #183452; font-size: clamp(25px,4vw,39px); line-height: 1.05; font-weight: 850; letter-spacing: -.055em; }
+.sp-hero-title span { color: #6288b5; }
+.sp-hero-subtitle { margin: 9px 0 0; color: #637b97; font-size: 13px; letter-spacing: .015em; }
+@media (max-width: 640px) {
+  .sp-signature-hero { min-height: 160px; padding: 20px 14px; gap: 14px; border-radius: 23px; }
+  .sp-medallion-stage { flex-basis: 88px; width: 88px; height: 88px; }
+  .sp-medallion { width: 74px; height: 74px; }
+  .sp-medallion svg { width: 41px; height: 41px; }
+  .sp-hero-subtitle { font-size: 11px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sp-signature-hero, .sp-hero-copy, .sp-medallion, .sp-medallion-shadow,
+  .sp-signature-hero::before, .sp-medallion::after { animation: none !important; }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
@@ -2435,6 +2537,28 @@ difference_percent = (
 # ==========================================
 # PROFESSIONAL SMARTPROPERTY AI DASHBOARD
 # ==========================================
+
+# Animated signature intro — floating metallic property medallion
+st.markdown("""
+<div class="sp-signature-hero">
+  <div class="sp-medallion-stage" aria-hidden="true">
+    <div class="sp-medallion-shadow"></div>
+    <div class="sp-medallion">
+      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 29.5L32 10L55 29.5" stroke="#304D70" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M16 27.5V52H48V27.5" stroke="#304D70" stroke-width="4.2" stroke-linejoin="round"/>
+        <path d="M27 52V37H37V52" stroke="#54769D" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M21 33H25M39 33H43" stroke="#7895B7" stroke-width="3" stroke-linecap="round"/>
+      </svg>
+    </div>
+  </div>
+  <div class="sp-hero-copy">
+    <p class="sp-hero-eyebrow">Discover · Analyse · Invest</p>
+    <h1 class="sp-hero-title">SmartProperty <span>AI</span></h1>
+    <p class="sp-hero-subtitle">A smarter way to discover your next property.</p>
+  </div>
+</div>
+""", unsafe_allow_html=True)
 
 # Dashboard heading
 st.markdown("## Property Dashboard")
