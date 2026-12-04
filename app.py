@@ -851,6 +851,148 @@ iframe {
     }
 }
 
+
+
+/* =========================================================
+   FULL VISIBLE FORM EXPERIENCE — LIQUID GLASS CONTROLS
+   Search fields, dropdowns, number inputs, sliders and voice
+   pack selectors receive matching depth and micro-motion.
+========================================================= */
+@keyframes sp-control-arrive {
+  from { opacity: 0; transform: translateY(7px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes sp-focus-bloom {
+  0% { box-shadow: 0 0 0 0 rgba(105,151,211,0); }
+  45% { box-shadow: 0 0 0 4px rgba(105,151,211,.14), 0 10px 24px rgba(53,88,135,.12), inset 0 1px 2px rgba(255,255,255,.95); }
+  100% { box-shadow: 0 0 0 2px rgba(105,151,211,.10), 0 7px 18px rgba(53,88,135,.09), inset 0 1px 2px rgba(255,255,255,.95); }
+}
+
+/* Main search form: location, purpose, budget, bedrooms, results */
+.stApp [data-testid="stTextInput"] input,
+.stApp [data-testid="stNumberInput"] input,
+.stApp [data-testid="stDateInput"] input,
+.stApp [data-testid="stTimeInput"] input,
+.stApp [data-testid="stTextArea"] textarea,
+.stApp [data-baseweb="select"] > div,
+.stApp [data-baseweb="input"] > div,
+.stApp [data-baseweb="textarea"] > div {
+  border: 1px solid rgba(255,255,255,.96) !important;
+  border-radius: 17px !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.88), rgba(239,246,254,.62)) !important;
+  color: #1d3554 !important;
+  box-shadow: 0 4px 0 rgba(103,132,168,.08), 0 8px 19px rgba(40,68,105,.075), inset 0 1.5px 1px rgba(255,255,255,1), inset 0 -1px 2px rgba(96,128,166,.08) !important;
+  backdrop-filter: blur(24px) saturate(175%) !important;
+  -webkit-backdrop-filter: blur(24px) saturate(175%) !important;
+  transition: transform .2s ease, box-shadow .22s ease, border-color .22s ease, background .22s ease !important;
+}
+
+/* Lift fields gently on hover without moving their layout */
+.stApp [data-testid="stTextInput"]:hover input,
+.stApp [data-testid="stNumberInput"]:hover [data-baseweb="input"] > div,
+.stApp [data-testid="stDateInput"]:hover input,
+.stApp [data-testid="stTimeInput"]:hover input,
+.stApp [data-testid="stTextArea"]:hover textarea,
+.stApp [data-baseweb="select"]:hover > div {
+  border-color: rgba(255,255,255,1) !important;
+  box-shadow: 0 5px 0 rgba(103,132,168,.10), 0 12px 23px rgba(40,68,105,.12), inset 0 1.5px 1px #fff !important;
+  transform: translateY(-1px);
+}
+
+/* Focus: visible soft glass halo, not a harsh browser outline */
+.stApp [data-testid="stTextInput"] input:focus,
+.stApp [data-testid="stNumberInput"] input:focus,
+.stApp [data-testid="stDateInput"] input:focus,
+.stApp [data-testid="stTimeInput"] input:focus,
+.stApp [data-testid="stTextArea"] textarea:focus,
+.stApp [data-baseweb="select"] > div:focus-within,
+.stApp [data-baseweb="input"] > div:focus-within {
+  outline: none !important;
+  border-color: rgba(113,157,218,.78) !important;
+  animation: sp-focus-bloom .36s ease-out both;
+}
+
+/* Dropdown popovers and menus also match the frosted-glass surface */
+.stApp [data-baseweb="popover"] > div,
+.stApp [role="listbox"],
+.stApp [data-baseweb="menu"] {
+  background: rgba(247,251,255,.94) !important;
+  border: 1px solid rgba(255,255,255,.98) !important;
+  border-radius: 16px !important;
+  box-shadow: 0 16px 38px rgba(35,59,91,.16), inset 0 1px 1px #fff !important;
+  backdrop-filter: blur(28px) saturate(180%) !important;
+}
+.stApp [role="option"] { transition: background .16s ease, transform .16s ease !important; }
+.stApp [role="option"]:hover { background: rgba(210,228,249,.62) !important; }
+
+/* Number-input +/- controls: matching 3D mini glass buttons */
+.stApp [data-testid="stNumberInput"] button,
+.stApp [data-testid="stSelectbox"] button,
+.stApp [data-testid="stMultiSelect"] button,
+.stApp [data-testid="stDateInput"] button {
+  border: 1px solid rgba(255,255,255,.98) !important;
+  border-radius: 13px !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(221,235,250,.78)) !important;
+  box-shadow: 0 3px 0 rgba(100,128,163,.14), 0 6px 12px rgba(36,65,103,.10), inset 0 1px 1px #fff !important;
+  transition: transform .18s ease, box-shadow .18s ease !important;
+}
+.stApp [data-testid="stNumberInput"] button:hover,
+.stApp [data-testid="stSelectbox"] button:hover,
+.stApp [data-testid="stMultiSelect"] button:hover,
+.stApp [data-testid="stDateInput"] button:hover {
+  transform: translateY(-2px) !important;
+  box-shadow: 0 5px 0 rgba(100,128,163,.10), 0 10px 18px rgba(36,65,103,.14), inset 0 1px 1px #fff !important;
+}
+.stApp [data-testid="stNumberInput"] button:active,
+.stApp [data-testid="stSelectbox"] button:active,
+.stApp [data-testid="stMultiSelect"] button:active,
+.stApp [data-testid="stDateInput"] button:active { transform: translateY(2px) scale(.97) !important; }
+
+/* Slider track and thumb */
+.stApp [data-testid="stSlider"] [data-baseweb="slider"] [role="slider"] {
+  border: 2px solid rgba(255,255,255,.98) !important;
+  box-shadow: 0 3px 9px rgba(36,65,103,.22), inset 0 1px 1px #fff !important;
+  transition: box-shadow .2s ease, transform .2s ease !important;
+}
+.stApp [data-testid="stSlider"] [data-baseweb="slider"] [role="slider"]:hover {
+  transform: scale(1.12);
+  box-shadow: 0 5px 13px rgba(36,65,103,.25), 0 0 0 5px rgba(255,255,255,.25) !important;
+}
+
+/* Radio / segmented choices and voice-pack tiles */
+.stApp [data-testid="stRadio"] label,
+.stApp [data-testid="stSegmentedControl"] button,
+.stApp [data-testid="stPills"] button {
+  transition: transform .2s ease, box-shadow .2s ease, background .2s ease !important;
+}
+.stApp [data-testid="stRadio"] label:hover,
+.stApp [data-testid="stSegmentedControl"] button:hover,
+.stApp [data-testid="stPills"] button:hover {
+  transform: translateY(-2px);
+}
+.stApp [data-testid="stRadio"] label:has(input:checked) {
+  border-color: rgba(101,146,211,.78) !important;
+  box-shadow: 0 5px 15px rgba(50,88,140,.12), inset 0 1px 1px #fff !important;
+}
+
+/* Gentle reveal for top-level controls as the page loads */
+.stApp [data-testid="stTextInput"],
+.stApp [data-testid="stNumberInput"],
+.stApp [data-testid="stSelectbox"],
+.stApp [data-testid="stRadio"],
+.stApp [data-testid="stSlider"],
+.stApp [data-testid="stDownloadButton"] {
+  animation: sp-control-arrive .55s cubic-bezier(.2,.75,.25,1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stApp [data-testid="stTextInput"], .stApp [data-testid="stNumberInput"],
+  .stApp [data-testid="stSelectbox"], .stApp [data-testid="stRadio"],
+  .stApp [data-testid="stSlider"], .stApp [data-testid="stDownloadButton"] { animation: none !important; }
+  .stApp input, .stApp textarea, .stApp [data-baseweb="select"] > div,
+  .stApp button, .stApp [role="button"] { transition: none !important; }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
