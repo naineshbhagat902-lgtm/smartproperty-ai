@@ -3,5 +3,5 @@ pandas>=2.2
 matplotlib>=3.9
 plotly>=5.24
 scikit-learn>=1.6
-edge-tts>=7.0
+edge-tts>=7.4.1
 mcp>=1.28,<2
