@@ -2538,27 +2538,36 @@ difference_percent = (
 # PROFESSIONAL SMARTPROPERTY AI DASHBOARD
 # ==========================================
 
-# Animated signature intro — floating metallic property medallion
-st.markdown("""
-<div class="sp-signature-hero">
-  <div class="sp-medallion-stage" aria-hidden="true">
-    <div class="sp-medallion-shadow"></div>
-    <div class="sp-medallion">
-      <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M9 29.5L32 10L55 29.5" stroke="#304D70" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M16 27.5V52H48V27.5" stroke="#304D70" stroke-width="4.2" stroke-linejoin="round"/>
-        <path d="M27 52V37H37V52" stroke="#54769D" stroke-width="4" stroke-linejoin="round"/>
-        <path d="M21 33H25M39 33H43" stroke="#7895B7" stroke-width="3" stroke-linecap="round"/>
-      </svg>
-    </div>
-  </div>
-  <div class="sp-hero-copy">
-    <p class="sp-hero-eyebrow">Discover · Analyse · Invest</p>
-    <h1 class="sp-hero-title">SmartProperty <span>AI</span></h1>
-    <p class="sp-hero-subtitle">A smarter way to discover your next property.</p>
-  </div>
-</div>
-""", unsafe_allow_html=True)
+# Animated signature intro — cursor-reactive 3D chrome property emblem
+st.components.v1.html(r"""
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:transparent;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;overflow:hidden}
+.hero{--mx:0deg;--my:0deg;position:relative;min-height:224px;width:100%;display:flex;align-items:center;justify-content:center;gap:clamp(18px,4vw,48px);padding:22px 20px;overflow:hidden;border:1px solid rgba(255,255,255,.8);border-radius:30px;background:radial-gradient(ellipse at 50% 48%,rgba(127,183,255,.24),transparent 43%),linear-gradient(125deg,rgba(255,255,255,.70),rgba(222,236,253,.35) 55%,rgba(239,234,255,.46));box-shadow:0 18px 48px rgba(50,83,132,.11),inset 0 1px 1px #fff;backdrop-filter:blur(26px) saturate(175%);-webkit-backdrop-filter:blur(26px) saturate(175%);isolation:isolate}
+.hero:before{content:"";position:absolute;z-index:-1;width:260px;height:180px;left:50%;top:50%;transform:translate(-50%,-50%);background:radial-gradient(ellipse,rgba(105,172,255,.25),transparent 70%);filter:blur(12px);animation:halo 5s ease-in-out infinite}
+.stage{width:150px;height:150px;flex:0 0 150px;display:grid;place-items:center;perspective:900px;touch-action:pan-y}
+.object{position:relative;width:122px;height:122px;transform-style:preserve-3d;transform:rotateX(var(--my)) rotateY(var(--mx));transition:transform .12s ease-out;animation:idle 8s ease-in-out infinite;will-change:transform}
+.ring{position:absolute;inset:7px;border-radius:50%;transform:rotateX(64deg) rotateZ(-24deg);transform-style:preserve-3d;background:conic-gradient(from 10deg,#586b80,#fff 9%,#8799ad 17%,#f9fdff 27%,#52677f 38%,#eaf4ff 51%,#71869e 65%,#fff 78%,#65798f 90%,#dce9f7);box-shadow:0 16px 23px rgba(34,55,81,.28),inset 0 3px 5px rgba(255,255,255,.98),inset 0 -5px 8px rgba(34,55,81,.38);}
+.ring:before{content:"";position:absolute;inset:13px;border-radius:50%;background:linear-gradient(145deg,#dfe9f4,#71859b 45%,#f8fcff 72%,#8296ad);box-shadow:inset 0 4px 7px rgba(31,49,70,.35),0 0 0 2px rgba(255,255,255,.78)}
+.ring:after{content:"";position:absolute;inset:2px;border-radius:50%;border:2px solid rgba(255,255,255,.88);filter:blur(.4px)}
+.core{position:absolute;inset:24px;border-radius:50%;display:grid;place-items:center;transform:translateZ(15px);background:radial-gradient(circle at 32% 22%,#fff 0%,#edf5ff 28%,#9fb2c8 68%,#526b86 100%);border:1px solid rgba(255,255,255,.96);box-shadow:0 10px 18px rgba(34,55,81,.25),inset 0 2px 5px #fff,inset 0 -5px 9px rgba(42,63,88,.32)}
+.core svg{width:49px;height:49px;filter:drop-shadow(0 3px 2px rgba(28,49,75,.3))}
+.orbit{position:absolute;inset:-5px;border:1px solid rgba(255,255,255,.55);border-radius:50%;transform:rotateX(68deg) rotateZ(20deg);box-shadow:0 0 13px rgba(255,255,255,.48)}
+.reflection{position:absolute;inset:-15px;border-radius:50%;background:conic-gradient(from 30deg,transparent 0 25%,rgba(255,255,255,.72) 31%,transparent 37% 100%);filter:blur(7px);animation:shine 6s linear infinite;pointer-events:none}
+.shadow{position:absolute;width:84px;height:15px;bottom:2px;border-radius:50%;background:rgba(37,59,86,.24);filter:blur(10px);animation:shadow 4s ease-in-out infinite}
+.copy{min-width:0;max-width:540px;animation:reveal 1.1s cubic-bezier(.2,.8,.2,1) both}.eyebrow{margin:0 0 7px;color:#5d7899;font-size:10px;font-weight:850;letter-spacing:.23em;text-transform:uppercase}.title{margin:0;color:#183452;font-size:clamp(26px,4vw,42px);line-height:1.03;font-weight:850;letter-spacing:-.055em}.title span{color:#638bb9}.sub{margin:10px 0 0;color:#637b97;font-size:13px;letter-spacing:.01em}
+@keyframes idle{0%,100%{translate:0 0}50%{translate:0 -9px}}@keyframes shine{to{transform:rotate(360deg)}}@keyframes halo{0%,100%{opacity:.45;scale:.9}50%{opacity:.9;scale:1.12}}@keyframes shadow{0%,100%{scale:1;opacity:.7}50%{scale:.78;opacity:.38}}@keyframes reveal{from{opacity:0;translate:0 16px;filter:blur(6px)}to{opacity:1;translate:0 0;filter:blur(0)}}
+@media(max-width:560px){.hero{min-height:188px;padding:16px 12px;gap:9px;border-radius:23px}.stage{width:112px;height:125px;flex-basis:112px}.object{scale:.82}.title{font-size:25px}.sub{font-size:11px}.eyebrow{font-size:8px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+</style></head><body>
+<section class="hero" id="hero">
+ <div class="stage"><div class="shadow"></div><div class="object" id="object"><div class="orbit"></div><div class="ring"></div><div class="core"><svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 29.5L32 10L55 29.5" stroke="#304D70" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 27.5V52H48V27.5" stroke="#304D70" stroke-width="4.2" stroke-linejoin="round"/><path d="M27 52V37H37V52" stroke="#54769D" stroke-width="4" stroke-linejoin="round"/></svg></div><div class="reflection"></div></div></div>
+ <div class="copy"><p class="eyebrow">Discover · Analyse · Invest</p><h1 class="title">SmartProperty <span>AI</span></h1><p class="sub">A smarter way to discover your next property.</p></div>
+</section>
+<script>
+(()=>{const hero=document.getElementById('hero'),obj=document.getElementById('object');let frame=0;function move(e){const r=hero.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;const ry=(x-.5)*34,rx=(.5-y)*25;cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{obj.style.animation='none';obj.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg) translateZ(8px)`;hero.style.background=`radial-gradient(ellipse at ${x*100}% ${y*100}%,rgba(130,190,255,.30),transparent 43%),linear-gradient(125deg,rgba(255,255,255,.70),rgba(222,236,253,.35) 55%,rgba(239,234,255,.46))`;});}function reset(){obj.style.animation='idle 8s ease-in-out infinite';obj.style.transform='';hero.style.background='';}hero.addEventListener('pointermove',move);hero.addEventListener('pointerleave',reset);hero.addEventListener('pointerdown',move);})();
+</script></body></html>
+""", height=238, scrolling=False)
 
 # Dashboard heading
 st.markdown("## Property Dashboard")
@@ -4406,3 +4415,13 @@ st.caption(
 
 
 # Voice conversation and audio playback are embedded in the main India property-search panel.
+
+# Premium branded closing section — BLUORNG-inspired cinematic footer
+st.components.v1.html(r"""
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
+*{box-sizing:border-box}html,body{margin:0;background:transparent;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}.foot{--px:50%;--py:50%;position:relative;min-height:330px;margin:26px 0 8px;padding:62px 22px 30px;overflow:hidden;border-radius:30px;color:#edf5ff;background:radial-gradient(circle at var(--px) var(--py),rgba(85,144,205,.24),transparent 32%),radial-gradient(ellipse at 50% 120%,rgba(60,100,151,.25),transparent 55%),linear-gradient(145deg,#101b2a,#17283c 55%,#0b1420);box-shadow:0 22px 55px rgba(20,39,63,.22),inset 0 1px 0 rgba(255,255,255,.18);text-align:center;isolation:isolate;opacity:0;transform:translateY(24px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}.foot.visible{opacity:1;transform:translateY(0)}.foot:before{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(115deg,transparent 15%,rgba(255,255,255,.055) 48%,transparent 70%);transform:translateX(-100%);animation:sweep 8s ease-in-out infinite}.mini{width:76px;height:76px;margin:0 auto 22px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(#657d98,#f8fcff,#7489a2,#fff,#526b85,#dceafa,#657d98);box-shadow:0 12px 28px rgba(0,0,0,.35),0 0 26px rgba(155,202,255,.22),inset 0 2px 4px #fff;transform:rotateX(58deg) rotateZ(-22deg);animation:float 5s ease-in-out infinite}.mini span{width:51px;height:51px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 30% 20%,#f9fdff,#a8bdd3 65%,#526b85);transform:rotateZ(22deg) rotateX(-58deg);color:#183452;font-size:27px;box-shadow:inset 0 2px 5px #fff,inset 0 -4px 7px #536b84}.brand{margin:0;color:#f4f8ff;font-size:clamp(27px,4vw,42px);font-weight:850;letter-spacing:-.055em}.brand span{color:#91b9e5}.tag{margin:11px auto 0;max-width:530px;color:#b5c5d8;font-size:13px;line-height:1.6}.rule{width:min(420px,70%);height:1px;margin:30px auto 20px;background:linear-gradient(90deg,transparent,rgba(211,230,250,.42),transparent)}.footnote{margin:0;color:#8398b1;font-size:10px;letter-spacing:.18em;text-transform:uppercase}.foot:after{content:"SMARTER SPACES · BETTER DECISIONS";display:block;margin-top:28px;color:rgba(198,216,237,.22);font-size:clamp(10px,1.5vw,14px);font-weight:800;letter-spacing:.28em}@keyframes float{0%,100%{translate:0 0}50%{translate:0 -8px}}@keyframes sweep{0%,65%,100%{transform:translateX(-100%)}82%{transform:translateX(100%)}}@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.foot{opacity:1;transform:none}}
+</style></head><body><footer class="foot" id="foot"><div class="mini"><span>⌂</span></div><h2 class="brand">SmartProperty <span>AI</span></h2><p class="tag">Discover with clarity. Analyse with confidence. Find a place to call yours.</p><div class="rule"></div><p class="footnote">Intelligent Property Discovery · India</p></footer><script>
+(()=>{const f=document.getElementById('foot');if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){f.classList.add('visible');io.disconnect()}}),{threshold:.15});io.observe(f)}else f.classList.add('visible');f.addEventListener('pointermove',e=>{const r=f.getBoundingClientRect();f.style.setProperty('--px',((e.clientX-r.left)/r.width*100)+'%');f.style.setProperty('--py',((e.clientY-r.top)/r.height*100)+'%')})})();
+</script></body></html>
+""", height=365, scrolling=False)
+
