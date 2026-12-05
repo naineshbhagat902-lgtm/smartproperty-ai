@@ -17,6 +17,31 @@ from sklearn.preprocessing import OneHotEncoder
 from sklearn.pipeline import Pipeline
 from sklearn.ensemble import RandomForestRegressor
 
+# Apply a consistent premium hover treatment to every Plotly chart in the app.
+# This changes chart presentation only; it does not alter the underlying data.
+_sp_original_plotly_chart = st.plotly_chart
+
+def _sp_glass_plotly_chart(figure, *args, **kwargs):
+    try:
+        figure.update_layout(
+            hoverlabel=dict(
+                bgcolor="rgba(247, 251, 255, 0.96)",
+                bordercolor="rgba(103, 170, 229, 0.88)",
+                font=dict(color="#183452", family="Inter, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif", size=13),
+                namelength=-1,
+                align="left",
+            ),
+            transition=dict(duration=360, easing="cubic-in-out"),
+        )
+        # Works for common Plotly bar, scatter, pie, line and histogram traces.
+        figure.update_traces(hoverlabel=dict(bgcolor="rgba(247, 251, 255, 0.96)", bordercolor="rgba(103, 170, 229, 0.88)"))
+    except Exception:
+        # A chart with a specialised trace should still render normally.
+        pass
+    return _sp_original_plotly_chart(figure, *args, **kwargs)
+
+st.plotly_chart = _sp_glass_plotly_chart
+
 # -------------------------------
 # SmartProperty AI - Advanced Demo
 # -------------------------------
@@ -1290,145 +1315,241 @@ html,body,.stApp,.stApp button,.stApp input,.stApp textarea,.stApp select,
 
 
 
-/* =========================================================
-   INDIA PROPERTY SEARCH — FULL 3D LIQUID GLASS SECTION
-   Scoped to the bordered search container that hosts the
-   voice component iframe and all property search controls.
-========================================================= */
-@keyframes sp-search-section-enter {
-  0% { opacity:0; transform:translateY(18px) scale(.988); filter:blur(5px); }
-  100% { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
-}
-@keyframes sp-search-card-enter {
-  0% { opacity:0; transform:translateY(13px) scale(.985); }
-  100% { opacity:1; transform:translateY(0) scale(1); }
-}
-@keyframes sp-search-glow-breathe {
-  0%,100% { box-shadow:0 18px 42px rgba(49,83,128,.10), inset 0 1px 1px rgba(255,255,255,.98), inset 0 -2px 5px rgba(91,132,181,.07); }
-  50% { box-shadow:0 22px 48px rgba(49,83,128,.15), 0 0 24px rgba(157,203,255,.22), inset 0 1px 1px #fff, inset 0 -2px 5px rgba(91,132,181,.07); }
-}
-@keyframes sp-search-light-sweep {
-  0% { transform:translateX(-160%) skewX(-20deg); opacity:0; }
-  20% { opacity:.7; }
-  58%,100% { transform:translateX(360%) skewX(-20deg); opacity:0; }
+/* ==========================================================
+   SMARTPROPERTY AI — GLOBAL LIQUID GLASS INTERACTION LAYER
+   Covers the complete Streamlit interface, not just the hero.
+========================================================== */
+:root {
+  --sp-glass-edge: rgba(255,255,255,.88);
+  --sp-glass-blue: rgba(91,169,238,.34);
+  --sp-glass-shadow: 0 16px 38px rgba(37,78,124,.11);
+  --sp-glass-ease: cubic-bezier(.2,.75,.25,1);
 }
 
-/* The outer search panel: layered translucent glass with a soft rim */
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) {
-  position:relative !important;
-  overflow:hidden !important;
-  isolation:isolate;
-  border:1px solid rgba(255,255,255,.94) !important;
-  border-radius:30px !important;
-  background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(239,247,255,.34) 48%,rgba(226,235,255,.40)) !important;
-  box-shadow:0 22px 55px rgba(47,79,122,.12),0 0 0 1px rgba(255,255,255,.35),inset 0 2px 2px #fff,inset 0 -8px 22px rgba(100,139,187,.08) !important;
-  backdrop-filter:blur(34px) saturate(190%) !important;
-  -webkit-backdrop-filter:blur(34px) saturate(190%) !important;
-  animation:sp-search-section-enter .95s cubic-bezier(.2,.78,.22,1) both,sp-search-glow-breathe 8s ease-in-out 1.2s infinite;
-  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,border-color .35s ease !important;
+/* Main page entrance and gentle section reveal */
+.stApp .main .block-container {
+  animation: sp-global-page-in .95s var(--sp-glass-ease) both;
 }
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe):hover {
-  transform:translateY(-3px);
-  border-color:rgba(255,255,255,1) !important;
-  box-shadow:0 28px 64px rgba(47,79,122,.17),0 0 30px rgba(151,201,255,.23),inset 0 2px 2px #fff !important;
-}
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe)::after {
-  content:"";position:absolute;z-index:0;inset:0;pointer-events:none;border-radius:inherit;
-  background:linear-gradient(115deg,rgba(255,255,255,.42),transparent 23%,transparent 72%,rgba(255,255,255,.25));
-  opacity:.72;
-}
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) > div { position:relative;z-index:1;background:transparent !important; }
-
-/* Voice component frame gets its own floating glass capsule */
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) iframe {
-  border:1px solid rgba(255,255,255,.75) !important;
-  border-radius:22px !important;
-  filter:drop-shadow(0 10px 18px rgba(48,78,119,.08));
-  transition:filter .3s ease,transform .3s ease !important;
-}
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) iframe:hover {
-  filter:drop-shadow(0 14px 22px rgba(65,111,170,.16));
+@keyframes sp-global-page-in {
+  from { opacity: 0; transform: translateY(15px); filter: blur(5px); }
+  to   { opacity: 1; transform: translateY(0); filter: blur(0); }
 }
 
-/* Search labels: slightly stronger, crisp and premium */
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) label {
-  color:#29496d !important;
-  font-weight:680 !important;
-  letter-spacing:-.012em;
-  transition:color .22s ease,text-shadow .22s ease;
+/* All interactive controls: buttons, voice pack tiles, tabs and form actions */
+.stApp button,
+.stApp [role="button"],
+.stApp [data-baseweb="tab"],
+.stApp [data-testid="stFormSubmitButton"] button,
+.stApp [data-testid="stDownloadButton"] button,
+.stApp [data-testid="stLinkButton"] a {
+  transition: transform .28s var(--sp-glass-ease),
+              box-shadow .32s ease, border-color .32s ease,
+              background .32s ease, filter .32s ease !important;
+}
+.stApp button:hover,
+.stApp [role="button"]:hover,
+.stApp [data-baseweb="tab"]:hover {
+  filter: saturate(1.08) brightness(1.025);
+}
+.stApp button:focus-visible,
+.stApp [role="button"]:focus-visible,
+.stApp input:focus-visible,
+.stApp textarea:focus-visible {
+  outline: 2px solid rgba(74,157,231,.72) !important;
+  outline-offset: 2px !important;
+  box-shadow: 0 0 0 5px rgba(101,181,246,.14), 0 0 22px rgba(101,181,246,.18) !important;
 }
 
-/* Location, budget and all select fields */
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stTextInput"] input,
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stNumberInput"] input,
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-baseweb="select"] > div,
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-baseweb="input"] > div {
-  min-height:46px;
-  border:1px solid rgba(255,255,255,.98) !important;
-  border-radius:16px !important;
-  background:linear-gradient(145deg,rgba(255,255,255,.84),rgba(235,244,255,.56)) !important;
-  box-shadow:0 4px 0 rgba(100,130,168,.09),0 9px 20px rgba(45,75,115,.075),inset 0 1.5px 1px #fff,inset 0 -2px 4px rgba(91,132,181,.08) !important;
-  backdrop-filter:blur(22px) saturate(175%) !important;
-  -webkit-backdrop-filter:blur(22px) saturate(175%) !important;
-  transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease,border-color .24s ease,background .24s ease !important;
+/* 3D glass treatment across every native Streamlit button */
+.stApp .stButton > button,
+.stApp .stDownloadButton > button,
+.stApp .stLinkButton > a,
+.stApp [data-testid="stFormSubmitButton"] button {
+  position: relative !important;
+  isolation: isolate;
+  overflow: hidden !important;
+  border: 1px solid rgba(255,255,255,.94) !important;
+  border-radius: 17px !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.78), rgba(225,239,252,.48)) !important;
+  box-shadow: 0 5px 0 rgba(91,132,174,.13),
+              0 12px 25px rgba(45,101,157,.10),
+              inset 0 1.5px 0 rgba(255,255,255,.98),
+              inset 0 -1px 0 rgba(91,139,187,.18) !important;
 }
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stTextInput"]:hover input,
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stNumberInput"]:hover input,
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-baseweb="select"]:hover > div {
-  transform:translateY(-2px);
-  border-color:#fff !important;
-  box-shadow:0 6px 0 rgba(100,130,168,.08),0 14px 25px rgba(45,75,115,.13),0 0 15px rgba(174,211,255,.18),inset 0 1.5px 1px #fff !important;
+.stApp .stButton > button::before,
+.stApp .stDownloadButton > button::before,
+.stApp .stLinkButton > a::before,
+.stApp [data-testid="stFormSubmitButton"] button::before {
+  content: ""; position: absolute; z-index: -1; top: -55%; left: -85%;
+  width: 48%; height: 210%; transform: skewX(-23deg);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.82), transparent);
+  transition: left .78s var(--sp-glass-ease); pointer-events: none;
 }
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) input:focus,
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-baseweb="select"]:focus-within > div {
-  border-color:rgba(103,157,224,.95) !important;
-  box-shadow:0 0 0 4px rgba(105,165,230,.15),0 12px 25px rgba(48,99,158,.12),inset 0 1px 2px #fff !important;
-  transform:translateY(-1px);
+.stApp .stButton > button:hover,
+.stApp .stDownloadButton > button:hover,
+.stApp .stLinkButton > a:hover,
+.stApp [data-testid="stFormSubmitButton"] button:hover {
+  transform: translateY(-3px) scale(1.012) !important;
+  border-color: rgba(104,181,242,.9) !important;
+  box-shadow: 0 7px 0 rgba(91,132,174,.10),
+              0 18px 34px rgba(42,115,184,.18),
+              0 0 25px rgba(104,188,255,.22),
+              inset 0 1.5px 0 #fff !important;
+}
+.stApp .stButton > button:hover::before,
+.stApp .stDownloadButton > button:hover::before,
+.stApp .stLinkButton > a:hover::before,
+.stApp [data-testid="stFormSubmitButton"] button:hover::before { left: 145%; }
+.stApp .stButton > button:active,
+.stApp .stDownloadButton > button:active,
+.stApp .stLinkButton > a:active,
+.stApp [data-testid="stFormSubmitButton"] button:active {
+  transform: translateY(1px) scale(.985) !important;
+  box-shadow: 0 2px 7px rgba(45,104,166,.15), inset 0 2px 5px rgba(64,112,163,.15) !important;
 }
 
-/* Budget +/- controls and dropdown affordances */
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stNumberInput"] button,
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stSelectbox"] button {
-  border:1px solid rgba(255,255,255,.98) !important;
-  border-radius:13px !important;
-  background:linear-gradient(145deg,#fff,rgba(218,234,252,.82)) !important;
-  box-shadow:0 4px 0 rgba(88,119,158,.12),0 7px 14px rgba(42,72,112,.10),inset 0 1px 1px #fff !important;
-  transition:transform .2s ease,box-shadow .2s ease !important;
+/* Voice-pack cards and bordered panels: lift + edge glow */
+.stApp [data-testid="stVerticalBlockBorderWrapper"],
+.stApp [data-testid="stExpander"],
+.stApp [data-testid="stPopover"],
+.stApp [data-testid="stAlert"],
+.stApp [data-testid="stMetric"],
+.stApp [data-testid="stDataFrame"],
+.stApp [data-testid="stTable"] {
+  transition: transform .36s var(--sp-glass-ease),
+              box-shadow .36s ease, border-color .36s ease,
+              background .36s ease !important;
 }
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stNumberInput"] button:hover,
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stSelectbox"] button:hover { transform:translateY(-2px);box-shadow:0 6px 0 rgba(88,119,158,.09),0 11px 18px rgba(42,72,112,.15),0 0 13px rgba(164,205,255,.22) !important; }
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stNumberInput"] button:active { transform:translateY(2px) scale(.97); }
+.stApp [data-testid="stVerticalBlockBorderWrapper"]:hover,
+.stApp [data-testid="stExpander"]:hover,
+.stApp [data-testid="stPopover"]:hover,
+.stApp [data-testid="stMetric"]:hover,
+.stApp [data-testid="stDataFrame"]:hover,
+.stApp [data-testid="stTable"]:hover {
+  border-color: rgba(112,184,241,.78) !important;
+  box-shadow: 0 19px 42px rgba(42,100,158,.13),
+              0 0 24px rgba(99,181,246,.15),
+              inset 0 1px 1px rgba(255,255,255,.98) !important;
+}
 
-/* Search CTA: elevated glass slab with a moving specular highlight */
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) .st-key-run_unified_property_search button {
-  position:relative;overflow:hidden;isolation:isolate;
-  min-height:58px !important;border:1px solid rgba(255,255,255,1) !important;border-radius:19px !important;
-  background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(231,243,255,.88) 52%,rgba(199,222,248,.82)) !important;
-  color:#173e69 !important;font-weight:780 !important;letter-spacing:-.01em;
-  box-shadow:0 6px 0 rgba(91,126,168,.19),0 14px 28px rgba(44,82,132,.15),0 0 0 1px rgba(255,255,255,.55),inset 0 2px 2px #fff,inset 0 -3px 5px rgba(80,126,181,.13) !important;
-  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,filter .25s ease !important;
+/* Inputs, selects, number steppers, text areas, date fields and multiselects */
+.stApp [data-baseweb="select"] > div,
+.stApp [data-baseweb="input"] > div,
+.stApp [data-baseweb="textarea"] > div,
+.stApp [data-testid="stDateInput"] input,
+.stApp [data-testid="stTimeInput"] input,
+.stApp [data-testid="stTextInput"] input,
+.stApp [data-testid="stNumberInput"] input,
+.stApp [data-testid="stTextArea"] textarea {
+  transition: border-color .28s ease, box-shadow .28s ease,
+              background .28s ease, transform .28s var(--sp-glass-ease) !important;
 }
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) .st-key-run_unified_property_search button::after {
-  content:"";position:absolute;z-index:2;top:-20%;bottom:-20%;left:-45%;width:30%;pointer-events:none;
-  background:linear-gradient(100deg,transparent,rgba(255,255,255,.88),transparent);transform:translateX(-160%) skewX(-20deg);
+.stApp [data-baseweb="select"] > div:hover,
+.stApp [data-baseweb="input"] > div:hover,
+.stApp [data-baseweb="textarea"] > div:hover,
+.stApp [data-testid="stDateInput"] input:hover,
+.stApp [data-testid="stTimeInput"] input:hover,
+.stApp [data-testid="stTextInput"] input:hover,
+.stApp [data-testid="stNumberInput"] input:hover,
+.stApp [data-testid="stTextArea"] textarea:hover {
+  border-color: rgba(111,181,236,.78) !important;
+  box-shadow: 0 0 0 3px rgba(105,178,238,.10), 0 7px 18px rgba(54,112,169,.08), inset 0 1px 2px white !important;
 }
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) .st-key-run_unified_property_search button:hover {
-  transform:translateY(-4px) perspective(850px) rotateX(2deg) !important;filter:saturate(1.1) brightness(1.02);
-  box-shadow:0 9px 0 rgba(91,126,168,.15),0 21px 38px rgba(44,82,132,.21),0 0 25px rgba(164,208,255,.30),inset 0 2px 2px #fff !important;
-}
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) .st-key-run_unified_property_search button:hover::after { animation:sp-search-light-sweep 1s ease-out; }
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) .st-key-run_unified_property_search button:active { transform:translateY(3px) scale(.992) !important;box-shadow:0 2px 0 rgba(91,126,168,.14),0 5px 10px rgba(44,82,132,.12),inset 0 3px 7px rgba(80,126,181,.16) !important; }
 
-/* The first-level columns and helper text arrive with a gentle stagger */
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stHorizontalBlock"] { animation:sp-search-card-enter .7s cubic-bezier(.2,.75,.25,1) both; }
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stHorizontalBlock"]:nth-of-type(2) { animation-delay:.08s; }
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stHorizontalBlock"]:nth-of-type(3) { animation-delay:.15s; }
+/* Sliders, radio, checkbox, toggle, file uploader and chat input */
+.stApp [data-testid="stSlider"],
+.stApp [data-testid="stCheckbox"],
+.stApp [data-testid="stRadio"],
+.stApp [data-testid="stToggle"],
+.stApp [data-testid="stFileUploader"],
+.stApp [data-testid="stCameraInput"],
+.stApp [data-testid="stChatInput"],
+.stApp [data-testid="stAudioInput"],
+.stApp [data-testid="stProgress"] {
+  transition: filter .28s ease, box-shadow .28s ease, transform .28s var(--sp-glass-ease) !important;
+}
+.stApp [data-testid="stSlider"]:hover,
+.stApp [data-testid="stCheckbox"]:hover,
+.stApp [data-testid="stRadio"]:hover,
+.stApp [data-testid="stToggle"]:hover,
+.stApp [data-testid="stFileUploader"]:hover,
+.stApp [data-testid="stChatInput"]:hover {
+  filter: drop-shadow(0 5px 10px rgba(71,142,204,.10));
+}
 
-@media(prefers-reduced-motion:reduce) {
-  .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe),
-  .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *,
-  .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *::before,
-  .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *::after { animation:none !important;transition:none !important; }
+/* Charts: the chart frame itself gets a noticeable glass lift and glow */
+.stApp [data-testid="stPlotlyChart"],
+.stApp [data-testid="stVegaLiteChart"],
+.stApp [data-testid="stArrowVegaLiteChart"],
+.stApp [data-testid="stPyplotChart"] {
+  position: relative !important;
+  overflow: hidden !important;
+  border: 1px solid rgba(255,255,255,.86) !important;
+  border-radius: 24px !important;
+  background: linear-gradient(145deg, rgba(255,255,255,.38), rgba(224,239,252,.19)) !important;
+  backdrop-filter: blur(26px) saturate(180%) !important;
+  -webkit-backdrop-filter: blur(26px) saturate(180%) !important;
+  box-shadow: 0 12px 30px rgba(41,82,128,.08), inset 0 1px 1px white !important;
+  transition: transform .42s var(--sp-glass-ease),
+              box-shadow .42s ease, border-color .42s ease,
+              filter .42s ease !important;
+}
+.stApp [data-testid="stPlotlyChart"]:hover,
+.stApp [data-testid="stVegaLiteChart"]:hover,
+.stApp [data-testid="stArrowVegaLiteChart"]:hover,
+.stApp [data-testid="stPyplotChart"]:hover {
+  transform: translateY(-5px) scale(1.004) !important;
+  border-color: rgba(91,177,244,.88) !important;
+  box-shadow: 0 22px 48px rgba(40,103,163,.15),
+              0 0 30px rgba(91,181,255,.22),
+              inset 0 1px 2px white !important;
+  filter: saturate(1.04);
+}
+.stApp [data-testid="stPlotlyChart"]::after,
+.stApp [data-testid="stVegaLiteChart"]::after,
+.stApp [data-testid="stArrowVegaLiteChart"]::after,
+.stApp [data-testid="stPyplotChart"]::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 4;
+  border-radius: inherit;
+  background: linear-gradient(112deg, transparent 0%, rgba(255,255,255,0) 38%, rgba(255,255,255,.27) 49%, rgba(255,255,255,0) 60%, transparent 100%);
+  opacity: 0; transform: translateX(-55%);
+}
+.stApp [data-testid="stPlotlyChart"]:hover::after,
+.stApp [data-testid="stVegaLiteChart"]:hover::after,
+.stApp [data-testid="stArrowVegaLiteChart"]:hover::after,
+.stApp [data-testid="stPyplotChart"]:hover::after {
+  opacity: 1; transform: translateX(55%); transition: transform .9s ease, opacity .25s ease;
+}
+
+/* Tabs, navigation pills, images and embedded panels */
+.stApp [data-baseweb="tab-list"] {
+  padding: 5px !important; border-radius: 18px !important;
+  background: rgba(255,255,255,.28) !important;
+  border: 1px solid rgba(255,255,255,.72) !important;
+  backdrop-filter: blur(22px) saturate(175%) !important;
+}
+.stApp [data-baseweb="tab"] { border-radius: 13px !important; }
+.stApp [data-baseweb="tab"][aria-selected="true"] {
+  background: rgba(255,255,255,.72) !important;
+  box-shadow: 0 5px 16px rgba(47,91,139,.10), inset 0 1px 1px white !important;
+}
+.stApp [data-testid="stImage"] img {
+  transition: transform .72s var(--sp-glass-ease), filter .72s ease, box-shadow .72s ease !important;
+}
+.stApp [data-testid="stImage"]:hover img {
+  transform: scale(1.025); filter: saturate(1.07) contrast(1.015);
+  box-shadow: 0 16px 34px rgba(35,77,121,.16);
+}
+.stApp iframe { border-radius: 22px; }
+
+/* Keep motion elegant and accessible */
+@media (prefers-reduced-motion: reduce) {
+  .stApp *, .stApp *::before, .stApp *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 </style>
