@@ -1,436 +1,541 @@
 
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SmartProperty AI Voice Studio</title>
 
 <style>
 * {
-  box-sizing: border-box;
+    box-sizing: border-box;
 }
 
-html, body {
-  margin: 0;
-  padding: 0;
-  background: transparent;
-  font-family: Inter, -apple-system, BlinkMacSystemFont,
-               "Segoe UI", sans-serif;
-  color: #1b3555;
+body {
+    margin: 0;
+    padding: 12px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    color: #234266;
+    background: transparent;
 }
 
-.voice-toolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  width: 100%;
-  padding: 2px 0;
+@keyframes floatIn {
+    from {
+        opacity: 0;
+        transform: translateY(22px) scale(.96);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
 }
 
-.voice-toolbar select,
-.voice-toolbar button {
-  min-height: 38px;
-  border: 1px solid rgba(255,255,255,.95);
-  border-radius: 12px;
-  background: rgba(255,255,255,.72);
-  color: #1c3e67;
-  padding: 8px 11px;
-  font: 600 13px Inter, sans-serif;
-  box-shadow: 0 3px 10px rgba(50,90,150,.06);
+@keyframes breathe {
+    0%, 100% {
+        box-shadow: 0 10px 30px rgba(40,80,130,.09);
+    }
+    50% {
+        box-shadow: 0 15px 38px rgba(70,130,210,.18),
+                    0 0 18px rgba(255,255,255,.7);
+    }
 }
 
-.voice-toolbar select {
-  flex: 1;
-  min-width: 115px;
+@keyframes rotateGlow {
+    0%, 100% {
+        filter: drop-shadow(0 0 5px rgba(110,170,255,.15));
+    }
+    50% {
+        filter: drop-shadow(0 0 13px rgba(110,170,255,.5));
+    }
 }
 
-.voice-toolbar button {
-  cursor: pointer;
-  white-space: nowrap;
-  background: linear-gradient(110deg,#e6f3ff,#f0edff);
-  font-weight: 750;
+.voice-studio {
+    padding: 15px;
+    border-radius: 24px;
+    border: 1px solid rgba(255,255,255,.95);
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.76),
+        rgba(226,239,255,.48),
+        rgba(239,230,255,.38)
+    );
+
+    backdrop-filter: blur(30px) saturate(180%);
+    -webkit-backdrop-filter: blur(30px) saturate(180%);
+
+    box-shadow:
+        0 15px 35px rgba(40,75,125,.12),
+        inset 0 2px 3px white;
+
+    animation:
+        floatIn .8s ease both,
+        breathe 6s ease-in-out infinite;
 }
 
-.voice-toolbar button:disabled {
-  opacity: .65;
-  cursor: wait;
+.heading {
+    font-size: 15px;
+    font-weight: 850;
+    letter-spacing: .5px;
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 12px;
 }
 
-#status {
-  font-size: 11px;
-  color: #647b98;
-  min-height: 15px;
-  margin: 4px 1px 0;
+.heading small {
+    font-size: 9px;
+    color: #6482a5;
 }
 
-@media(max-width:600px) {
-  .voice-toolbar select {
-    min-width: calc(50% - 5px);
-  }
-
-  .voice-toolbar button {
-    width: 100%;
-  }
+.toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 12px;
 }
 
-.voice-pack-store {
-  margin: 8px 0 10px;
-  padding: 12px;
-  border: 1px solid rgba(255,255,255,.82);
-  border-radius: 16px;
-  background: rgba(255,255,255,.46);
-  box-shadow: 0 8px 24px rgba(55,85,130,.07);
+select, button {
+    font-family: inherit;
 }
 
-.store-heading {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-  margin-bottom:9px;
-  font-size:13px;
-  font-weight:800;
-  color:#203d63;
-}
-
-.store-heading small {
-  font-size:10px;
-  color:#6c7f99;
-  font-weight:600;
+select {
+    flex: 1;
+    min-width: 110px;
+    padding: 11px;
+    border-radius: 13px;
+    border: 1px solid white;
+    background: rgba(255,255,255,.75);
+    color: #234266;
+    box-shadow: 0 5px 12px rgba(40,75,125,.08);
 }
 
 .pack-grid {
-  display:grid;
-  grid-template-columns:repeat(5,minmax(0,1fr));
-  gap:7px;
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0,1fr));
+    gap: 7px;
 }
 
 .pack-card {
-  min-width:0;
-  min-height:77px;
-  padding:8px 5px;
-  border:1px solid rgba(125,155,195,.25);
-  border-radius:12px;
-  background:rgba(255,255,255,.72);
-  color:#244365;
-  text-align:center;
-  cursor:pointer;
-  font:600 11px Inter,sans-serif;
+    min-width: 0;
+    padding: 12px 4px;
+    border-radius: 15px;
+    border: 1px solid rgba(255,255,255,.95);
+
+    background: linear-gradient(
+        145deg,
+        rgba(255,255,255,.91),
+        rgba(220,236,255,.68)
+    );
+
+    color: #29486c;
+    cursor: pointer;
+
+    box-shadow:
+        0 5px 0 rgba(90,125,170,.10),
+        0 9px 18px rgba(40,75,125,.09),
+        inset 0 1px 2px white;
+
+    transition: transform .3s ease, box-shadow .3s ease;
 }
 
-.pack-card .pack-icon {
-  display:block;
-  font-size:20px;
-  margin-bottom:4px;
+.pack-card:hover {
+    transform: translateY(-5px) scale(1.035);
+
+    box-shadow:
+        0 8px 0 rgba(90,125,170,.09),
+        0 17px 25px rgba(45,100,170,.17),
+        0 0 18px rgba(255,255,255,.9);
 }
 
-.pack-card .pack-name {
-  display:block;
-  line-height:1.15;
-}
-
-.pack-card .pack-state {
-  display:block;
-  margin-top:5px;
-  font-size:9px;
-  color:#7386a0;
+.pack-card:active {
+    transform: translateY(2px) scale(.97);
 }
 
 .pack-card.selected {
-  border:2px solid #648fe8;
-  background:linear-gradient(145deg,#edf5ff,#f3efff);
-  padding:7px 4px;
+    border: 2px solid #78a8e9;
+    background: linear-gradient(145deg,#fff,#dcecff);
+
+    box-shadow:
+        0 0 0 3px rgba(105,160,230,.12),
+        0 10px 22px rgba(50,110,190,.16);
 }
 
-.pack-card.equipped .pack-state {
-  color:#16845b;
-  font-weight:800;
+.pack-icon {
+    display: block;
+    font-size: 23px;
+    margin-bottom: 5px;
+    animation: rotateGlow 4s ease-in-out infinite;
 }
 
-.pack-actions {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:10px;
-  margin-top:9px;
+.pack-name {
+    display: block;
+    font-size: 10px;
+    font-weight: 800;
 }
 
-#equipPack {
-  min-height:32px;
-  padding:7px 12px;
-  border:0;
-  border-radius:9px;
-  color:white;
-  background:linear-gradient(110deg,#426fca,#755ac8);
-  font-size:11px;
-  font-weight:800;
-  cursor:pointer;
+.pack-state {
+    display: block;
+    margin-top: 5px;
+    font-size: 8px;
+    color: #6882a1;
 }
 
-#packDescription {
-  color:#647b98;
-  font-size:10px;
-  line-height:1.35;
+.actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 12px;
 }
 
-@media(max-width:520px) {
-  .pack-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+#description {
+    font-size: 10px;
+    color: #657f9e;
+    line-height: 1.4;
+}
+
+#equipPack, #listen {
+    border: 1px solid white;
+    border-radius: 14px;
+    padding: 11px 15px;
+
+    background: linear-gradient(135deg,#477fd0,#8064d2);
+    color: white;
+
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+
+    box-shadow:
+        0 5px 0 rgba(55,80,145,.22),
+        0 10px 20px rgba(55,90,160,.2),
+        inset 0 1px 2px rgba(255,255,255,.8);
+
+    transition: transform .25s ease, box-shadow .25s ease;
+}
+
+#equipPack:hover, #listen:hover {
+    transform: translateY(-3px);
+
+    box-shadow:
+        0 8px 0 rgba(55,80,145,.15),
+        0 16px 25px rgba(55,90,160,.25);
+}
+
+#equipPack:active, #listen:active {
+    transform: translateY(2px);
+}
+
+#listen {
+    width: 100%;
+    margin-top: 12px;
+    min-height: 44px;
+}
+
+#listen:disabled {
+    opacity: .65;
+    cursor: wait;
+}
+
+#status {
+    font-size: 10px;
+    color: #627d9e;
+    margin-top: 9px;
+    min-height: 15px;
+}
+
+@media(max-width:480px) {
+    .pack-grid {
+        grid-template-columns: repeat(3,minmax(0,1fr));
+    }
+}
+
+@media(prefers-reduced-motion:reduce) {
+    *, *::before, *::after {
+        animation: none !important;
+        transition: none !important;
+    }
 }
 </style>
 </head>
 
 <body>
 
-<div class="voice-toolbar" aria-label="Property search voice settings">
+<div class="voice-studio">
 
-  <select id="language" aria-label="Voice language">
-    <option value="en-IN">English (India)</option>
-    <option value="hi-IN">हिन्दी</option>
-    <option value="mr-IN">मराठी</option>
-  </select>
+    <div class="heading">
+        <span>🎮 VOICE PACK STUDIO</span>
+        <small>PREMIUM 3D EXPERIENCE</small>
+    </div>
 
-  <select id="gender" aria-label="Voice identity">
-    <option value="auto" selected>Pack's voice</option>
-    <option value="female">Female override</option>
-    <option value="male">Male override</option>
-  </select>
+    <div class="toolbar">
 
-  <button id="listen" type="button">
-    🎙️ Speak your property search
-  </button>
+        <select id="language" aria-label="Voice language">
+            <option value="en-IN">English (India)</option>
+            <option value="hi-IN">हिन्दी</option>
+            <option value="mr-IN">मराठी</option>
+        </select>
 
-</div>
+        <select id="gender" aria-label="Voice identity">
+            <option value="auto">Pack's voice</option>
+            <option value="female">Female override</option>
+            <option value="male">Male override</option>
+        </select>
 
-<section class="voice-pack-store" aria-label="Voice pack store">
-  <div class="store-heading">
-    <span>🎮 VOICE PACK STORE</span>
-    <small>Free voice styles · Equip one pack</small>
-  </div>
-  <div id="packGrid" class="pack-grid"></div>
-  <div class="pack-actions">
-    <span id="packDescription">Choose a pack to preview its style.</span>
-    <button id="equipPack" type="button">Equip Pack</button>
-  </div>
-</section>
+    </div>
 
-<div id="status" role="status" aria-live="polite">
-  Voice search ready.
+    <div class="pack-grid" id="packGrid"></div>
+
+    <div class="actions">
+        <span id="description">Choose your voice personality.</span>
+        <button id="equipPack" type="button">Equip Pack</button>
+    </div>
+
+    <button id="listen" type="button">
+        🎙️ SPEAK YOUR PROPERTY SEARCH
+    </button>
+
+    <div id="status" role="status" aria-live="polite">
+        Voice search ready.
+    </div>
+
 </div>
 
 <script>
 (function() {
 
-  const language = document.getElementById('language');
-  const gender = document.getElementById('gender');
-  const listen = document.getElementById('listen');
-  const status = document.getElementById('status');
-  const packGrid = document.getElementById('packGrid');
-  const equipPack = document.getElementById('equipPack');
-  const packDescription = document.getElementById('packDescription');
+    const packs = {
+        bollywood: {
+            name: "Bollywood",
+            icon: "🎬",
+            desc: "Cinematic and expressive delivery."
+        },
 
-  const packs = {
-    bollywood: {
-      name: 'Bollywood', icon: '🎬',
-      description: 'Deep, slow, cinematic narrator delivery.'
-    },
-    comedy: {
-      name: 'Comedy', icon: '😂',
-      description: 'Playful, expressive and quick comic delivery.'
-    },
-    cricket: {
-      name: 'Cricket', icon: '🏏',
-      description: 'Fast, energetic sports-commentary delivery.'
-    },
-    luxury_agent: {
-      name: 'Luxury', icon: '🏡',
-      description: 'Smooth, calm and premium property-agent delivery.'
-    },
-    royal_judge: {
-      name: 'Royal Judge', icon: '⚖️',
-      description: 'Deep, measured and authoritative delivery.'
+        comedy: {
+            name: "Comedy",
+            icon: "😂",
+            desc: "Fun and playful delivery."
+        },
+
+        cricket: {
+            name: "Cricket",
+            icon: "🏏",
+            desc: "Energetic commentary style."
+        },
+
+        luxury_agent: {
+            name: "Luxury",
+            icon: "🏡",
+            desc: "Premium and elegant property agent."
+        },
+
+        royal_judge: {
+            name: "Royal Judge",
+            icon: "⚖️",
+            desc: "Deep and authoritative delivery."
+        }
+    };
+
+    const grid = document.getElementById("packGrid");
+    const description = document.getElementById("description");
+    const equip = document.getElementById("equipPack");
+    const listen = document.getElementById("listen");
+    const status = document.getElementById("status");
+
+    let active = "luxury_agent";
+    let selected = active;
+    let recognition = null;
+
+    function render() {
+
+        grid.innerHTML = Object.entries(packs).map(([key, p]) => `
+            <button
+                type="button"
+                class="pack-card ${selected === key ? "selected" : ""}"
+                data-pack="${key}"
+            >
+                <span class="pack-icon">${p.icon}</span>
+                <span class="pack-name">${p.name}</span>
+                <span class="pack-state">
+                    ${active === key ? "✓ EQUIPPED" :
+                      selected === key ? "SELECTED" : "VOICE PACK"}
+                </span>
+            </button>
+        `).join("");
+
+        description.textContent = packs[selected].desc;
+
+        equip.textContent =
+            active === selected ? "Equipped ✓" : "Equip Pack";
     }
-  };
 
-  let activePack = 'luxury_agent';
-  let selectedPack = activePack;
-  let recognition = null;
+    grid.addEventListener("click", function(e) {
 
-  function renderPackStore() {
-    packGrid.innerHTML = Object.keys(packs).map(key => {
-      const pack = packs[key];
-      const selected = key === selectedPack ? ' selected' : '';
-      const equipped = key === activePack ? ' equipped' : '';
-      const state = key === activePack ? '✓ EQUIPPED' :
-                    key === selectedPack ? 'SELECTED' : 'VOICE PACK';
-      return `<button type="button" class="pack-card${selected}${equipped}" data-pack="${key}">
-        <span class="pack-icon">${pack.icon}</span>
-        <span class="pack-name">${pack.name}</span>
-        <span class="pack-state">${state}</span>
-      </button>`;
-    }).join('');
-    packDescription.textContent = packs[selectedPack].description;
-    equipPack.textContent = selectedPack === activePack ? 'Equipped ✓' : 'Equip Pack';
-  }
+        const card = e.target.closest("[data-pack]");
 
-  packGrid.addEventListener('click', function(event) {
-    const card = event.target.closest('[data-pack]');
-    if (!card) return;
-    selectedPack = card.getAttribute('data-pack');
-    renderPackStore();
-  });
+        if (!card) return;
 
-  equipPack.addEventListener('click', function() {
-    activePack = selectedPack;
-    renderPackStore();
-    status.textContent = packs[activePack].name + ' voice pack equipped.';
-    send({
-      type: 'voice_pack_equipped',
-      personality: activePack,
-      event_id: String(Date.now()) + '-' + Math.random().toString(16).slice(2)
+        selected = card.dataset.pack;
+        render();
+
     });
-  });
 
-  renderPackStore();
+    function send(value) {
 
-  function send(value) {
-    window.parent.postMessage({
-      isStreamlitMessage: true,
-      type: 'streamlit:setComponentValue',
-      value: value
-    }, '*');
-  }
+        window.parent.postMessage({
+            isStreamlitMessage: true,
+            type: "streamlit:setComponentValue",
+            value: value
+        }, "*");
 
-  function resize() {
-    const height = Math.ceil(document.body.scrollHeight + 4);
-
-    window.parent.postMessage({
-      isStreamlitMessage: true,
-      type: 'streamlit:setFrameHeight',
-      height: height
-    }, '*');
-  }
-
-  listen.addEventListener('click', function() {
-
-    const SpeechRecognition =
-      window.SpeechRecognition ||
-      window.webkitSpeechRecognition;
-
-    if (!SpeechRecognition) {
-      status.textContent =
-        'Voice input is not supported in this browser. Please use Chrome or Edge.';
-      return;
     }
 
-    if (recognition) {
-      try {
-        recognition.stop();
-      } catch(e) {}
-    }
+    equip.addEventListener("click", function() {
 
-    recognition = new SpeechRecognition();
+        active = selected;
+        render();
 
-    recognition.lang = language.value;
-    recognition.interimResults = false;
-    recognition.continuous = false;
-    recognition.maxAlternatives = 1;
-
-    listen.disabled = true;
-    listen.textContent = '🎧 Listening…';
-
-    status.textContent =
-      'Speak your city, budget and BHK. For example: 2 BHK in Pune under 80 lakh.';
-
-    recognition.onresult = function(event) {
-
-      const transcript =
-        event.results &&
-        event.results[0] &&
-        event.results[0][0]
-          ? event.results[0][0].transcript
-          : '';
-
-      if (!transcript) {
         status.textContent =
-          'I could not hear that. Please try again.';
-        return;
-      }
+            packs[active].name + " pack equipped.";
 
-      status.textContent = 'Search received: ' + transcript;
+        send({
+            type: "voice_pack_equipped",
+            personality: active,
+            event_id: String(Date.now())
+        });
 
-      send({
-        type: 'voice_search',
-        transcript: transcript,
-        language: language.value,
-        gender: gender.value,
-        personality: activePack,
-        event_id: String(Date.now()) + '-' +
-          Math.random().toString(16).slice(2)
-      });
-    };
+    });
 
-    recognition.onerror = function(event) {
+    listen.addEventListener("click", function() {
 
-      const messages = {
-        'not-allowed':
-          'Please allow microphone access in your browser.',
-        'no-speech':
-          'No speech detected. Please try again.',
-        'audio-capture':
-          'No microphone detected.',
-        'network':
-          'Speech recognition needs an internet connection.'
-      };
+        const SpeechRecognition =
+            window.SpeechRecognition ||
+            window.webkitSpeechRecognition;
 
-      status.textContent =
-        messages[event.error] ||
-        ('Voice input error: ' + event.error);
-    };
+        if (!SpeechRecognition) {
 
-    recognition.onend = function() {
-      listen.disabled = false;
-      listen.textContent = '🎙️ Speak your property search';
-    };
+            status.textContent =
+                "Voice recognition is not supported. Try Chrome or Edge.";
 
-    try {
-      recognition.start();
-    } catch(e) {
-      listen.disabled = false;
-      listen.textContent = '🎙️ Speak your property search';
-      status.textContent = 'Could not start microphone. Try again.';
+            return;
+        }
+
+        if (recognition) {
+            try {
+                recognition.stop();
+            } catch(e) {}
+        }
+
+        recognition = new SpeechRecognition();
+
+        recognition.lang =
+            document.getElementById("language").value;
+
+        recognition.interimResults = false;
+        recognition.continuous = false;
+
+        listen.disabled = true;
+        listen.textContent = "🎧 LISTENING...";
+
+        status.textContent =
+            "Listening. Speak your property search.";
+
+        recognition.onresult = function(event) {
+
+            const transcript =
+                event.results[0][0].transcript;
+
+            status.textContent =
+                "Search received: " + transcript;
+
+            send({
+                type: "voice_search",
+                transcript: transcript,
+                language: recognition.lang,
+                gender: document.getElementById("gender").value,
+                personality: active,
+                event_id: String(Date.now())
+            });
+
+        };
+
+        recognition.onerror = function(event) {
+
+            status.textContent =
+                "Voice error: " + event.error;
+
+        };
+
+        recognition.onend = function() {
+
+            listen.disabled = false;
+
+            listen.textContent =
+                "🎙️ SPEAK YOUR PROPERTY SEARCH";
+
+        };
+
+        try {
+
+            recognition.start();
+
+        } catch(e) {
+
+            listen.disabled = false;
+
+            listen.textContent =
+                "🎙️ SPEAK YOUR PROPERTY SEARCH";
+
+            status.textContent =
+                "Could not start microphone.";
+
+        }
+
+    });
+
+    window.addEventListener("message", function(event) {
+
+        const data = event.data || {};
+
+        if (data.type === "streamlit:render") {
+
+            const args = data.args || {};
+
+            if (args.voice_status) {
+                status.textContent = args.voice_status;
+            }
+
+            if (args.selected_pack && packs[args.selected_pack]) {
+
+                active = args.selected_pack;
+                selected = active;
+
+                render();
+
+            }
+        }
+
+    });
+
+    render();
+
+    window.parent.postMessage({
+        isStreamlitMessage: true,
+        type: "streamlit:componentReady",
+        apiVersion: 1
+    }, "*");
+
+    function resize() {
+
+        window.parent.postMessage({
+            isStreamlitMessage: true,
+            type: "streamlit:setFrameHeight",
+            height: document.body.scrollHeight + 8
+        }, "*");
+
     }
 
-  });
-
-  window.addEventListener('message', function(event) {
-
-    const data = event.data || {};
-
-    if (data.type === 'streamlit:render') {
-      const args = data.args || {};
-
-      if (args.voice_status) {
-        status.textContent = args.voice_status;
-      }
-      if (args.selected_pack && packs[args.selected_pack]) {
-        activePack = args.selected_pack;
-        selectedPack = args.selected_pack;
-        renderPackStore();
-      }
-
-      resize();
-    }
-
-  });
-
-  window.parent.postMessage({
-    isStreamlitMessage: true,
-    type: 'streamlit:componentReady',
-    apiVersion: 1
-  }, '*');
-
-  resize();
+    resize();
 
 })();
 </script>
