@@ -1288,6 +1288,149 @@ html,body,.stApp,.stApp button,.stApp input,.stApp textarea,.stApp select,
 .stApp iframe{border-radius:22px}
 @media(prefers-reduced-motion:reduce){.stApp:before,.stApp .block-container{animation:none!important}.stApp *,.stApp *:before,.stApp *:after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
 
+
+
+/* =========================================================
+   INDIA PROPERTY SEARCH — FULL 3D LIQUID GLASS SECTION
+   Scoped to the bordered search container that hosts the
+   voice component iframe and all property search controls.
+========================================================= */
+@keyframes sp-search-section-enter {
+  0% { opacity:0; transform:translateY(18px) scale(.988); filter:blur(5px); }
+  100% { opacity:1; transform:translateY(0) scale(1); filter:blur(0); }
+}
+@keyframes sp-search-card-enter {
+  0% { opacity:0; transform:translateY(13px) scale(.985); }
+  100% { opacity:1; transform:translateY(0) scale(1); }
+}
+@keyframes sp-search-glow-breathe {
+  0%,100% { box-shadow:0 18px 42px rgba(49,83,128,.10), inset 0 1px 1px rgba(255,255,255,.98), inset 0 -2px 5px rgba(91,132,181,.07); }
+  50% { box-shadow:0 22px 48px rgba(49,83,128,.15), 0 0 24px rgba(157,203,255,.22), inset 0 1px 1px #fff, inset 0 -2px 5px rgba(91,132,181,.07); }
+}
+@keyframes sp-search-light-sweep {
+  0% { transform:translateX(-160%) skewX(-20deg); opacity:0; }
+  20% { opacity:.7; }
+  58%,100% { transform:translateX(360%) skewX(-20deg); opacity:0; }
+}
+
+/* The outer search panel: layered translucent glass with a soft rim */
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) {
+  position:relative !important;
+  overflow:hidden !important;
+  isolation:isolate;
+  border:1px solid rgba(255,255,255,.94) !important;
+  border-radius:30px !important;
+  background:linear-gradient(135deg,rgba(255,255,255,.58),rgba(239,247,255,.34) 48%,rgba(226,235,255,.40)) !important;
+  box-shadow:0 22px 55px rgba(47,79,122,.12),0 0 0 1px rgba(255,255,255,.35),inset 0 2px 2px #fff,inset 0 -8px 22px rgba(100,139,187,.08) !important;
+  backdrop-filter:blur(34px) saturate(190%) !important;
+  -webkit-backdrop-filter:blur(34px) saturate(190%) !important;
+  animation:sp-search-section-enter .95s cubic-bezier(.2,.78,.22,1) both,sp-search-glow-breathe 8s ease-in-out 1.2s infinite;
+  transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s ease,border-color .35s ease !important;
+}
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe):hover {
+  transform:translateY(-3px);
+  border-color:rgba(255,255,255,1) !important;
+  box-shadow:0 28px 64px rgba(47,79,122,.17),0 0 30px rgba(151,201,255,.23),inset 0 2px 2px #fff !important;
+}
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe)::after {
+  content:"";position:absolute;z-index:0;inset:0;pointer-events:none;border-radius:inherit;
+  background:linear-gradient(115deg,rgba(255,255,255,.42),transparent 23%,transparent 72%,rgba(255,255,255,.25));
+  opacity:.72;
+}
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) > div { position:relative;z-index:1;background:transparent !important; }
+
+/* Voice component frame gets its own floating glass capsule */
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) iframe {
+  border:1px solid rgba(255,255,255,.75) !important;
+  border-radius:22px !important;
+  filter:drop-shadow(0 10px 18px rgba(48,78,119,.08));
+  transition:filter .3s ease,transform .3s ease !important;
+}
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) iframe:hover {
+  filter:drop-shadow(0 14px 22px rgba(65,111,170,.16));
+}
+
+/* Search labels: slightly stronger, crisp and premium */
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) label {
+  color:#29496d !important;
+  font-weight:680 !important;
+  letter-spacing:-.012em;
+  transition:color .22s ease,text-shadow .22s ease;
+}
+
+/* Location, budget and all select fields */
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stTextInput"] input,
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stNumberInput"] input,
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-baseweb="select"] > div,
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-baseweb="input"] > div {
+  min-height:46px;
+  border:1px solid rgba(255,255,255,.98) !important;
+  border-radius:16px !important;
+  background:linear-gradient(145deg,rgba(255,255,255,.84),rgba(235,244,255,.56)) !important;
+  box-shadow:0 4px 0 rgba(100,130,168,.09),0 9px 20px rgba(45,75,115,.075),inset 0 1.5px 1px #fff,inset 0 -2px 4px rgba(91,132,181,.08) !important;
+  backdrop-filter:blur(22px) saturate(175%) !important;
+  -webkit-backdrop-filter:blur(22px) saturate(175%) !important;
+  transition:transform .24s cubic-bezier(.2,.8,.2,1),box-shadow .24s ease,border-color .24s ease,background .24s ease !important;
+}
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stTextInput"]:hover input,
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stNumberInput"]:hover input,
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-baseweb="select"]:hover > div {
+  transform:translateY(-2px);
+  border-color:#fff !important;
+  box-shadow:0 6px 0 rgba(100,130,168,.08),0 14px 25px rgba(45,75,115,.13),0 0 15px rgba(174,211,255,.18),inset 0 1.5px 1px #fff !important;
+}
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) input:focus,
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-baseweb="select"]:focus-within > div {
+  border-color:rgba(103,157,224,.95) !important;
+  box-shadow:0 0 0 4px rgba(105,165,230,.15),0 12px 25px rgba(48,99,158,.12),inset 0 1px 2px #fff !important;
+  transform:translateY(-1px);
+}
+
+/* Budget +/- controls and dropdown affordances */
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stNumberInput"] button,
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stSelectbox"] button {
+  border:1px solid rgba(255,255,255,.98) !important;
+  border-radius:13px !important;
+  background:linear-gradient(145deg,#fff,rgba(218,234,252,.82)) !important;
+  box-shadow:0 4px 0 rgba(88,119,158,.12),0 7px 14px rgba(42,72,112,.10),inset 0 1px 1px #fff !important;
+  transition:transform .2s ease,box-shadow .2s ease !important;
+}
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stNumberInput"] button:hover,
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stSelectbox"] button:hover { transform:translateY(-2px);box-shadow:0 6px 0 rgba(88,119,158,.09),0 11px 18px rgba(42,72,112,.15),0 0 13px rgba(164,205,255,.22) !important; }
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stNumberInput"] button:active { transform:translateY(2px) scale(.97); }
+
+/* Search CTA: elevated glass slab with a moving specular highlight */
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) .st-key-run_unified_property_search button {
+  position:relative;overflow:hidden;isolation:isolate;
+  min-height:58px !important;border:1px solid rgba(255,255,255,1) !important;border-radius:19px !important;
+  background:linear-gradient(150deg,rgba(255,255,255,.98),rgba(231,243,255,.88) 52%,rgba(199,222,248,.82)) !important;
+  color:#173e69 !important;font-weight:780 !important;letter-spacing:-.01em;
+  box-shadow:0 6px 0 rgba(91,126,168,.19),0 14px 28px rgba(44,82,132,.15),0 0 0 1px rgba(255,255,255,.55),inset 0 2px 2px #fff,inset 0 -3px 5px rgba(80,126,181,.13) !important;
+  transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s ease,filter .25s ease !important;
+}
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) .st-key-run_unified_property_search button::after {
+  content:"";position:absolute;z-index:2;top:-20%;bottom:-20%;left:-45%;width:30%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.88),transparent);transform:translateX(-160%) skewX(-20deg);
+}
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) .st-key-run_unified_property_search button:hover {
+  transform:translateY(-4px) perspective(850px) rotateX(2deg) !important;filter:saturate(1.1) brightness(1.02);
+  box-shadow:0 9px 0 rgba(91,126,168,.15),0 21px 38px rgba(44,82,132,.21),0 0 25px rgba(164,208,255,.30),inset 0 2px 2px #fff !important;
+}
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) .st-key-run_unified_property_search button:hover::after { animation:sp-search-light-sweep 1s ease-out; }
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) .st-key-run_unified_property_search button:active { transform:translateY(3px) scale(.992) !important;box-shadow:0 2px 0 rgba(91,126,168,.14),0 5px 10px rgba(44,82,132,.12),inset 0 3px 7px rgba(80,126,181,.16) !important; }
+
+/* The first-level columns and helper text arrive with a gentle stagger */
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stHorizontalBlock"] { animation:sp-search-card-enter .7s cubic-bezier(.2,.75,.25,1) both; }
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stHorizontalBlock"]:nth-of-type(2) { animation-delay:.08s; }
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) [data-testid="stHorizontalBlock"]:nth-of-type(3) { animation-delay:.15s; }
+
+@media(prefers-reduced-motion:reduce) {
+  .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe),
+  .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *,
+  .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *::before,
+  .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *::after { animation:none !important;transition:none !important; }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
