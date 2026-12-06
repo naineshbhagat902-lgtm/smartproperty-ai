@@ -1100,7 +1100,7 @@ section[data-testid="stSidebar"] [role="button"]:hover {
 }
 @media (prefers-reduced-motion: reduce) {
   .sp-signature-hero, .sp-hero-copy, .sp-medallion, .sp-medallion-shadow,
-  .sp-signature-hero::before, .sp-medallion::after { animation: none !important; }
+  .sp-signature-hero::before, .sp-medallion::after { animation-duration: 12s !important; }
 }
 
 
@@ -1167,8 +1167,8 @@ section[data-testid="stSidebar"] [role="button"]:hover {
   .sp-announcement-item { gap: 14px; padding: 0 16px; font-size: 9px; letter-spacing: .08em; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .sp-announcement-track { animation: none; }
-  .sp-announcement-bar { overflow-x: auto; -webkit-mask-image: none; mask-image: none; }
+  .sp-announcement-track { animation-duration: 52s !important; }
+  .sp-announcement-bar { overflow-x: hidden; }
 }
 
 
@@ -1431,7 +1431,10 @@ html,body,.stApp,.stApp button,.stApp input,.stApp textarea,.stApp select,
   .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe),
   .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *,
   .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *::before,
-  .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *::after { animation:none !important;transition:none !important; }
+  .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *::after {
+    animation-duration: 14s !important;
+    transition-duration: .22s !important;
+  }
 }
 
 </style>
@@ -5316,4 +5319,277 @@ html,body{margin:0;background:transparent;font-family:-apple-system,BlinkMacSyst
 (()=>{const s=document.getElementById('orbScene'),o=document.getElementById('blueOrb');if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){s.classList.add('visible');io.disconnect()}}),{threshold:.12});io.observe(s)}else s.classList.add('visible');let raf=0;s.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{o.style.transform=`rotateX(${(.5-y)*17}deg) rotateY(${(x-.5)*20}deg) translateZ(12px)`;s.style.setProperty('--px',(x*100)+'%');s.style.setProperty('--py',(y*100)+'%')})});s.addEventListener('pointerleave',()=>{o.style.transform='';s.style.setProperty('--px','50%');s.style.setProperty('--py','50%')})})();
 </script></body></html>
 """, height=710, scrolling=False)
+
+# Final visible full-page motion layer (added after all previous CSS).
+st.markdown(r"""
+<style>
+/* ===============================================================
+   SMARTPROPERTY AI — FOUR FULL-PAGE 3D MOTION ENVIRONMENTS
+   1) floating glass orbs  2) liquid glass waves
+   3) orbital glass rings 4) luminous AI energy sphere
+
+   Important layering fix:
+   The earlier background was attached to .stApp, underneath
+   Streamlit's opaque AppViewContainer. These layers are attached
+   to the actual AppViewContainer and Main surfaces instead.
+   Only transform/opacity are animated for smoother compositing.
+================================================================ */
+
+/* Put the animation layers inside the visible Streamlit surface. */
+.stApp [data-testid="stAppViewContainer"] {
+    position: relative !important;
+    isolation: isolate !important;
+    z-index: auto !important;
+    background: transparent !important;
+}
+.stApp [data-testid="stAppViewContainer"] > header,
+.stApp [data-testid="stMain"] {
+    position: relative !important;
+    z-index: 1 !important;
+    background: transparent !important;
+}
+.stApp [data-testid="stMain"] {
+    isolation: isolate !important;
+}
+.stApp [data-testid="stMainBlockContainer"] {
+    position: relative !important;
+    z-index: 1 !important;
+}
+
+/* A. FLOATING GLASS ORBS — multiple independently highlighted spheres. */
+.stApp [data-testid="stAppViewContainer"]::before {
+    content: "";
+    position: fixed;
+    inset: -7vh -5vw;
+    z-index: 0;
+    pointer-events: none;
+    opacity: .48;
+    background:
+      radial-gradient(circle 74px at 13% 31%,
+        rgba(255,255,255,.96) 0 3%,
+        rgba(222,249,255,.84) 7%,
+        rgba(120,211,255,.46) 20%,
+        rgba(48,142,224,.16) 43%,
+        rgba(255,255,255,.24) 58%,
+        transparent 72%),
+      radial-gradient(circle 39px at 83% 24%,
+        rgba(255,255,255,.98) 0 4%,
+        rgba(213,246,255,.82) 11%,
+        rgba(105,190,255,.40) 34%,
+        rgba(68,129,226,.14) 57%,
+        transparent 74%),
+      radial-gradient(circle 52px at 76% 76%,
+        rgba(255,255,255,.94) 0 3%,
+        rgba(223,245,255,.72) 10%,
+        rgba(128,187,255,.38) 35%,
+        rgba(89,127,220,.13) 60%,
+        transparent 76%),
+      radial-gradient(circle 24px at 27% 83%,
+        rgba(255,255,255,.98) 0 5%,
+        rgba(169,226,255,.68) 22%,
+        rgba(85,164,244,.20) 52%,
+        transparent 76%),
+      radial-gradient(ellipse at 18% 42%,
+        rgba(115,201,255,.13), transparent 30%),
+      radial-gradient(ellipse at 82% 70%,
+        rgba(145,181,255,.12), transparent 32%);
+    background-repeat: no-repeat;
+    transform: translate3d(0,0,0);
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+    will-change: transform;
+    animation: sp-orbs-float 25s cubic-bezier(.42,0,.58,1) infinite alternate;
+}
+
+/* B. ORBITAL RINGS — glass-like elliptical paths with two orbit directions. */
+.stApp [data-testid="stAppViewContainer"]::after {
+    content: "";
+    position: fixed;
+    inset: -10vh -8vw;
+    z-index: 0;
+    pointer-events: none;
+    opacity: .28;
+    background:
+      radial-gradient(ellipse 31vw 10vw at 76% 37%,
+        transparent 61%,
+        rgba(255,255,255,.68) 62%,
+        rgba(113,190,255,.38) 63%,
+        transparent 65%),
+      radial-gradient(ellipse 35vw 12vw at 76% 37%,
+        transparent 65%,
+        rgba(111,183,255,.36) 66%,
+        rgba(255,255,255,.54) 66.5%,
+        transparent 68%),
+      radial-gradient(ellipse 24vw 8vw at 20% 76%,
+        transparent 62%,
+        rgba(255,255,255,.50) 63%,
+        rgba(110,182,255,.24) 64%,
+        transparent 66%),
+      radial-gradient(ellipse at 50% 50%,
+        transparent 30%,
+        rgba(255,255,255,.035) 48%,
+        transparent 68%);
+    background-repeat: no-repeat;
+    transform: translate3d(0,0,0) rotate(-7deg);
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+    will-change: transform;
+    animation: sp-orbital-drift 44s linear infinite;
+}
+
+/* C. LIQUID GLASS WAVES — flowing translucent ribbon contours. */
+.stApp [data-testid="stMain"]::before {
+    content: "";
+    position: fixed;
+    inset: -12vh -18vw;
+    z-index: 0;
+    pointer-events: none;
+    opacity: .19;
+    background:
+      repeating-linear-gradient(
+        157deg,
+        transparent 0 34px,
+        rgba(255,255,255,.58) 35px,
+        rgba(105,181,248,.25) 37px,
+        transparent 40px 69px
+      ),
+      repeating-linear-gradient(
+        23deg,
+        transparent 0 56px,
+        rgba(255,255,255,.42) 57px,
+        rgba(136,192,255,.18) 59px,
+        transparent 62px 98px
+      ),
+      radial-gradient(ellipse at 52% 52%,
+        rgba(127,204,255,.18), transparent 54%);
+    background-size: 100% 100%;
+    transform: translate3d(-2%,0,0) rotate(-4deg) scale(1.02);
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+    will-change: transform;
+    animation: sp-liquid-flow 32s cubic-bezier(.45,.05,.55,.95) infinite alternate;
+}
+
+/* D. AI ENERGY SPHERE — a luminous glass core with a soft outer halo. */
+.stApp [data-testid="stMain"]::after {
+    content: "";
+    position: fixed;
+    width: min(42vw, 520px);
+    height: min(42vw, 520px);
+    min-width: 250px;
+    min-height: 250px;
+    right: -5vw;
+    top: 24vh;
+    z-index: 0;
+    pointer-events: none;
+    opacity: .25;
+    border-radius: 50%;
+    background:
+      radial-gradient(circle at 34% 27%,
+        rgba(255,255,255,.98) 0 2%,
+        rgba(233,251,255,.90) 5%,
+        rgba(160,230,255,.68) 12%,
+        rgba(74,177,255,.42) 25%,
+        rgba(44,121,224,.22) 43%,
+        rgba(35,92,188,.08) 57%,
+        transparent 70%),
+      radial-gradient(ellipse at 60% 70%,
+        rgba(24,92,207,.30), transparent 58%),
+      radial-gradient(circle at 50% 50%,
+        transparent 58%,
+        rgba(255,255,255,.44) 59%,
+        rgba(105,188,255,.20) 60%,
+        transparent 64%);
+    box-shadow:
+      inset -18px -20px 38px rgba(37,111,202,.12),
+      inset 12px 10px 28px rgba(255,255,255,.20);
+    transform: translate3d(0,0,0) scale(.96);
+    transform-origin: 50% 50%;
+    backface-visibility: hidden;
+    will-change: transform, opacity;
+    animation: sp-energy-breathe 19s ease-in-out infinite alternate;
+}
+
+/* Content and interactive widgets always remain above decorative layers. */
+.stApp [data-testid="stMainBlockContainer"],
+.stApp [data-testid="stHeader"],
+.stApp [data-testid="stToolbar"],
+.stApp [data-testid="stSidebar"],
+.stApp [data-testid="stBottom"],
+.stApp [data-testid="stStatusWidget"] {
+    position: relative;
+    z-index: 2;
+}
+
+/* Add a gentle travelling glass highlight to the natural gaps/dividers. */
+.stApp hr {
+    position: relative;
+    overflow: hidden;
+    border: 0 !important;
+    height: 1px !important;
+    opacity: .78;
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255,255,255,.84) 22%,
+      rgba(113,190,255,.55) 48%,
+      rgba(255,255,255,.92) 66%,
+      transparent
+    ) !important;
+    background-size: 220% 100% !important;
+    animation: sp-divider-sheen 14s linear infinite;
+}
+
+/* Keep visual motion light: no animated blur, filters, or box-shadows. */
+@keyframes sp-orbs-float {
+  0%   { transform: translate3d(-1.2%,1.0%,0) scale(1); }
+  50%  { transform: translate3d(1.0%,-.7%,0) scale(1.015); }
+  100% { transform: translate3d(-.4%,-1.2%,0) scale(1.025); }
+}
+@keyframes sp-orbital-drift {
+  from { transform: translate3d(0,0,0) rotate(-7deg); }
+  to   { transform: translate3d(0,0,0) rotate(353deg); }
+}
+@keyframes sp-liquid-flow {
+  0%   { transform: translate3d(-2%,0,0) rotate(-4deg) scale(1.02); }
+  50%  { transform: translate3d(1.2%,-.8%,0) rotate(-1deg) scale(1.04); }
+  100% { transform: translate3d(-.6%,.7%,0) rotate(2deg) scale(1.02); }
+}
+@keyframes sp-energy-breathe {
+  0%   { transform: translate3d(0,8px,0) scale(.96) rotate(-5deg); opacity:.19; }
+  50%  { transform: translate3d(-12px,-10px,0) scale(1.015) rotate(2deg); opacity:.29; }
+  100% { transform: translate3d(4px,5px,0) scale(1.04) rotate(7deg); opacity:.23; }
+}
+@keyframes sp-divider-sheen {
+  from { background-position: 110% 50%; }
+  to   { background-position: -120% 50%; }
+}
+
+/* Smaller screens: keep the shapes subtle and within the viewport. */
+@media (max-width: 768px) {
+  .stApp [data-testid="stAppViewContainer"]::before { opacity:.31; }
+  .stApp [data-testid="stAppViewContainer"]::after { opacity:.18; }
+  .stApp [data-testid="stMain"]::before { opacity:.12; }
+  .stApp [data-testid="stMain"]::after {
+    width:260px; height:260px; min-width:260px; min-height:260px;
+    right:-105px; top:32vh; opacity:.16;
+  }
+}
+@media (max-width: 480px) {
+  .stApp [data-testid="stAppViewContainer"]::before { opacity:.24; }
+  .stApp [data-testid="stAppViewContainer"]::after { opacity:.13; }
+  .stApp [data-testid="stMain"]::before { opacity:.09; }
+}
+
+/* Reduced-motion mode slows the ambient movement; it does not erase it. */
+@media (prefers-reduced-motion: reduce) {
+  .stApp [data-testid="stAppViewContainer"]::before { animation-duration:50s !important; opacity:.20 !important; }
+  .stApp [data-testid="stAppViewContainer"]::after { animation-duration:75s !important; opacity:.14 !important; }
+  .stApp [data-testid="stMain"]::before { animation-duration:55s !important; opacity:.10 !important; }
+  .stApp [data-testid="stMain"]::after { animation-duration:32s !important; opacity:.15 !important; }
+  .stApp hr { animation-duration:24s !important; }
+}
+</style>
+""", unsafe_allow_html=True)
+
 
