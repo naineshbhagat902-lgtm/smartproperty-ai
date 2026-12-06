@@ -1488,8 +1488,6 @@ def normalize_squareyards_location(value):
         "bombay": "Mumbai",
         "madras": "Chennai",
         "calcutta": "Kolkata",
-        "alibaug": "Alibag",
-        "alibag": "Alibag",
     }
     return aliases.get(raw.casefold(), raw)
 
@@ -1513,10 +1511,17 @@ def _voice_amount_to_lakh(raw_value, unit=""):
 
 
 def _parse_voice_property_search(transcript):
-    """Extract an Indian city/locality, BHK, transaction and budget from voice."""
+    """Parse voice search text without restricting locations to a hard-coded city list.
+
+    The resulting location is passed into the same Square Yards search flow used by
+    the typed location field. Provider coverage still determines whether listings exist.
+    """
     text = re.sub(r"\s+", " ", str(transcript or "").strip().casefold())
     parsed = {}
+    if not text:
+        return parsed
 
+    # Normalize common spoken number words for BHK and budget extraction.
     number_words = {
         "one": "1", "two": "2", "three": "3", "four": "4", "five": "5",
         "six": "6", "seven": "7", "eight": "8", "nine": "9",
@@ -1528,13 +1533,15 @@ def _parse_voice_property_search(transcript):
     if bhk_match:
         parsed["bedrooms"] = bhk_match.group(1)
 
-    if re.search(r"\b(rent|rental|lease|to let)\b|किराये|भाड़े|भाड्याने", text):
+    if re.search(r"\b(rent|rental|lease|to let)\b|किराये|किराए|भाड्याने|भाडे", text):
         parsed["transaction"] = "For rent"
-    elif re.search(r"\b(buy|purchase|sale|sell|for sale)\b|खरीद|विकत|खरेदी", text):
+    elif re.search(r"\b(buy|purchase|sale|sell|for sale)\b|खरेदी|विकत", text):
         parsed["transaction"] = "For sale"
 
     amount_pattern = r"([\d,]+(?:\.\d+)?)\s*(crores?|cr|lakhs?|lacs?|lac|l|लाख|करोड़|कोटी)?"
-    between_match = re.search(rf"\bbetween\s+{amount_pattern}\s+and\s+{amount_pattern}", text)
+    between_match = re.search(
+        rf"\bbetween\s+{amount_pattern}\s+and\s+{amount_pattern}", text
+    )
     if between_match:
         first_unit = between_match.group(2) or between_match.group(4) or ""
         second_unit = between_match.group(4) or first_unit
@@ -1544,78 +1551,120 @@ def _parse_voice_property_search(transcript):
             parsed["min_budget"] = int(minimum)
             parsed["max_budget"] = int(maximum)
     else:
-        under_match = re.search(rf"\b(?:under|below|less than|maximum|max|up to|upto)\s+{amount_pattern}", text)
-        over_match = re.search(rf"\b(?:above|over|more than|minimum|min|at least)\s+{amount_pattern}", text)
-        budget_match = re.search(rf"\b(?:budget|around|approximately)\s+{amount_pattern}", text)
+        under_match = re.search(
+            rf"\b(?:under|below|less than|maximum|max|up to|upto)\s+{amount_pattern}", text
+        )
+        over_match = re.search(
+            rf"\b(?:above|over|more than|minimum|min|at least)\s+{amount_pattern}", text
+        )
+        budget_match = re.search(
+            rf"\b(?:budget|around|approximately)\s+{amount_pattern}", text
+        )
         if under_match:
-            parsed["max_budget"] = int(_voice_amount_to_lakh(under_match.group(1), under_match.group(2)) or 0)
+            value = _voice_amount_to_lakh(under_match.group(1), under_match.group(2))
+            if value is not None:
+                parsed["max_budget"] = int(value)
         else:
-            local_under_match = re.search(rf"{amount_pattern}\s*(?:तक|से कम|पर्यंत)", text)
-            if local_under_match:
-                parsed["max_budget"] = int(_voice_amount_to_lakh(local_under_match.group(1), local_under_match.group(2)) or 0)
+            local_under = re.search(rf"{amount_pattern}\s*(?:तक|से कम|पर्यंत)", text)
+            if local_under:
+                value = _voice_amount_to_lakh(local_under.group(1), local_under.group(2))
+                if value is not None:
+                    parsed["max_budget"] = int(value)
         if over_match:
-            parsed["min_budget"] = int(_voice_amount_to_lakh(over_match.group(1), over_match.group(2)) or 0)
+            value = _voice_amount_to_lakh(over_match.group(1), over_match.group(2))
+            if value is not None:
+                parsed["min_budget"] = int(value)
         if budget_match and "max_budget" not in parsed:
-            amount = _voice_amount_to_lakh(budget_match.group(1), budget_match.group(2))
-            if amount is not None:
-                parsed["max_budget"] = int(amount)
+            value = _voice_amount_to_lakh(budget_match.group(1), budget_match.group(2))
+            if value is not None:
+                parsed["max_budget"] = int(value)
 
-    # Explicit location phrases in English, Hindi and Marathi.
-    stop_phrase = (
-        r"\s+(?:under|below|less than|between|above|over|more than|minimum|maximum|"
-        r"budget|around|approximately|with|for sale|for rent|to rent|rent|sale|buy|purchase)\b"
+    # Known aliases correct speech-to-text spelling variants; this is not a city whitelist.
+    aliases = {
+        "alibaug": "Alibaug", "alibag": "Alibaug",
+        "अलीबाग": "Alibaug", "अलिबाग": "Alibaug",
+        "karjat": "Karjat", "कर्जत": "Karjat",
+        "khopoli": "Khopoli", "खोपोली": "Khopoli",
+        "lonavala": "Lonavala", "लोणावळा": "Lonavala",
+        "navi mumbai": "Navi Mumbai", "navimumbai": "Navi Mumbai",
+        "मुंबई": "Mumbai", "mumbai": "Mumbai", "bombay": "Mumbai",
+        "ठाणे": "Thane", "thane": "Thane",
+        "पुणे": "Pune", "pune": "Pune",
+        "पनवेल": "Panvel", "panvel": "Panvel",
+    }
+
+    # Remove conversational/search words around a location, in English, Hindi and Marathi.
+    leading_noise = re.compile(
+        r"^(?:(?:please|hey|okay|ok|show me|show|find|search for|search|"
+        r"look for|i want|i need|give me|can you show|properties in|property in|"
+        r"मुझे|मुझको|मला|मला पाहिजे|मला हवे आहे|दाखवा|दाखव|शोधा|शोधून द्या)\s*)+",
+        re.IGNORECASE,
     )
+    trailing_noise = re.compile(
+        r"(?:\s+(?:properties|property|homes|home|houses|house|flats|flat|"
+        r"apartments|apartment|for sale|for rent|to rent|rent|sale|buy|purchase|"
+        r"please|दिखाओ|दिखाइए|बताओ|खोजो|दाखवा|दाखव|शोधा|घर|प्रॉपर्टी|मालमत्ता))+$",
+        re.IGNORECASE,
+    )
+
+    city = None
+
+    # English-style location phrase: "properties in Karjat", "near Alibaug".
     location_match = re.search(
-        rf"(?:\b(?:in|at|near)\s+|(?:में|मे|मध्ये|जवळ)\s*)(.+?)(?={stop_phrase}|$)",
-        text
+        r"\b(?:in|at|near|around|within)\s+(.+?)(?=\s+(?:under|below|less than|between|above|over|more than|minimum|maximum|budget|around|approximately|with|for sale|for rent|to rent|rent|sale|buy|purchase|and)\b|$)",
+        text,
     )
     if location_match:
         city = location_match.group(1).strip(" .,!?:;")
         city = re.sub(r"^(?:the city of|city of)\s+", "", city)
-        city = re.sub(r"\s+(?:में|मे|मध्ये|जवळ)$", "", city).strip()
-        if city and len(city) <= 70:
-            parsed["city"] = " ".join(word.capitalize() for word in city.split())
 
-    # Match known cities and localities even when the user only says the place name,
-    # e.g. "Alibag", "अलीबाग", "अलीबाग में घर दिखाओ".
-    locality_aliases = {
-        "navi mumbai": "Navi Mumbai", "navimumbai": "Navi Mumbai",
-        "new mumbai": "Navi Mumbai", "नवी मुंबई": "Navi Mumbai", "नवी मुंबईत": "Navi Mumbai",
-        "alibag": "Alibag", "alibaug": "Alibag", "अलीबाग": "Alibag", "अलिबाग": "Alibag",
-        "अलीबागमध्ये": "Alibag", "अलिबागमध्ये": "Alibag", "अलीबाग में": "Alibag",
-        "मुंबई": "Mumbai", "मुंबईत": "Mumbai", "mumbai": "Mumbai", "bombay": "Mumbai",
-        "पुणे": "Pune", "पुण्यात": "Pune", "pune": "Pune",
-        "ठाणे": "Thane", "ठाण्यात": "Thane", "thane": "Thane",
-        "पनवेल": "Panvel", "panvel": "Panvel",
-        "नाशिक": "Nashik", "nashik": "Nashik",
-        "नागपूर": "Nagpur", "नागपुर": "Nagpur", "nagpur": "Nagpur",
-        "कोल्हापूर": "Kolhapur", "kolhapur": "Kolhapur",
-        "रत्नागिरी": "Ratnagiri", "ratnagiri": "Ratnagiri",
-        "सातारा": "Satara", "satara": "Satara",
-        "लोनावळा": "Lonavala", "लोणावळा": "Lonavala", "lonavala": "Lonavala",
-        "करjat": "Karjat", "karjat": "Karjat", "खोपोली": "Khopoli", "khopoli": "Khopoli",
-        "कल्याण": "Kalyan", "kalyan": "Kalyan", "डोंबिवली": "Dombivli", "dombivli": "Dombivli",
-        "वसई": "Vasai", "vasai": "Vasai", "विरार": "Virar", "virar": "Virar",
-        "पालघर": "Palghar", "palghar": "Palghar", "रायगड": "Raigad", "raigad": "Raigad",
-        "औरंगाबाद": "Chhatrapati Sambhajinagar", "छत्रपती संभाजीनगर": "Chhatrapati Sambhajinagar",
-        "बेंगलुरु": "Bengaluru", "बेंगळुरू": "Bengaluru", "bangalore": "Bengaluru", "bengaluru": "Bengaluru",
-        "चेन्नई": "Chennai", "chennai": "Chennai",
-        "हैदराबाद": "Hyderabad", "hyderabad": "Hyderabad",
-        "कोलकाता": "Kolkata", "kolkata": "Kolkata",
-        "अहमदाबाद": "Ahmedabad", "ahmedabad": "Ahmedabad",
-        "दिल्ली": "Delhi", "delhi": "Delhi",
-    }
-    for spoken_name, canonical_name in sorted(locality_aliases.items(), key=lambda item: len(item[0]), reverse=True):
-        if spoken_name.isascii():
-            found = re.search(rf"(?<![a-z]){re.escape(spoken_name)}(?![a-z])", text)
-        else:
-            found = spoken_name in text
-        if found:
-            parsed["city"] = canonical_name
-            break
+    # Hindi/Marathi postpositions: "Alibaug mein", "अलीबाग में", "Karjat madhye".
+    if not city:
+        local_match = re.search(
+            r"(.{2,90}?)\s*(?:में|मे|मध्ये|जवळ|mein|me|madhye|javal)(?:\s|$)",
+            text,
+        )
+        if local_match:
+            city = local_match.group(1).strip(" .,!?:;")
+
+    if city:
+        city = leading_noise.sub("", city).strip()
+        city = trailing_noise.sub("", city).strip(" .,!?:;")
+
+    # Bare location or noun-first command: "Alibaug", "Karjat property", "show homes Khopoli".
+    if not city:
+        candidate = leading_noise.sub("", text).strip()
+        candidate = re.sub(
+            r"^(?:properties|property|homes|home|houses|house|flats|flat|apartments|apartment)\s+",
+            "", candidate, flags=re.IGNORECASE,
+        )
+        candidate = trailing_noise.sub("", candidate).strip(" .,!?:;")
+        # If a phrase has a known location anywhere, prefer that location token/phrase.
+        for spoken_name in sorted(aliases, key=len, reverse=True):
+            if spoken_name in candidate:
+                candidate = spoken_name
+                break
+        generic_only = {
+            "show", "search", "find", "property", "properties", "home", "homes",
+            "house", "houses", "flat", "flats", "apartment", "apartments",
+            "for", "sale", "rent", "buy", "purchase", "दिखाओ", "दिखाइए",
+            "दाखवा", "शोधा", "घर", "प्रॉपर्टी", "मालमत्ता",
+        }
+        if candidate and candidate not in generic_only and len(candidate) <= 90:
+            city = candidate
+
+    if city:
+        city = leading_noise.sub("", city).strip()
+        city = trailing_noise.sub("", city).strip(" .,!?:;")
+        city = re.sub(r"\s+(?:में|मे|मध्ये|जवळ|mein|me|madhye|javal)$", "", city, flags=re.IGNORECASE)
+        if city:
+            city = aliases.get(city.casefold(), city)
+            if city.isascii():
+                city = " ".join(part.capitalize() for part in city.split())
+            if len(city) <= 90:
+                parsed["city"] = city
 
     return parsed
-
 
 
 VOICE_PACK_DEFAULT_GENDER = {
@@ -2980,7 +3029,6 @@ with st.container(border=True):
         key="smartproperty_voice_search_v2",
         assistant_answer=st.session_state.get("voice_assistant_answer", ""),
         selected_pack=st.session_state.get("active_voice_pack", "luxury_agent"),
-        voice_status=st.session_state.get("_voice_search_notice", "Voice search ready."),
         default=None,
         height=310
     )
@@ -3301,9 +3349,12 @@ with st.container(border=True):
                                     bedrooms_value = _first_value(item, "bhk", "bedrooms")
                                     image_candidates = _listing_image_urls(item)
                                     listing_id = _first_value(item, "id", "propertyId", "propertyid")
-                                    # Keep the first results fast: do not make a separate,
-                                    # sequential detail API request for every card just to find
-                                    # an optional photo. Use images already included in search data.
+                                    if not image_candidates and listing_id:
+                                        try:
+                                            detail_payload = squareyards_listing_details(listing_id)
+                                            image_candidates = _listing_image_urls(detail_payload)
+                                        except Exception:
+                                            image_candidates = []
                                     listing_url = _first_value(item, "url", "link", "propertyUrl", "detailUrl")
                                     map_location = _first_value(item, "address", "locality", "location") or place or display_location
                                     map_country = "India"
