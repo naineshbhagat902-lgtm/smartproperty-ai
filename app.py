@@ -1432,188 +1432,236 @@ html,body,.stApp,.stApp button,.stApp input,.stApp textarea,.stApp select,
 }
 
 
-/* =========================================================
-   SMARTPROPERTY AI — CALM CINEMATIC MOTION SYSTEM
-   A single, lightweight motion layer for the whole website.
-   Keeps the existing Streamlit/Python functionality intact.
-========================================================= */
+
+/* ==========================================================
+   SMARTPROPERTY AI — CONTINUOUS AESTHETIC MOTION ENVIRONMENT
+   Large, visible but restrained motion for the open spaces.
+   Pure CSS: no extra packages, API calls or JS dependencies.
+========================================================== */
 :root {
-  --sp-motion-ease: cubic-bezier(.22, 1, .36, 1);
-  --sp-motion-duration: .62s;
+  --sp-motion-blue: rgba(76, 145, 235, .24);
+  --sp-motion-ice: rgba(173, 218, 255, .42);
+  --sp-motion-lilac: rgba(177, 185, 255, .20);
 }
 
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 4rem;
+/* A fixed decorative layer sits behind the Streamlit content. */
+.stApp .sp-motion-scene {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: -1 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  isolation: isolate;
+  contain: layout paint;
 }
-
-/* Ambient moving light gives the large white spaces a little depth.
-   Only transforms are animated, which is smoother than animating blur. */
-@keyframes sp-ambient-drift-slow {
-  0%, 100% { transform: translate3d(-.7%, -.35%, 0) scale(1); }
-  50%      { transform: translate3d(.8%, .55%, 0) scale(1.025); }
-}
-@keyframes sp-ambient-drift-reverse {
-  0%, 100% { transform: translate3d(.6%, .4%, 0) scale(1.02); }
-  50%      { transform: translate3d(-.8%, -.5%, 0) scale(.99); }
-}
-
-.stApp::before {
-  opacity: .30 !important;
-  filter: blur(30px) !important;
-  animation: sp-ambient-drift-slow 34s ease-in-out infinite !important;
-  will-change: transform;
-}
-.stApp::after {
-  content: "";
-  position: fixed;
-  z-index: 0;
-  inset: -16%;
-  pointer-events: none;
-  opacity: .38;
-  background:
-    radial-gradient(ellipse at 8% 48%, rgba(255,255,255,.72), transparent 21%),
-    radial-gradient(ellipse at 92% 24%, rgba(177,211,244,.26), transparent 24%),
-    radial-gradient(ellipse at 72% 82%, rgba(205,220,240,.30), transparent 22%),
-    linear-gradient(90deg, transparent 49.92%, rgba(255,255,255,.10) 50%, transparent 50.08%),
-    linear-gradient(0deg, transparent 49.92%, rgba(255,255,255,.08) 50%, transparent 50.08%);
-  background-size: auto, auto, auto, 190px 190px, 190px 190px;
-  animation: sp-ambient-drift-reverse 42s ease-in-out infinite;
-  will-change: transform;
-}
-
-/* Stop stacked page-entry effects from replaying on every Streamlit rerun.
-   Signature hero, orb and ticker animations remain active. */
-.stApp .main .block-container,
-.stApp .block-container > div {
-  animation: none !important;
-}
-
-/* Section headings receive a quiet architectural underline. */
-.stApp h2,
-.stApp h3 {
-  position: relative;
-  text-wrap: pretty;
-  transition: color .45s ease, text-shadow .45s ease !important;
-}
-.stApp h2::after,
-.stApp h3::after {
-  content: "";
+.sp-motion-scene .sp-motion-orb {
+  position: absolute;
   display: block;
-  width: clamp(42px, 7vw, 86px);
-  height: 2px;
-  margin-top: .42em;
-  border-radius: 99px;
-  background: linear-gradient(90deg, rgba(112,157,202,.58), rgba(255,255,255,.82), transparent);
-  transform-origin: left center;
-  transition: width .7s var(--sp-motion-ease), opacity .5s ease;
-  opacity: .72;
-}
-.stApp h2:hover::after,
-.stApp h3:hover::after {
-  width: clamp(100px, 14vw, 170px);
-  opacity: 1;
-}
-
-/* Fine glass surfaces: slow lift, no sudden jumps or aggressive scaling. */
-.stApp [data-testid="stMetric"],
-.stApp [data-testid="stPlotlyChart"],
-.stApp [data-testid="stVegaLiteChart"],
-.stApp [data-testid="stArrowVegaLiteChart"],
-.stApp [data-testid="stDataFrame"],
-.stApp [data-testid="stTable"],
-.stApp [data-testid="stExpander"],
-.stApp [data-testid="stAlert"],
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has([class*="st-key-property-card-"]) {
-  transition:
-    transform var(--sp-motion-duration) var(--sp-motion-ease),
-    box-shadow var(--sp-motion-duration) ease,
-    border-color var(--sp-motion-duration) ease,
-    background-color var(--sp-motion-duration) ease !important;
-  transform: translateZ(0);
-  backface-visibility: hidden;
-}
-.stApp [data-testid="stMetric"]:hover,
-.stApp [data-testid="stPlotlyChart"]:hover,
-.stApp [data-testid="stVegaLiteChart"]:hover,
-.stApp [data-testid="stArrowVegaLiteChart"]:hover,
-.stApp [data-testid="stDataFrame"]:hover,
-.stApp [data-testid="stTable"]:hover,
-.stApp [data-testid="stExpander"]:hover,
-.stApp [data-testid="stAlert"]:hover,
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has([class*="st-key-property-card-"]):hover {
-  transform: translate3d(0, -3px, 0) !important;
-  box-shadow: 0 18px 42px rgba(47,79,122,.12),
-              0 0 18px rgba(255,255,255,.58),
-              inset 0 1px 1px rgba(255,255,255,.96) !important;
-}
-
-/* Avoid moving large generic Streamlit wrappers when the pointer crosses them. */
-.stApp div[data-testid="stVerticalBlockBorderWrapper"]:not(:has(iframe)):not(:has([class*="st-key-property-card-"])):hover {
-  transform: none !important;
-}
-
-/* Smooth controls: restrained movement and a longer easing curve. */
-.stApp .stButton > button,
-.stApp .stDownloadButton > button,
-.stApp .stLinkButton > a,
-.stApp [data-testid="stFormSubmitButton"] button,
-.stApp [data-testid="stNumberInput"] button,
-.stApp [data-baseweb="select"] > div,
-.stApp input,
-.stApp textarea {
-  transition:
-    transform .48s var(--sp-motion-ease),
-    box-shadow .48s ease,
-    border-color .48s ease,
-    background-color .48s ease !important;
-}
-.stApp .stButton > button:hover,
-.stApp .stDownloadButton > button:hover,
-.stApp .stLinkButton > a:hover,
-.stApp [data-testid="stFormSubmitButton"] button:hover {
-  transform: translate3d(0, -2px, 0) !important;
-}
-
-/* Cinematic property image hover: very small zoom, no image jump. */
-.stApp [data-testid="stImage"] img {
-  transform: translateZ(0) scale(1);
-  transition: transform 1.15s var(--sp-motion-ease), filter 1.15s ease !important;
+  border-radius: 50%;
+  transform-style: preserve-3d;
   will-change: transform;
 }
-.stApp [data-testid="stImage"]:hover img {
-  transform: translateZ(0) scale(1.018);
-  filter: saturate(1.025);
+
+/* Main glass energy sphere — deliberately visible in open areas. */
+.sp-motion-scene .sp-orb-main {
+  width: clamp(190px, 27vw, 390px);
+  aspect-ratio: 1;
+  right: clamp(3vw, 9vw, 150px);
+  top: 15vh;
+  opacity: .48;
+  background:
+    radial-gradient(circle at 50% 50%, rgba(255,255,255,.96) 0 3%, rgba(104,164,255,.72) 7%, rgba(63,126,241,.30) 18%, transparent 37%),
+    radial-gradient(circle at 35% 28%, rgba(255,255,255,.95), rgba(202,229,255,.34) 23%, rgba(99,159,255,.10) 47%, transparent 68%);
+  border: 1px solid rgba(255,255,255,.72);
+  box-shadow: inset 0 0 32px rgba(255,255,255,.82), inset 0 -18px 36px rgba(75,139,232,.13), 0 0 65px rgba(114,174,255,.17);
+  animation: sp-orb-drift 17s ease-in-out infinite, sp-orb-breathe 9s ease-in-out infinite;
+}
+.sp-motion-scene .sp-orb-main::before,
+.sp-motion-scene .sp-orb-main::after {
+  content: "";
+  position: absolute;
+  inset: 11%;
+  border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.78);
+  box-shadow: 0 0 18px rgba(116,177,255,.20), inset 0 0 16px rgba(255,255,255,.48);
+}
+.sp-motion-scene .sp-orb-main::before {
+  transform: rotateX(68deg) rotateZ(-24deg) scaleY(.48);
+  animation: sp-orbit-one 19s linear infinite;
+}
+.sp-motion-scene .sp-orb-main::after {
+  inset: 2%;
+  transform: rotateY(68deg) rotateZ(25deg) scaleX(.48);
+  border-color: rgba(151,197,255,.64);
+  animation: sp-orbit-two 24s linear infinite;
 }
 
-/* Section separators fade softly into the glass background. */
-.stApp hr {
-  height: 1px;
-  border: 0 !important;
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.95) 18%, rgba(142,169,201,.24) 50%, rgba(255,255,255,.95) 82%, transparent) !important;
-  opacity: .9;
+/* Smaller floating glass beads create depth without visual clutter. */
+.sp-motion-scene .sp-orb-small {
+  width: clamp(54px, 7vw, 104px);
+  aspect-ratio: 1;
+  left: 7vw;
+  top: 48vh;
+  opacity: .55;
+  background: radial-gradient(circle at 32% 27%, #fff 0 5%, rgba(255,255,255,.66) 12%, rgba(133,187,255,.24) 40%, rgba(255,255,255,.06) 68%, transparent 72%);
+  border: 1px solid rgba(255,255,255,.76);
+  box-shadow: inset -9px -12px 22px rgba(95,151,224,.12), 0 12px 35px rgba(100,155,220,.10);
+  animation: sp-bead-float 13s ease-in-out infinite;
+}
+.sp-motion-scene .sp-orb-small::after {
+  content: "";
+  position: absolute;
+  inset: 19%;
+  border: 1px solid rgba(255,255,255,.78);
+  border-radius: 50%;
+  transform: rotateX(70deg);
+}
+.sp-motion-scene .sp-orb-mid {
+  width: clamp(86px, 12vw, 170px);
+  aspect-ratio: 1;
+  left: 58vw;
+  bottom: 7vh;
+  opacity: .30;
+  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.96), rgba(179,214,255,.42) 27%, rgba(104,164,255,.12) 58%, transparent 72%);
+  border: 1px solid rgba(255,255,255,.72);
+  box-shadow: inset 0 0 22px rgba(255,255,255,.78), 0 0 45px rgba(112,174,255,.15);
+  animation: sp-bead-float 18s ease-in-out -5s infinite reverse;
 }
 
-/* Keep animation smooth on smaller devices and accessible to all users. */
-@media (max-width: 768px) {
-  .stApp::after { opacity: .22; background-size: auto, auto, auto, 150px 150px, 150px 150px; }
-  .stApp h2::after, .stApp h3::after { margin-top: .32em; }
+/* Fine orbit lines and drifting light particles. */
+.sp-motion-scene .sp-particle-field {
+  position: absolute;
+  inset: -12%;
+  opacity: .34;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.98) 0 1px, transparent 1.8px),
+    radial-gradient(circle, rgba(112,169,244,.55) 0 1px, transparent 2px),
+    radial-gradient(ellipse at center, transparent 49.5%, rgba(255,255,255,.34) 49.8%, transparent 50.2%);
+  background-size: 91px 91px, 137px 137px, 620px 620px;
+  background-position: 0 0, 41px 57px, 42% 40%;
+  animation: sp-particles-drift 48s linear infinite;
+  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
+}
+
+/* Quiet architectural wireframe in a lower corner. */
+.sp-motion-scene .sp-architecture {
+  position: absolute;
+  right: 2vw;
+  bottom: -2vh;
+  width: clamp(190px, 25vw, 360px);
+  height: clamp(130px, 18vw, 245px);
+  opacity: .18;
+  transform: perspective(700px) rotateX(58deg) rotateZ(-8deg);
+  transform-origin: bottom right;
+  background:
+    linear-gradient(90deg, transparent 0 8%, rgba(255,255,255,.95) 8.3% 8.7%, transparent 9% 25%, rgba(255,255,255,.8) 25.3% 25.7%, transparent 26% 48%, rgba(255,255,255,.8) 48.3% 48.7%, transparent 49% 72%, rgba(255,255,255,.8) 72.3% 72.7%, transparent 73%),
+    repeating-linear-gradient(0deg, transparent 0 24px, rgba(255,255,255,.72) 25px 26px, transparent 27px 42px),
+    repeating-linear-gradient(90deg, transparent 0 31px, rgba(116,174,244,.42) 32px 33px, transparent 34px 55px);
+  clip-path: polygon(0 28%, 18% 18%, 18% 0, 37% 0, 37% 32%, 57% 20%, 57% 8%, 77% 8%, 77% 34%, 100% 20%, 100% 100%, 0 100%);
+  animation: sp-city-float 22s ease-in-out infinite alternate;
+}
+
+/* The light wash moves across the viewport slowly, like a glass reflection. */
+.sp-motion-scene .sp-light-ribbon {
+  position: absolute;
+  width: 34vw;
+  height: 125vh;
+  top: -12vh;
+  left: -42vw;
+  transform: rotate(24deg);
+  opacity: .15;
+  filter: blur(18px);
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.88), rgba(180,215,255,.24), transparent);
+  animation: sp-ribbon-travel 29s ease-in-out infinite;
+}
+
+@keyframes sp-orb-drift {
+  0%,100% { transform: translate3d(0,0,0) rotate(0deg); }
+  25% { transform: translate3d(-13px,-20px,0) rotate(4deg); }
+  55% { transform: translate3d(10px,-31px,0) rotate(-3deg); }
+  78% { transform: translate3d(18px,-10px,0) rotate(2deg); }
+}
+@keyframes sp-orb-breathe {
+  0%,100% { filter: brightness(1) saturate(1); }
+  50% { filter: brightness(1.12) saturate(1.08); }
+}
+@keyframes sp-orbit-one { to { transform: rotateX(68deg) rotateZ(336deg) scaleY(.48); } }
+@keyframes sp-orbit-two { to { transform: rotateY(68deg) rotateZ(385deg) scaleX(.48); } }
+@keyframes sp-bead-float {
+  0%,100% { transform: translate3d(0,0,0) rotate(0deg); }
+  35% { transform: translate3d(18px,-24px,0) rotate(9deg); }
+  68% { transform: translate3d(-8px,-42px,0) rotate(-7deg); }
+}
+@keyframes sp-particles-drift {
+  from { transform: translate3d(0,0,0) rotate(0deg); }
+  to { transform: translate3d(3%, -2%, 0) rotate(3deg); }
+}
+@keyframes sp-city-float {
+  from { transform: perspective(700px) rotateX(58deg) rotateZ(-8deg) translateY(0); }
+  to { transform: perspective(700px) rotateX(58deg) rotateZ(-5deg) translateY(-13px); }
+}
+@keyframes sp-ribbon-travel {
+  0%, 12% { left: -42vw; opacity: 0; }
+  30% { opacity: .15; }
+  68% { opacity: .10; }
+  100% { left: 112vw; opacity: 0; }
+}
+
+/* Add a subtle moving glass edge to existing cards, not just on hover. */
+.stApp [data-testid="stVerticalBlockBorderWrapper"] {
+  position: relative;
+  overflow: hidden;
+}
+.stApp [data-testid="stVerticalBlockBorderWrapper"]::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(112deg, transparent 22%, rgba(255,255,255,.48) 48%, transparent 68%);
+  transform: translateX(-115%);
+}
+.stApp [data-testid="stVerticalBlockBorderWrapper"]:hover::after {
+  opacity: .8;
+  animation: sp-card-reflection 1.25s cubic-bezier(.2,.7,.2,1) both;
+}
+@keyframes sp-card-reflection {
+  from { transform: translateX(-115%); }
+  to { transform: translateX(115%); }
+}
+
+/* Keep the animated layer behind all controls and respect accessibility. */
+.stApp .block-container { isolation: isolate; }
+@media (max-width: 760px) {
+  .sp-motion-scene .sp-orb-main { width: 185px; right: -42px; top: 18vh; opacity: .27; }
+  .sp-motion-scene .sp-orb-small { left: -18px; top: 55vh; opacity: .28; }
+  .sp-motion-scene .sp-orb-mid { left: 48vw; bottom: 4vh; opacity: .20; }
+  .sp-motion-scene .sp-architecture { opacity: .10; right: -45px; }
+  .sp-motion-scene .sp-particle-field { opacity: .18; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto !important; }
-  .stApp::before, .stApp::after,
-  .stApp .main .block-container,
-  .stApp .block-container > div {
+  .sp-motion-scene *, .sp-motion-scene *::before, .sp-motion-scene *::after,
+  .stApp [data-testid="stVerticalBlockBorderWrapper"]::after {
     animation: none !important;
-  }
-  .stApp *, .stApp *::before, .stApp *::after {
-    transition-duration: .01ms !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
+    transition: none !important;
   }
 }
 
 </style>
+""", unsafe_allow_html=True)
+
+# Continuous animated backdrop: these elements occupy the open background
+# areas while staying behind the interactive Streamlit content.
+st.markdown("""
+<div class="sp-motion-scene" aria-hidden="true">
+  <div class="sp-particle-field"></div>
+  <div class="sp-motion-orb sp-orb-main"></div>
+  <div class="sp-motion-orb sp-orb-small"></div>
+  <div class="sp-motion-orb sp-orb-mid"></div>
+  <div class="sp-architecture"></div>
+  <div class="sp-light-ribbon"></div>
+</div>
 """, unsafe_allow_html=True)
 
 
