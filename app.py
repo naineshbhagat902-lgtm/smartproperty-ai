@@ -2960,7 +2960,8 @@ with st.container(border=True):
         key="smartproperty_voice_search_v2",
         assistant_answer=st.session_state.get("voice_assistant_answer", ""),
         selected_pack=st.session_state.get("active_voice_pack", "luxury_agent"),
-        default=None
+        default=None,
+        height=310
     )
 
     # Equip events are independent from searches, just like selecting a game voice pack.
