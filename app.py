@@ -1431,301 +1431,7 @@ html,body,.stApp,.stApp button,.stApp input,.stApp textarea,.stApp select,
   .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *::after { animation:none !important;transition:none !important; }
 }
 
-
-
-/* ==========================================================
-   SMARTPROPERTY AI — CONTINUOUS AESTHETIC MOTION ENVIRONMENT
-   Large, visible but restrained motion for the open spaces.
-   Pure CSS: no extra packages, API calls or JS dependencies.
-========================================================== */
-:root {
-  --sp-motion-blue: rgba(76, 145, 235, .24);
-  --sp-motion-ice: rgba(173, 218, 255, .42);
-  --sp-motion-lilac: rgba(177, 185, 255, .20);
-}
-
-/* A fixed decorative layer sits behind the Streamlit content. */
-.stApp .sp-motion-scene {
-  position: fixed !important;
-  inset: 0 !important;
-  z-index: 0 !important;
-  overflow: hidden !important;
-  pointer-events: none !important;
-  isolation: isolate;
-  contain: layout paint;
-}
-.sp-motion-scene .sp-motion-orb {
-  position: absolute;
-  display: block;
-  border-radius: 50%;
-  transform-style: preserve-3d;
-  will-change: transform;
-}
-
-/* Main glass energy sphere — deliberately visible in open areas. */
-.sp-motion-scene .sp-orb-main {
-  width: clamp(190px, 27vw, 390px);
-  aspect-ratio: 1;
-  right: clamp(3vw, 9vw, 150px);
-  top: 15vh;
-  opacity: .48;
-  background:
-    radial-gradient(circle at 50% 50%, rgba(255,255,255,.96) 0 3%, rgba(104,164,255,.72) 7%, rgba(63,126,241,.30) 18%, transparent 37%),
-    radial-gradient(circle at 35% 28%, rgba(255,255,255,.95), rgba(202,229,255,.34) 23%, rgba(99,159,255,.10) 47%, transparent 68%);
-  border: 1px solid rgba(255,255,255,.72);
-  box-shadow: inset 0 0 32px rgba(255,255,255,.82), inset 0 -18px 36px rgba(75,139,232,.13), 0 0 65px rgba(114,174,255,.17);
-  animation: sp-orb-drift 17s ease-in-out infinite, sp-orb-breathe 9s ease-in-out infinite;
-}
-.sp-motion-scene .sp-orb-main::before,
-.sp-motion-scene .sp-orb-main::after {
-  content: "";
-  position: absolute;
-  inset: 11%;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,.78);
-  box-shadow: 0 0 18px rgba(116,177,255,.20), inset 0 0 16px rgba(255,255,255,.48);
-}
-.sp-motion-scene .sp-orb-main::before {
-  transform: rotateX(68deg) rotateZ(-24deg) scaleY(.48);
-  animation: sp-orbit-one 19s linear infinite;
-}
-.sp-motion-scene .sp-orb-main::after {
-  inset: 2%;
-  transform: rotateY(68deg) rotateZ(25deg) scaleX(.48);
-  border-color: rgba(151,197,255,.64);
-  animation: sp-orbit-two 24s linear infinite;
-}
-
-/* Smaller floating glass beads create depth without visual clutter. */
-.sp-motion-scene .sp-orb-small {
-  width: clamp(54px, 7vw, 104px);
-  aspect-ratio: 1;
-  left: 7vw;
-  top: 48vh;
-  opacity: .55;
-  background: radial-gradient(circle at 32% 27%, #fff 0 5%, rgba(255,255,255,.66) 12%, rgba(133,187,255,.24) 40%, rgba(255,255,255,.06) 68%, transparent 72%);
-  border: 1px solid rgba(255,255,255,.76);
-  box-shadow: inset -9px -12px 22px rgba(95,151,224,.12), 0 12px 35px rgba(100,155,220,.10);
-  animation: sp-bead-float 13s ease-in-out infinite;
-}
-.sp-motion-scene .sp-orb-small::after {
-  content: "";
-  position: absolute;
-  inset: 19%;
-  border: 1px solid rgba(255,255,255,.78);
-  border-radius: 50%;
-  transform: rotateX(70deg);
-}
-.sp-motion-scene .sp-orb-mid {
-  width: clamp(86px, 12vw, 170px);
-  aspect-ratio: 1;
-  left: 58vw;
-  bottom: 7vh;
-  opacity: .30;
-  background: radial-gradient(circle at 35% 30%, rgba(255,255,255,.96), rgba(179,214,255,.42) 27%, rgba(104,164,255,.12) 58%, transparent 72%);
-  border: 1px solid rgba(255,255,255,.72);
-  box-shadow: inset 0 0 22px rgba(255,255,255,.78), 0 0 45px rgba(112,174,255,.15);
-  animation: sp-bead-float 18s ease-in-out -5s infinite reverse;
-}
-
-/* Fine orbit lines and drifting light particles. */
-.sp-motion-scene .sp-particle-field {
-  position: absolute;
-  inset: -12%;
-  opacity: .34;
-  background-image:
-    radial-gradient(circle, rgba(255,255,255,.98) 0 1px, transparent 1.8px),
-    radial-gradient(circle, rgba(112,169,244,.55) 0 1px, transparent 2px),
-    radial-gradient(ellipse at center, transparent 49.5%, rgba(255,255,255,.34) 49.8%, transparent 50.2%);
-  background-size: 91px 91px, 137px 137px, 620px 620px;
-  background-position: 0 0, 41px 57px, 42% 40%;
-  animation: sp-particles-drift 48s linear infinite;
-  mask-image: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent);
-}
-
-/* Quiet architectural wireframe in a lower corner. */
-.sp-motion-scene .sp-architecture {
-  position: absolute;
-  right: 2vw;
-  bottom: -2vh;
-  width: clamp(190px, 25vw, 360px);
-  height: clamp(130px, 18vw, 245px);
-  opacity: .18;
-  transform: perspective(700px) rotateX(58deg) rotateZ(-8deg);
-  transform-origin: bottom right;
-  background:
-    linear-gradient(90deg, transparent 0 8%, rgba(255,255,255,.95) 8.3% 8.7%, transparent 9% 25%, rgba(255,255,255,.8) 25.3% 25.7%, transparent 26% 48%, rgba(255,255,255,.8) 48.3% 48.7%, transparent 49% 72%, rgba(255,255,255,.8) 72.3% 72.7%, transparent 73%),
-    repeating-linear-gradient(0deg, transparent 0 24px, rgba(255,255,255,.72) 25px 26px, transparent 27px 42px),
-    repeating-linear-gradient(90deg, transparent 0 31px, rgba(116,174,244,.42) 32px 33px, transparent 34px 55px);
-  clip-path: polygon(0 28%, 18% 18%, 18% 0, 37% 0, 37% 32%, 57% 20%, 57% 8%, 77% 8%, 77% 34%, 100% 20%, 100% 100%, 0 100%);
-  animation: sp-city-float 22s ease-in-out infinite alternate;
-}
-
-/* The light wash moves across the viewport slowly, like a glass reflection. */
-.sp-motion-scene .sp-light-ribbon {
-  position: absolute;
-  width: 34vw;
-  height: 125vh;
-  top: -12vh;
-  left: -42vw;
-  transform: rotate(24deg);
-  opacity: .15;
-  filter: blur(18px);
-  background: linear-gradient(90deg, transparent, rgba(255,255,255,.88), rgba(180,215,255,.24), transparent);
-  animation: sp-ribbon-travel 29s ease-in-out infinite;
-}
-
-@keyframes sp-orb-drift {
-  0%,100% { transform: translate3d(0,0,0) rotate(0deg); }
-  25% { transform: translate3d(-13px,-20px,0) rotate(4deg); }
-  55% { transform: translate3d(10px,-31px,0) rotate(-3deg); }
-  78% { transform: translate3d(18px,-10px,0) rotate(2deg); }
-}
-@keyframes sp-orb-breathe {
-  0%,100% { filter: brightness(1) saturate(1); }
-  50% { filter: brightness(1.12) saturate(1.08); }
-}
-@keyframes sp-orbit-one { to { transform: rotateX(68deg) rotateZ(336deg) scaleY(.48); } }
-@keyframes sp-orbit-two { to { transform: rotateY(68deg) rotateZ(385deg) scaleX(.48); } }
-@keyframes sp-bead-float {
-  0%,100% { transform: translate3d(0,0,0) rotate(0deg); }
-  35% { transform: translate3d(18px,-24px,0) rotate(9deg); }
-  68% { transform: translate3d(-8px,-42px,0) rotate(-7deg); }
-}
-@keyframes sp-particles-drift {
-  from { transform: translate3d(0,0,0) rotate(0deg); }
-  to { transform: translate3d(3%, -2%, 0) rotate(3deg); }
-}
-@keyframes sp-city-float {
-  from { transform: perspective(700px) rotateX(58deg) rotateZ(-8deg) translateY(0); }
-  to { transform: perspective(700px) rotateX(58deg) rotateZ(-5deg) translateY(-13px); }
-}
-@keyframes sp-ribbon-travel {
-  0%, 12% { left: -42vw; opacity: 0; }
-  30% { opacity: .15; }
-  68% { opacity: .10; }
-  100% { left: 112vw; opacity: 0; }
-}
-
-/* Add a subtle moving glass edge to existing cards, not just on hover. */
-.stApp [data-testid="stVerticalBlockBorderWrapper"] {
-  position: relative;
-  overflow: hidden;
-}
-.stApp [data-testid="stVerticalBlockBorderWrapper"]::after {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: 0;
-  background: linear-gradient(112deg, transparent 22%, rgba(255,255,255,.48) 48%, transparent 68%);
-  transform: translateX(-115%);
-}
-.stApp [data-testid="stVerticalBlockBorderWrapper"]:hover::after {
-  opacity: .8;
-  animation: sp-card-reflection 1.25s cubic-bezier(.2,.7,.2,1) both;
-}
-@keyframes sp-card-reflection {
-  from { transform: translateX(-115%); }
-  to { transform: translateX(115%); }
-}
-
-/* Keep the animated layer behind all controls and respect accessibility. */
-.stApp .block-container { isolation: isolate; }
-@media (max-width: 760px) {
-  .sp-motion-scene .sp-orb-main { width: 185px; right: -42px; top: 18vh; opacity: .27; }
-  .sp-motion-scene .sp-orb-small { left: -18px; top: 55vh; opacity: .28; }
-  .sp-motion-scene .sp-orb-mid { left: 48vw; bottom: 4vh; opacity: .20; }
-  .sp-motion-scene .sp-architecture { opacity: .10; right: -45px; }
-  .sp-motion-scene .sp-particle-field { opacity: .18; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .sp-motion-scene *, .sp-motion-scene *::before, .sp-motion-scene *::after,
-  .stApp [data-testid="stVerticalBlockBorderWrapper"]::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* ==========================================================
-   VISIBILITY FIX: root-level motion layers sit above the app
-   canvas and below Streamlit content (z-index 1).
-========================================================== */
-.stApp:before {
-  content: "" !important;
-  position: fixed !important;
-  inset: -12% !important;
-  z-index: 0 !important;
-  pointer-events: none !important;
-  opacity: .78 !important;
-  filter: none !important;
-  background-image:
-    radial-gradient(circle, rgba(255,255,255,.92) 0 1.2px, transparent 2.3px),
-    radial-gradient(circle, rgba(110,166,239,.62) 0 1px, transparent 2px),
-    radial-gradient(ellipse at 18% 32%, rgba(123,187,255,.19), transparent 28%),
-    radial-gradient(ellipse at 82% 22%, rgba(174,190,255,.17), transparent 27%),
-    radial-gradient(ellipse at 58% 88%, rgba(177,219,255,.16), transparent 30%) !important;
-  background-size: 145px 145px, 197px 197px, 100% 100%, 100% 100%, 100% 100% !important;
-  background-position: 0 0, 61px 37px, center, center, center !important;
-  animation: sp-visible-particles 42s ease-in-out infinite alternate !important;
-}
-.stApp:after {
-  content: "" !important;
-  position: fixed !important;
-  z-index: 0 !important;
-  top: 17vh !important;
-  right: 5vw !important;
-  width: clamp(175px, 23vw, 330px) !important;
-  aspect-ratio: 1 !important;
-  border-radius: 50% !important;
-  pointer-events: none !important;
-  opacity: .43 !important;
-  border: 1px solid rgba(255,255,255,.82) !important;
-  background:
-    radial-gradient(circle at 32% 27%, rgba(255,255,255,.98) 0 3%, rgba(211,235,255,.84) 9%, rgba(117,174,247,.28) 25%, transparent 49%),
-    radial-gradient(circle at 50% 50%, transparent 43%, rgba(255,255,255,.76) 44%, rgba(112,169,244,.34) 45%, transparent 47%),
-    conic-gradient(from 0deg, transparent 0 16%, rgba(255,255,255,.78) 21%, transparent 29% 58%, rgba(115,174,255,.62) 67%, transparent 76%) !important;
-  box-shadow: inset -18px -22px 42px rgba(92,145,222,.16), inset 12px 10px 30px rgba(255,255,255,.92), 0 18px 55px rgba(95,151,224,.17), 0 0 72px rgba(134,190,255,.16) !important;
-  animation: sp-visible-orb 24s linear infinite, sp-visible-orb-float 13s ease-in-out infinite !important;
-  will-change: transform;
-}
-@keyframes sp-visible-particles {
-  0% { background-position: 0 0, 61px 37px, center, center, center; }
-  100% { background-position: 85px -65px, -35px 95px, center, center, center; }
-}
-@keyframes sp-visible-orb {
-  from { rotate: 0deg; }
-  to { rotate: 360deg; }
-}
-@keyframes sp-visible-orb-float {
-  0%,100% { translate: 0 0; scale: .98; }
-  50% { translate: -13px -24px; scale: 1.025; }
-}
-/* Streamlit's main canvas stays transparent so the motion is visible. */
-.stApp [data-testid="stAppViewContainer"] { background: transparent !important; }
-@media (max-width: 760px) {
-  .stApp:after { width: 165px !important; right: -48px !important; top: 24vh !important; opacity: .24 !important; }
-  .stApp:before { opacity: .45 !important; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .stApp:before, .stApp:after { animation: none !important; }
-}
-
 </style>
-""", unsafe_allow_html=True)
-
-# Continuous animated backdrop: these elements occupy the open background
-# areas while staying behind the interactive Streamlit content.
-st.markdown("""
-<div class="sp-motion-scene" aria-hidden="true">
-  <div class="sp-particle-field"></div>
-  <div class="sp-motion-orb sp-orb-main"></div>
-  <div class="sp-motion-orb sp-orb-small"></div>
-  <div class="sp-motion-orb sp-orb-mid"></div>
-  <div class="sp-architecture"></div>
-  <div class="sp-light-ribbon"></div>
-</div>
 """, unsafe_allow_html=True)
 
 
@@ -5362,40 +5068,45 @@ st.components.v1.html(r"""
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 *{box-sizing:border-box}
 html,body{margin:0;background:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,sans-serif}
-.orb-scene{--px:50%;--py:50%;position:relative;isolation:isolate;min-height:420px;margin:28px 0 18px;padding:28px 18px 24px;overflow:hidden;border-radius:32px;border:1px solid rgba(255,255,255,.78);background:radial-gradient(ellipse at var(--px) var(--py),rgba(115,202,255,.30),transparent 34%),radial-gradient(ellipse at 50% 12%,rgba(211,239,255,.96),rgba(185,220,248,.78) 43%,rgba(224,237,251,.80) 78%),linear-gradient(135deg,#eaf6ff,#dcecff 52%,#eef1ff);box-shadow:0 24px 60px rgba(46,94,150,.16),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -14px 32px rgba(82,139,196,.13);text-align:center;opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
+.orb-scene{--px:50%;--py:50%;position:relative;isolation:isolate;min-height:420px;margin:28px 0 18px;padding:28px 18px 24px;overflow:hidden;border-radius:32px;border:1px solid rgba(255,255,255,.92);background:radial-gradient(ellipse at var(--px) var(--py),rgba(115,202,255,.24),transparent 34%),radial-gradient(ellipse at 50% 12%,rgba(255,255,255,.84),rgba(207,231,251,.43) 43%,rgba(225,236,250,.42) 78%),linear-gradient(135deg,rgba(255,255,255,.52),rgba(213,231,250,.30) 52%,rgba(240,244,255,.48));box-shadow:0 28px 68px rgba(46,94,150,.13),0 0 0 1px rgba(255,255,255,.34),inset 0 2px 0 rgba(255,255,255,.98),inset 0 -18px 38px rgba(82,139,196,.10);backdrop-filter:blur(30px) saturate(175%);-webkit-backdrop-filter:blur(30px) saturate(175%);text-align:center;opacity:0;transform:translateY(22px);transition:opacity .9s ease,transform .9s cubic-bezier(.2,.8,.2,1)}
 .orb-scene.visible{opacity:1;transform:translateY(0)}
-.orb-scene:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(115deg,transparent 12%,rgba(255,255,255,.42) 48%,transparent 72%);transform:translateX(-110%);animation:orb-panel-glint 9s ease-in-out infinite}
+.orb-scene:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;background:linear-gradient(115deg,transparent 12%,rgba(255,255,255,.54) 48%,transparent 72%);transform:translateX(-110%);animation:orb-panel-glint 9s ease-in-out infinite}.orb-scene:after{content:"";position:absolute;inset:1px;z-index:0;pointer-events:none;border-radius:inherit;background:radial-gradient(circle at 16% 78%,rgba(255,255,255,.65),transparent 18%),radial-gradient(circle at 88% 22%,rgba(126,190,255,.18),transparent 22%),linear-gradient(145deg,rgba(255,255,255,.22),transparent 42%,rgba(255,255,255,.16));box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.62)}.orb-scene>*{position:relative;z-index:2}.glass-float{position:absolute!important;z-index:1!important;pointer-events:none;border:1px solid rgba(255,255,255,.88);background:linear-gradient(145deg,rgba(255,255,255,.48),rgba(190,220,250,.12));box-shadow:inset 0 1px 1px rgba(255,255,255,.95),0 18px 38px rgba(74,126,183,.10);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transform-style:preserve-3d}.glass-float.one{width:74px;height:74px;left:9%;top:34%;border-radius:22px;transform:rotateX(58deg) rotateZ(35deg);animation:glass-float-one 9s ease-in-out infinite}.glass-float.two{width:42px;height:42px;right:12%;top:28%;border-radius:14px;transform:rotateX(55deg) rotateZ(-28deg);animation:glass-float-two 7.5s ease-in-out infinite}.glass-float.three{width:24px;height:24px;right:22%;bottom:16%;border-radius:9px;transform:rotate(38deg);animation:glass-float-two 8.5s ease-in-out -2s infinite}
 .orb-kicker{margin:0 0 7px;color:#54769c;font-size:10px;font-weight:850;letter-spacing:.22em;text-transform:uppercase}
 .orb-heading{margin:0;color:#173a61;font-size:clamp(21px,3.4vw,30px);font-weight:850;letter-spacing:-.045em}
 .orb-stage{position:relative;height:235px;max-width:650px;margin:0 auto;display:grid;place-items:center;perspective:1000px;touch-action:pan-y}
-.blue-orb{position:absolute;width:clamp(155px,24vw,215px);aspect-ratio:1;border-radius:50%;transform-style:preserve-3d;will-change:transform;transition:transform .24s cubic-bezier(.2,.7,.25,1);background:radial-gradient(circle at 31% 21%,rgba(255,255,255,.99) 0 3%,rgba(194,241,255,.96) 9%,transparent 23%),radial-gradient(ellipse at 35% 35%,#a5f2ff 0%,#40caff 24%,#087ce8 54%,#064db5 72%,#062f83 100%);box-shadow:inset -19px -22px 36px rgba(0,27,105,.48),inset 11px 10px 25px rgba(255,255,255,.82),0 20px 48px rgba(0,91,205,.30),0 0 58px rgba(36,158,255,.36);animation:blue-orb-drift 7.5s ease-in-out infinite}
+.blue-orb{position:absolute;width:clamp(155px,24vw,215px);aspect-ratio:1;border:1px solid rgba(255,255,255,.82);border-radius:50%;transform-style:preserve-3d;will-change:transform;transition:transform .42s cubic-bezier(.2,.7,.25,1);background:radial-gradient(circle at 29% 19%,rgba(255,255,255,.98) 0 3%,rgba(214,247,255,.88) 9%,rgba(120,213,255,.32) 22%,transparent 32%),radial-gradient(ellipse at 35% 35%,rgba(170,239,255,.92) 0%,rgba(67,190,255,.82) 25%,rgba(18,125,226,.88) 54%,rgba(8,73,165,.92) 76%,rgba(8,46,112,.96) 100%);box-shadow:inset -19px -22px 36px rgba(0,27,105,.42),inset 11px 10px 25px rgba(255,255,255,.92),inset 0 0 0 5px rgba(255,255,255,.10),0 24px 56px rgba(0,91,205,.24),0 0 68px rgba(36,158,255,.28);backdrop-filter:blur(2px);animation:blue-orb-drift 7.5s ease-in-out infinite}
 .blue-orb:before{content:"";position:absolute;inset:5%;border-radius:50%;background:conic-gradient(from 10deg,transparent 0 18%,rgba(255,255,255,.68) 25%,transparent 34% 57%,rgba(108,226,255,.58) 67%,transparent 76%);filter:blur(8px);mix-blend-mode:screen;animation:blue-orb-current 13s linear infinite}
 .blue-orb:after{content:"";position:absolute;inset:12% 8% 35% 12%;border-radius:50%;background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(255,255,255,.08) 48%,transparent 72%);filter:blur(7px);transform:rotate(-24deg);animation:blue-orb-shimmer 5.5s ease-in-out infinite}
 .orb-ring{position:absolute;width:clamp(195px,34vw,290px);height:clamp(70px,12vw,100px);border:2px solid rgba(255,255,255,.70);border-left-color:rgba(26,133,255,.75);border-right-color:rgba(56,194,255,.85);border-radius:50%;transform:rotate(-16deg);filter:drop-shadow(0 5px 10px rgba(0,91,205,.2));animation:orb-ring-turn 16s linear infinite}
 .orb-ring.ring-two{width:clamp(210px,37vw,315px);height:clamp(84px,14vw,116px);transform:rotate(23deg);border-color:rgba(255,255,255,.4);border-top-color:rgba(27,126,255,.72);animation-direction:reverse;animation-duration:22s}
 .orb-caption{position:relative;z-index:2;margin:0 auto;color:#54769c;font-size:11px;letter-spacing:.12em;font-weight:750}
-.foot{position:relative;margin:14px 0 6px;padding:28px 18px 22px;border-radius:24px;color:#edf5ff;background:radial-gradient(ellipse at 50% 0%,rgba(46,130,211,.22),transparent 58%),linear-gradient(145deg,#101b2a,#17283c 55%,#0b1420);box-shadow:0 22px 55px rgba(20,39,63,.2),inset 0 1px 0 rgba(255,255,255,.18);text-align:center}
-.brand{margin:0;color:#f4f8ff;font-size:clamp(25px,4vw,38px);font-weight:850;letter-spacing:-.055em}.brand span{color:#91b9e5}
-.tag{margin:9px auto 0;max-width:530px;color:#b5c5d8;font-size:13px;line-height:1.6}
-.rule{width:min(420px,70%);height:1px;margin:22px auto 16px;background:linear-gradient(90deg,transparent,rgba(211,230,250,.42),transparent)}
-.footnote{margin:0;color:#9bb0c8;font-size:10px;letter-spacing:.18em;text-transform:uppercase}
+.foot{--foot-x:50%;position:relative;isolation:isolate;overflow:hidden;margin:14px 0 6px;padding:32px 18px 25px;border:1px solid rgba(255,255,255,.94);border-radius:28px;color:#1c3553;background:radial-gradient(ellipse at var(--foot-x) 0%,rgba(255,255,255,.88),transparent 48%),radial-gradient(ellipse at 88% 110%,rgba(146,194,241,.22),transparent 40%),linear-gradient(135deg,rgba(255,255,255,.64),rgba(226,239,252,.38) 52%,rgba(255,255,255,.56));box-shadow:0 26px 58px rgba(49,83,124,.13),0 0 0 1px rgba(255,255,255,.34),inset 0 2px 2px rgba(255,255,255,.98),inset 0 -12px 28px rgba(91,133,180,.09);backdrop-filter:blur(34px) saturate(185%);-webkit-backdrop-filter:blur(34px) saturate(185%);text-align:center;transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1),box-shadow .5s ease}.foot:before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;border-radius:inherit;background:linear-gradient(112deg,transparent 18%,rgba(255,255,255,.78) 48%,transparent 70%);transform:translateX(-130%);animation:foot-glass-sweep 11s ease-in-out infinite}.foot:after{content:"";position:absolute;z-index:0;pointer-events:none;width:250px;height:180px;right:-55px;top:-95px;border:1px solid rgba(255,255,255,.78);border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.8),rgba(147,201,248,.18) 40%,rgba(255,255,255,.05) 70%);box-shadow:inset 0 2px 14px rgba(255,255,255,.82),0 14px 35px rgba(88,140,193,.10);animation:foot-orb-drift 12s ease-in-out infinite}.foot>*{position:relative;z-index:2}.foot:hover{transform:translateY(-3px) perspective(1000px) rotateX(1deg);box-shadow:0 32px 68px rgba(49,83,124,.17),0 0 28px rgba(163,205,244,.20),inset 0 2px 2px rgba(255,255,255,.98)}.foot-crystal{position:absolute!important;z-index:1!important;pointer-events:none;width:52px;height:52px;left:8%;top:24%;border:1px solid rgba(255,255,255,.9);border-radius:15px;background:linear-gradient(145deg,rgba(255,255,255,.7),rgba(168,207,244,.12));box-shadow:inset 0 1px 1px white,0 14px 28px rgba(74,126,183,.12);backdrop-filter:blur(12px);transform:rotateX(55deg) rotateY(15deg) rotateZ(35deg);animation:glass-float-one 9s ease-in-out infinite}.brand{margin:0;color:#172d49;font-size:clamp(25px,4vw,38px);font-weight:850;letter-spacing:-.055em;text-shadow:0 1px 0 rgba(255,255,255,.9)}.brand span{color:#5b8fc4}
+.tag{margin:9px auto 0;max-width:530px;color:#526b87;font-size:13px;line-height:1.6}
+.rule{width:min(420px,70%);height:1px;margin:22px auto 16px;background:linear-gradient(90deg,transparent,rgba(93,135,179,.42),transparent)}
+.footnote{margin:0;color:#68819d;font-size:10px;letter-spacing:.18em;text-transform:uppercase}
 @keyframes blue-orb-drift{0%,100%{translate:0 5px;scale:.98}50%{translate:0 -9px;scale:1.025}}
 @keyframes blue-orb-current{to{transform:rotate(360deg)}}
 @keyframes blue-orb-shimmer{0%,100%{opacity:.55;translate:-3px 0}50%{opacity:.95;translate:5px 2px}}
 @keyframes orb-ring-turn{0%{rotate:0deg}100%{rotate:360deg}}
 @keyframes orb-panel-glint{0%,60%,100%{transform:translateX(-110%);opacity:.3}82%{transform:translateX(110%);opacity:.8}}
-@media(max-width:600px){.orb-scene{min-height:370px;padding:24px 12px 20px;border-radius:24px}.orb-stage{height:205px}}
+@keyframes glass-float-one{0%,100%{translate:0 8px;rotate:0deg}50%{translate:0 -13px;rotate:5deg}}
+@keyframes glass-float-two{0%,100%{translate:0 5px;rotate:0deg}50%{translate:0 -11px;rotate:-7deg}}
+@keyframes foot-glass-sweep{0%,66%,100%{transform:translateX(-130%);opacity:.18}82%{transform:translateX(130%);opacity:.72}}
+@keyframes foot-orb-drift{0%,100%{translate:0 0;scale:1}50%{translate:-14px 12px;scale:1.06}}
+@media(max-width:600px){.orb-scene{min-height:370px;padding:24px 12px 20px;border-radius:24px}.orb-stage{height:205px}.glass-float.one{width:44px;height:44px;left:4%;top:38%}.glass-float.two{width:30px;height:30px;right:5%;top:26%}.foot{padding:28px 12px 22px;border-radius:22px}.foot-crystal{width:32px;height:32px;left:5%;top:16%}.foot:after{width:160px;height:130px;right:-60px;top:-75px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.orb-scene{opacity:1;transform:none}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}.orb-scene{opacity:1;transform:none}}
 </style></head><body>
 <section class="orb-scene" id="orbScene" aria-label="SmartProperty AI animated blue liquid orb">
+<div class="glass-float one" aria-hidden="true"></div><div class="glass-float two" aria-hidden="true"></div><div class="glass-float three" aria-hidden="true"></div>
 <p class="orb-kicker">A smarter world of property</p>
 <h2 class="orb-heading">Discover a brighter place to call home</h2>
 <div class="orb-stage"><div class="orb-ring ring-two"></div><div class="orb-ring"></div><div class="blue-orb" id="blueOrb"></div></div>
 <p class="orb-caption">DISCOVER · ANALYSE · INVEST</p>
 </section>
-<footer class="foot" id="foot"><h2 class="brand">SmartProperty <span>AI</span></h2><p class="tag">Discover with clarity. Analyse with confidence. Find a place to call yours.</p><div class="rule"></div><p class="footnote">Intelligent Property Discovery · India</p></footer>
+<footer class="foot" id="foot"><div class="foot-crystal" aria-hidden="true"></div><h2 class="brand">SmartProperty <span>AI</span></h2><p class="tag">Discover with clarity. Analyse with confidence. Find a place to call yours.</p><div class="rule"></div><p class="footnote">Intelligent Property Discovery · India</p></footer>
 <script>
 (()=>{const s=document.getElementById('orbScene'),o=document.getElementById('blueOrb');if('IntersectionObserver'in window){const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){s.classList.add('visible');io.disconnect()}}),{threshold:.12});io.observe(s)}else s.classList.add('visible');let raf=0;s.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=s.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{o.style.transform=`rotateX(${(.5-y)*17}deg) rotateY(${(x-.5)*20}deg) translateZ(12px)`;s.style.setProperty('--px',(x*100)+'%');s.style.setProperty('--py',(y*100)+'%')})});s.addEventListener('pointerleave',()=>{o.style.transform='';s.style.setProperty('--px','50%');s.style.setProperty('--py','50%')})})();
 </script></body></html>
-""", height=690, scrolling=False)
+""", height=710, scrolling=False)
 
