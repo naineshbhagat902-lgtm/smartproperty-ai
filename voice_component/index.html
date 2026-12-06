@@ -5,603 +5,282 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>SmartProperty AI Voice Studio</title>
-
 <style>
-* {
-    box-sizing: border-box;
-}
-
-body {
-    margin: 0;
-    padding: 12px;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    color: #234266;
-    background: transparent;
-}
-
-@keyframes floatIn {
-    from {
-        opacity: 0;
-        transform: translateY(22px) scale(.96);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-@keyframes breathe {
-    0%, 100% {
-        box-shadow: 0 10px 30px rgba(40,80,130,.09);
-    }
-    50% {
-        box-shadow: 0 15px 38px rgba(70,130,210,.18),
-                    0 0 18px rgba(255,255,255,.7);
-    }
-}
-
-@keyframes rotateGlow {
-    0%, 100% {
-        filter: drop-shadow(0 0 5px rgba(110,170,255,.15));
-    }
-    50% {
-        filter: drop-shadow(0 0 13px rgba(110,170,255,.5));
-    }
-}
-
-.voice-studio {
-    padding: 15px;
-    border-radius: 24px;
-    border: 1px solid rgba(255,255,255,.95);
-
-    background: linear-gradient(
-        145deg,
-        rgba(255,255,255,.76),
-        rgba(226,239,255,.48),
-        rgba(239,230,255,.38)
-    );
-
-    backdrop-filter: blur(30px) saturate(180%);
-    -webkit-backdrop-filter: blur(30px) saturate(180%);
-
-    box-shadow:
-        0 15px 35px rgba(40,75,125,.12),
-        inset 0 2px 3px white;
-
-    animation:
-        floatIn .8s ease both,
-        breathe 6s ease-in-out infinite;
-}
-
-.heading {
-    font-size: 15px;
-    font-weight: 850;
-    letter-spacing: .5px;
-    display: flex;
-    justify-content: space-between;
-    margin-bottom: 12px;
-}
-
-.heading small {
-    font-size: 9px;
-    color: #6482a5;
-}
-
-.toolbar {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 12px;
-}
-
-select, button {
-    font-family: inherit;
-}
-
-select {
-    flex: 1;
-    min-width: 110px;
-    padding: 11px;
-    border-radius: 13px;
-    border: 1px solid white;
-    background: rgba(255,255,255,.75);
-    color: #234266;
-    box-shadow: 0 5px 12px rgba(40,75,125,.08);
-}
-
-.pack-grid {
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0,1fr));
-    gap: 7px;
-}
-
-.pack-card {
-    min-width: 0;
-    padding: 12px 4px;
-    border-radius: 15px;
-    border: 1px solid rgba(255,255,255,.95);
-
-    background: linear-gradient(
-        145deg,
-        rgba(255,255,255,.91),
-        rgba(220,236,255,.68)
-    );
-
-    color: #29486c;
-    cursor: pointer;
-
-    box-shadow:
-        0 5px 0 rgba(90,125,170,.10),
-        0 9px 18px rgba(40,75,125,.09),
-        inset 0 1px 2px white;
-
-    transition: transform .3s ease, box-shadow .3s ease;
-}
-
-.pack-card:hover {
-    transform: translateY(-5px) scale(1.035);
-
-    box-shadow:
-        0 8px 0 rgba(90,125,170,.09),
-        0 17px 25px rgba(45,100,170,.17),
-        0 0 18px rgba(255,255,255,.9);
-}
-
-.pack-card:active {
-    transform: translateY(2px) scale(.97);
-}
-
-.pack-card.selected {
-    border: 2px solid #78a8e9;
-    background: linear-gradient(145deg,#fff,#dcecff);
-
-    box-shadow:
-        0 0 0 3px rgba(105,160,230,.12),
-        0 10px 22px rgba(50,110,190,.16);
-}
-
-.pack-icon {
-    display: block;
-    font-size: 23px;
-    margin-bottom: 5px;
-    animation: rotateGlow 4s ease-in-out infinite;
-}
-
-.pack-name {
-    display: block;
-    font-size: 10px;
-    font-weight: 800;
-}
-
-.pack-state {
-    display: block;
-    margin-top: 5px;
-    font-size: 8px;
-    color: #6882a1;
-}
-
-.actions {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    margin-top: 12px;
-}
-
-#description {
-    font-size: 10px;
-    color: #657f9e;
-    line-height: 1.4;
-}
-
-#equipPack, #listen {
-    border: 1px solid white;
-    border-radius: 14px;
-    padding: 11px 15px;
-
-    background: linear-gradient(135deg,#477fd0,#8064d2);
-    color: white;
-
-    font-size: 11px;
-    font-weight: 800;
-    cursor: pointer;
-
-    box-shadow:
-        0 5px 0 rgba(55,80,145,.22),
-        0 10px 20px rgba(55,90,160,.2),
-        inset 0 1px 2px rgba(255,255,255,.8);
-
-    transition: transform .25s ease, box-shadow .25s ease;
-}
-
-#equipPack:hover, #listen:hover {
-    transform: translateY(-3px);
-
-    box-shadow:
-        0 8px 0 rgba(55,80,145,.15),
-        0 16px 25px rgba(55,90,160,.25);
-}
-
-#equipPack:active, #listen:active {
-    transform: translateY(2px);
-}
-
-#listen {
-    width: 100%;
-    margin-top: 12px;
-    min-height: 44px;
-}
-
-#listen:disabled {
-    opacity: .65;
-    cursor: wait;
-}
-
-#status {
-    font-size: 10px;
-    color: #627d9e;
-    margin-top: 9px;
-    min-height: 15px;
-}
-
-@media(max-width:480px) {
-    .pack-grid {
-        grid-template-columns: repeat(3,minmax(0,1fr));
-    }
-}
-
-@media(prefers-reduced-motion:reduce) {
-    *, *::before, *::after {
-        animation: none !important;
-        transition: none !important;
-    }
-}
+*{box-sizing:border-box}
+body{margin:0;padding:12px;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#234266;background:transparent}
+@keyframes floatIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes breathe{0%,100%{box-shadow:0 10px 30px rgba(40,80,130,.09)}50%{box-shadow:0 15px 38px rgba(70,130,210,.18),0 0 18px rgba(255,255,255,.7)}}
+@keyframes rotateGlow{0%,100%{filter:drop-shadow(0 0 5px rgba(110,170,255,.15))}50%{filter:drop-shadow(0 0 13px rgba(110,170,255,.5))}}
+.voice-studio{padding:15px;border-radius:24px;border:1px solid rgba(255,255,255,.95);background:linear-gradient(145deg,rgba(255,255,255,.76),rgba(226,239,255,.48),rgba(239,230,255,.38));backdrop-filter:blur(30px) saturate(180%);-webkit-backdrop-filter:blur(30px) saturate(180%);box-shadow:0 15px 35px rgba(40,75,125,.12),inset 0 2px 3px white;animation:floatIn .8s ease both,breathe 6s ease-in-out infinite}
+.heading{font-size:15px;font-weight:850;letter-spacing:.5px;display:flex;justify-content:space-between;margin-bottom:12px}
+.heading small{font-size:9px;color:#6482a5}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+select,button{font-family:inherit}
+select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid white;background:rgba(255,255,255,.75);color:#234266;box-shadow:0 5px 12px rgba(40,75,125,.08)}
+.pack-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.pack-card{min-width:0;padding:12px 4px;border-radius:15px;border:1px solid rgba(255,255,255,.95);background:linear-gradient(145deg,rgba(255,255,255,.91),rgba(220,236,255,.68));color:#29486c;cursor:pointer;box-shadow:0 5px 0 rgba(90,125,170,.10),0 9px 18px rgba(40,75,125,.09),inset 0 1px 2px white;transition:transform .3s ease,box-shadow .3s ease}
+.pack-card:hover{transform:translateY(-5px) scale(1.035);box-shadow:0 8px 0 rgba(90,125,170,.09),0 17px 25px rgba(45,100,170,.17),0 0 18px rgba(255,255,255,.9)}
+.pack-card:active{transform:translateY(2px) scale(.97)}
+.pack-card.selected{border:2px solid #78a8e9;background:linear-gradient(145deg,#fff,#dcecff);box-shadow:0 0 0 3px rgba(105,160,230,.12),0 10px 22px rgba(50,110,190,.16)}
+.pack-icon{display:block;font-size:23px;margin-bottom:5px;animation:rotateGlow 4s ease-in-out infinite}
+.pack-name{display:block;font-size:10px;font-weight:800}
+.pack-state{display:block;margin-top:5px;font-size:8px;color:#6882a1}
+.actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:12px}
+#description{font-size:10px;color:#657f9e;line-height:1.4}
+#equipPack,#listen{border:1px solid white;border-radius:14px;padding:11px 15px;background:linear-gradient(135deg,#477fd0,#8064d2);color:white;font-size:11px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 rgba(55,80,145,.22),0 10px 20px rgba(55,90,160,.2),inset 0 1px 2px rgba(255,255,255,.8);transition:transform .25s ease,box-shadow .25s ease}
+#equipPack:hover,#listen:hover{transform:translateY(-3px);box-shadow:0 8px 0 rgba(55,80,145,.15),0 16px 25px rgba(55,90,160,.25)}
+#equipPack:active,#listen:active{transform:translateY(2px)}
+#listen{width:100%;margin-top:12px;min-height:44px}
+#listen:disabled{opacity:.65;cursor:wait}
+#status{font-size:10px;color:#627d9e;margin-top:9px;min-height:18px;line-height:1.45}
+#status.searching{color:#315f9b;font-weight:700}
+#status.searching:before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#4d91df;box-shadow:0 0 0 3px rgba(77,145,223,.14);animation:searchPulse 1s ease-in-out infinite}
+@keyframes searchPulse{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
+@media(max-width:480px){.pack-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
 </head>
-
 <body>
-
 <div class="voice-studio">
-
     <div class="heading">
         <span>🎮 VOICE PACK STUDIO</span>
         <small>PREMIUM 3D EXPERIENCE</small>
     </div>
-
     <div class="toolbar">
-
         <select id="language" aria-label="Voice language">
             <option value="en-IN">English (India)</option>
             <option value="hi-IN">हिन्दी</option>
             <option value="mr-IN">मराठी</option>
         </select>
-
         <select id="gender" aria-label="Voice identity">
             <option value="auto">Pack's voice</option>
             <option value="female">Female override</option>
             <option value="male">Male override</option>
         </select>
-
     </div>
-
     <div class="pack-grid" id="packGrid"></div>
-
     <div class="actions">
         <span id="description">Choose your voice personality.</span>
         <button id="equipPack" type="button">Equip Pack</button>
     </div>
-
-    <button id="listen" type="button">
-        🎙️ SPEAK YOUR PROPERTY SEARCH
-    </button>
-
-    <div id="status" role="status" aria-live="polite">
-        Voice search ready.
-    </div>
-
+    <button id="listen" type="button">🎙️ SPEAK YOUR PROPERTY SEARCH</button>
+    <div id="status" role="status" aria-live="polite">Voice search ready.</div>
 </div>
 
 <script>
 (function() {
-
     const packs = {
-        bollywood: {
-            name: "Bollywood",
-            icon: "🎬",
-            desc: "Cinematic and expressive delivery."
-        },
-
-        comedy: {
-            name: "Comedy",
-            icon: "😂",
-            desc: "Fun and playful delivery."
-        },
-
-        cricket: {
-            name: "Cricket",
-            icon: "🏏",
-            desc: "Energetic commentary style."
-        },
-
-        luxury_agent: {
-            name: "Luxury",
-            icon: "🏡",
-            desc: "Premium and elegant property agent."
-        },
-
-        royal_judge: {
-            name: "Royal Judge",
-            icon: "⚖️",
-            desc: "Deep and authoritative delivery."
-        }
+        bollywood:{name:"Bollywood",icon:"🎬",desc:"Cinematic and expressive delivery."},
+        comedy:{name:"Comedy",icon:"😂",desc:"Fun and playful delivery."},
+        cricket:{name:"Cricket",icon:"🏏",desc:"Energetic commentary style."},
+        luxury_agent:{name:"Luxury",icon:"🏡",desc:"Premium and elegant property agent."},
+        royal_judge:{name:"Royal Judge",icon:"⚖️",desc:"Deep and authoritative delivery."}
     };
 
-    const grid = document.getElementById("packGrid");
-    const description = document.getElementById("description");
-    const equip = document.getElementById("equipPack");
-    const listen = document.getElementById("listen");
-    const status = document.getElementById("status");
+    const grid=document.getElementById("packGrid");
+    const description=document.getElementById("description");
+    const equip=document.getElementById("equipPack");
+    const listen=document.getElementById("listen");
+    const status=document.getElementById("status");
 
-    let active = "luxury_agent";
-    let selected = active;
-    let recognition = null;
+    let active="luxury_agent";
+    let selected=active;
+    let recognition=null;
 
-    function render() {
+    function setStatus(message,searching=false){
+        status.textContent=message;
+        status.classList.toggle("searching",Boolean(searching));
+    }
 
-        grid.innerHTML = Object.entries(packs).map(([key, p]) => `
-            <button
-                type="button"
-                class="pack-card ${selected === key ? "selected" : ""}"
-                data-pack="${key}"
-            >
+    function render(){
+        grid.innerHTML=Object.entries(packs).map(([key,p])=>`
+            <button type="button"
+                class="pack-card ${selected===key?"selected":""}"
+                data-pack="${key}">
                 <span class="pack-icon">${p.icon}</span>
                 <span class="pack-name">${p.name}</span>
                 <span class="pack-state">
-                    ${active === key ? "✓ EQUIPPED" :
-                      selected === key ? "SELECTED" : "VOICE PACK"}
+                    ${active===key?"✓ EQUIPPED":selected===key?"SELECTED":"VOICE PACK"}
                 </span>
             </button>
         `).join("");
-
-        description.textContent = packs[selected].desc;
-
-        equip.textContent =
-            active === selected ? "Equipped ✓" : "Equip Pack";
+        description.textContent=packs[selected].desc;
+        equip.textContent=active===selected?"Equipped ✓":"Equip Pack";
     }
 
-    grid.addEventListener("click", function(e) {
-
-        const card = e.target.closest("[data-pack]");
-
-        if (!card) return;
-
-        selected = card.dataset.pack;
+    grid.addEventListener("click",function(e){
+        const card=e.target.closest("[data-pack]");
+        if(!card)return;
+        selected=card.dataset.pack;
         render();
-
     });
 
-    function send(value) {
-
+    function send(value){
         window.parent.postMessage({
-            isStreamlitMessage: true,
-            type: "streamlit:setComponentValue",
-            value: value
-        }, "*");
-
+            isStreamlitMessage:true,
+            type:"streamlit:setComponentValue",
+            value:value
+        },"*");
     }
 
-    equip.addEventListener("click", function() {
-
-        active = selected;
+    equip.addEventListener("click",function(){
+        active=selected;
         render();
-
-        status.textContent =
-            packs[active].name + " pack equipped.";
-
+        setStatus(packs[active].name+" pack equipped.");
         send({
-            type: "voice_pack_equipped",
-            personality: active,
-            event_id: String(Date.now())
+            type:"voice_pack_equipped",
+            personality:active,
+            event_id:String(Date.now())
         });
-
     });
 
-    listen.addEventListener("click", function() {
+    listen.addEventListener("click",function(){
+        const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 
-        // Safari exposes the Web Speech API with the webkit-prefixed name
-        // on some versions. Other Safari versions may not implement it.
-        const SpeechRecognition =
-            window.SpeechRecognition ||
-            window.webkitSpeechRecognition;
-
-        if (!window.isSecureContext) {
-            status.textContent =
-                "Microphone access requires a secure HTTPS connection.";
+        if(!window.isSecureContext){
+            setStatus("Microphone access requires a secure HTTPS connection.");
+            return;
+        }
+        if(!SpeechRecognition){
+            setStatus("Speech recognition is unavailable in this browser. Please use Chrome or an updated browser.");
             return;
         }
 
-        if (!SpeechRecognition) {
-            status.textContent =
-                "Speech recognition is unavailable in this Safari version. Update Safari or use a browser with Web Speech API support.";
-            return;
-        }
-
-        // Stop any previous session before starting a new one.
-        if (recognition) {
-            try {
-                recognition.onend = null;
-                recognition.onerror = null;
+        if(recognition){
+            try{
+                recognition.onend=null;
+                recognition.onerror=null;
                 recognition.abort();
-            } catch(e) {}
-            recognition = null;
+            }catch(e){}
+            recognition=null;
         }
 
-        const selectedLanguage =
-            document.getElementById("language").value;
+        const selectedLanguage=document.getElementById("language").value;
+        const selectedGender=document.getElementById("gender").value;
+        const currentRecognition=new SpeechRecognition();
+        recognition=currentRecognition;
 
-        const selectedGender =
-            document.getElementById("gender").value;
+        currentRecognition.lang=selectedLanguage;
+        currentRecognition.interimResults=false;
+        currentRecognition.continuous=false;
+        currentRecognition.maxAlternatives=1;
 
-        const currentRecognition = new SpeechRecognition();
-        recognition = currentRecognition;
+        listen.disabled=true;
+        listen.textContent="🎧 LISTENING...";
+        setStatus("Listening in "+selectedLanguage+". Speak your property search.");
 
-        currentRecognition.lang = selectedLanguage;
-        currentRecognition.interimResults = false;
-        currentRecognition.continuous = false;
-        currentRecognition.maxAlternatives = 1;
-
-        listen.disabled = true;
-        listen.textContent = "🎧 LISTENING...";
-        status.textContent =
-            "Listening in " + selectedLanguage +
-            ". Speak your property search.";
-
-        currentRecognition.onstart = function() {
-            status.textContent =
-                "Microphone active. Speak now (" +
-                selectedLanguage + ").";
+        currentRecognition.onstart=function(){
+            setStatus("Microphone active. Speak now ("+selectedLanguage+").");
         };
 
-        currentRecognition.onresult = function(event) {
-            if (!event.results || !event.results.length ||
-                !event.results[0].length) {
-                status.textContent =
-                    "No speech was detected. Please try again.";
+        currentRecognition.onresult=function(event){
+            if(!event.results||!event.results.length||!event.results[0].length){
+                setStatus("No speech was detected. Please try again.");
                 return;
             }
 
-            const transcript =
-                event.results[0][0].transcript;
-
-            status.textContent =
-                "Search received: " + transcript;
+            const transcript=event.results[0][0].transcript;
+            setStatus("Searching properties for: "+transcript,true);
 
             send({
-                type: "voice_search",
-                transcript: transcript,
-                language: selectedLanguage,
-                gender: selectedGender,
-                personality: active,
-                event_id: String(Date.now())
+                type:"voice_search",
+                transcript:transcript,
+                language:selectedLanguage,
+                gender:selectedGender,
+                personality:active,
+                event_id:String(Date.now())+"-"+Math.random().toString(36).slice(2,8)
             });
         };
 
-        currentRecognition.onnomatch = function() {
-            status.textContent =
-                "Could not recognize those words. Try speaking clearly or select another language.";
+        currentRecognition.onnomatch=function(){
+            setStatus("Could not recognize those words. Try speaking clearly or select another language.");
         };
 
-        currentRecognition.onerror = function(event) {
-            const messages = {
-                "not-allowed": "Microphone permission is blocked. Allow microphone access for this site in Safari settings.",
-                "service-not-allowed": "Speech recognition service is not allowed by this browser.",
-                "audio-capture": "No microphone was found. Check your Mac microphone settings.",
-                "network": "Speech recognition network error. Check your internet connection and try again.",
-                "no-speech": "No speech detected. Press the button and try again.",
-                "language-not-supported": "This browser's speech service does not support " + selectedLanguage + ". Try another language or browser.",
-                "aborted": "Voice recognition was stopped."
+        currentRecognition.onerror=function(event){
+            const messages={
+                "not-allowed":"Microphone permission is blocked. Allow microphone access for this site.",
+                "service-not-allowed":"Speech recognition service is not allowed by this browser.",
+                "audio-capture":"No microphone was found. Check your Mac microphone settings.",
+                "network":"Speech recognition network error. Check your internet connection.",
+                "no-speech":"No speech detected. Press the button and try again.",
+                "language-not-supported":"This browser does not support "+selectedLanguage+". Try another language.",
+                "aborted":"Voice recognition was stopped."
             };
-
-            status.textContent =
-                messages[event.error] ||
-                ("Voice recognition error: " + event.error);
+            setStatus(messages[event.error]||("Voice recognition error: "+event.error));
         };
 
-        currentRecognition.onend = function() {
-            listen.disabled = false;
-            listen.textContent =
-                "🎙️ SPEAK YOUR PROPERTY SEARCH";
-
-            if (recognition === currentRecognition) {
-                recognition = null;
-            }
+        currentRecognition.onend=function(){
+            listen.disabled=false;
+            listen.textContent="🎙️ SPEAK YOUR PROPERTY SEARCH";
+            if(recognition===currentRecognition)recognition=null;
         };
 
-        try {
+        try{
             currentRecognition.start();
-        } catch(e) {
-            listen.disabled = false;
-            listen.textContent =
-                "🎙️ SPEAK YOUR PROPERTY SEARCH";
-            recognition = null;
-            status.textContent =
-                "Could not start microphone: " +
-                (e.message || "Please try again.");
+        }catch(e){
+            listen.disabled=false;
+            listen.textContent="🎙️ SPEAK YOUR PROPERTY SEARCH";
+            recognition=null;
+            setStatus("Could not start microphone: "+(e.message||"Please try again."));
         }
     });
 
-    window.addEventListener("message", function(event) {
-
-        const data = event.data || {};
-
-        if (data.type === "streamlit:render") {
-
-            const args = data.args || {};
-
-            if (args.voice_status) {
-                status.textContent = args.voice_status;
+    window.addEventListener("message",function(event){
+        const data=event.data||{};
+        if(data.type==="streamlit:render"){
+            const args=data.args||{};
+            if(args.voice_status){
+                setStatus(args.voice_status,/searching|looking up|fetching/i.test(args.voice_status));
             }
-
-            if (args.selected_pack && packs[args.selected_pack]) {
-
-                active = args.selected_pack;
-                selected = active;
-
+            if(args.selected_pack&&packs[args.selected_pack]){
+                active=args.selected_pack;
+                selected=active;
                 render();
-
             }
         }
-
     });
 
     render();
 
     window.parent.postMessage({
-        isStreamlitMessage: true,
-        type: "streamlit:componentReady",
-        apiVersion: 1
-    }, "*");
+        isStreamlitMessage:true,
+        type:"streamlit:componentReady",
+        apiVersion:1
+    },"*");
 
-    // Keep the Streamlit iframe tall enough for the complete Voice Pack Studio.
-    // Measure the rendered card (not just the initial body) and re-measure when
-    // fonts, controls, or the pack grid change size.
-    function resize() {
-        const studio = document.querySelector(".voice-studio");
-        const measured = studio
-            ? Math.ceil(studio.getBoundingClientRect().bottom + 24)
-            : Math.ceil(document.body.scrollHeight + 24);
-        const height = Math.max(380, measured, document.documentElement.scrollHeight);
+    function resize(){
+        const studio=document.querySelector(".voice-studio");
+        const measured=studio
+            ?Math.ceil(studio.getBoundingClientRect().bottom+24)
+            :Math.ceil(document.body.scrollHeight+24);
+        const height=Math.max(380,measured,document.documentElement.scrollHeight);
 
         window.parent.postMessage({
-            isStreamlitMessage: true,
-            type: "streamlit:setFrameHeight",
-            height: height
-        }, "*");
+            isStreamlitMessage:true,
+            type:"streamlit:setFrameHeight",
+            height:height
+        },"*");
     }
 
-    function scheduleResize() {
-        requestAnimationFrame(() => requestAnimationFrame(resize));
+    function scheduleResize(){
+        requestAnimationFrame(()=>requestAnimationFrame(resize));
     }
 
-    // Initial sizing after the component is ready, plus follow-up sizing after
-    // the browser completes layout and any font loading.
     scheduleResize();
-    window.addEventListener("load", scheduleResize);
-    window.addEventListener("resize", scheduleResize);
+    window.addEventListener("load",scheduleResize);
+    window.addEventListener("resize",scheduleResize);
 
-    if (window.ResizeObserver) {
-        const observer = new ResizeObserver(scheduleResize);
+    if(window.ResizeObserver){
+        const observer=new ResizeObserver(scheduleResize);
         observer.observe(document.body);
-        const studio = document.querySelector(".voice-studio");
-        if (studio) observer.observe(studio);
+        const studio=document.querySelector(".voice-studio");
+        if(studio)observer.observe(studio);
     }
 
-    if (document.fonts && document.fonts.ready) {
+    if(document.fonts&&document.fonts.ready){
         document.fonts.ready.then(scheduleResize);
     }
-
 })();
 </script>
-
 </body>
 </html>
