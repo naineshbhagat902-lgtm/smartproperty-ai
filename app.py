@@ -1448,7 +1448,7 @@ html,body,.stApp,.stApp button,.stApp input,.stApp textarea,.stApp select,
 .stApp .sp-motion-scene {
   position: fixed !important;
   inset: 0 !important;
-  z-index: -1 !important;
+  z-index: 0 !important;
   overflow: hidden !important;
   pointer-events: none !important;
   isolation: isolate;
@@ -1646,6 +1646,70 @@ html,body,.stApp,.stApp button,.stApp input,.stApp textarea,.stApp select,
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* ==========================================================
+   VISIBILITY FIX: root-level motion layers sit above the app
+   canvas and below Streamlit content (z-index 1).
+========================================================== */
+.stApp:before {
+  content: "" !important;
+  position: fixed !important;
+  inset: -12% !important;
+  z-index: 0 !important;
+  pointer-events: none !important;
+  opacity: .78 !important;
+  filter: none !important;
+  background-image:
+    radial-gradient(circle, rgba(255,255,255,.92) 0 1.2px, transparent 2.3px),
+    radial-gradient(circle, rgba(110,166,239,.62) 0 1px, transparent 2px),
+    radial-gradient(ellipse at 18% 32%, rgba(123,187,255,.19), transparent 28%),
+    radial-gradient(ellipse at 82% 22%, rgba(174,190,255,.17), transparent 27%),
+    radial-gradient(ellipse at 58% 88%, rgba(177,219,255,.16), transparent 30%) !important;
+  background-size: 145px 145px, 197px 197px, 100% 100%, 100% 100%, 100% 100% !important;
+  background-position: 0 0, 61px 37px, center, center, center !important;
+  animation: sp-visible-particles 42s ease-in-out infinite alternate !important;
+}
+.stApp:after {
+  content: "" !important;
+  position: fixed !important;
+  z-index: 0 !important;
+  top: 17vh !important;
+  right: 5vw !important;
+  width: clamp(175px, 23vw, 330px) !important;
+  aspect-ratio: 1 !important;
+  border-radius: 50% !important;
+  pointer-events: none !important;
+  opacity: .43 !important;
+  border: 1px solid rgba(255,255,255,.82) !important;
+  background:
+    radial-gradient(circle at 32% 27%, rgba(255,255,255,.98) 0 3%, rgba(211,235,255,.84) 9%, rgba(117,174,247,.28) 25%, transparent 49%),
+    radial-gradient(circle at 50% 50%, transparent 43%, rgba(255,255,255,.76) 44%, rgba(112,169,244,.34) 45%, transparent 47%),
+    conic-gradient(from 0deg, transparent 0 16%, rgba(255,255,255,.78) 21%, transparent 29% 58%, rgba(115,174,255,.62) 67%, transparent 76%) !important;
+  box-shadow: inset -18px -22px 42px rgba(92,145,222,.16), inset 12px 10px 30px rgba(255,255,255,.92), 0 18px 55px rgba(95,151,224,.17), 0 0 72px rgba(134,190,255,.16) !important;
+  animation: sp-visible-orb 24s linear infinite, sp-visible-orb-float 13s ease-in-out infinite !important;
+  will-change: transform;
+}
+@keyframes sp-visible-particles {
+  0% { background-position: 0 0, 61px 37px, center, center, center; }
+  100% { background-position: 85px -65px, -35px 95px, center, center, center; }
+}
+@keyframes sp-visible-orb {
+  from { rotate: 0deg; }
+  to { rotate: 360deg; }
+}
+@keyframes sp-visible-orb-float {
+  0%,100% { translate: 0 0; scale: .98; }
+  50% { translate: -13px -24px; scale: 1.025; }
+}
+/* Streamlit's main canvas stays transparent so the motion is visible. */
+.stApp [data-testid="stAppViewContainer"] { background: transparent !important; }
+@media (max-width: 760px) {
+  .stApp:after { width: 165px !important; right: -48px !important; top: 24vh !important; opacity: .24 !important; }
+  .stApp:before { opacity: .45 !important; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .stApp:before, .stApp:after { animation: none !important; }
 }
 
 </style>
