@@ -1431,6 +1431,82 @@ html,body,.stApp,.stApp button,.stApp input,.stApp textarea,.stApp select,
   .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *::after { animation:none !important;transition:none !important; }
 }
 
+
+
+/* =========================================================
+   GLOBAL 3D AMBIENT MOTION — ADDED WITHOUT REPLACING EXISTING FX
+   Floating glass orbs + liquid waves + orbital rings + AI energy glow.
+   One fixed, pointer-safe layer follows the viewport so it is visible
+   behind every section and in the natural gaps between dashboard blocks.
+========================================================= */
+.stApp:after {
+    content: "";
+    position: fixed;
+    z-index: 0;
+    inset: -8%;
+    pointer-events: none;
+    opacity: .58;
+    transform: translate3d(0,0,0);
+    will-change: transform, background-position;
+    background-image:
+      /* soft 3D orb highlights */
+      radial-gradient(circle at 13% 28%, rgba(255,255,255,.88) 0 5px, rgba(151,207,255,.42) 6px 8px, rgba(255,255,255,.12) 9px 18px, transparent 29px),
+      radial-gradient(circle at 83% 64%, rgba(255,255,255,.82) 0 4px, rgba(123,194,255,.35) 5px 7px, rgba(255,255,255,.10) 8px 15px, transparent 26px),
+      radial-gradient(circle at 67% 19%, rgba(255,255,255,.70) 0 3px, rgba(131,197,255,.26) 4px 6px, transparent 22px),
+      radial-gradient(circle at 31% 78%, rgba(255,255,255,.62) 0 3px, rgba(137,199,255,.24) 4px 7px, transparent 22px),
+      /* orbital glass rings */
+      radial-gradient(ellipse 190px 66px at 78% 35%, transparent 57%, rgba(255,255,255,.62) 58%, rgba(116,181,241,.28) 59%, transparent 61%),
+      radial-gradient(ellipse 245px 82px at 20% 72%, transparent 58%, rgba(255,255,255,.48) 59%, rgba(116,181,241,.20) 60%, transparent 62%),
+      radial-gradient(ellipse 130px 48px at 52% 50%, transparent 57%, rgba(255,255,255,.32) 59%, transparent 62%),
+      /* flowing liquid-glass wave bands */
+      radial-gradient(ellipse 72% 19% at 48% 108%, transparent 48%, rgba(255,255,255,.38) 49%, rgba(133,195,248,.14) 50%, transparent 53%),
+      radial-gradient(ellipse 66% 16% at 55% -8%, transparent 47%, rgba(255,255,255,.34) 49%, rgba(133,195,248,.12) 50%, transparent 54%),
+      radial-gradient(ellipse at 50% 50%, rgba(116,190,255,.055), transparent 68%);
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    animation: sp-global-glass-drift 34s cubic-bezier(.45,.05,.55,.95) infinite alternate,
+               sp-global-glass-breathe 13s ease-in-out infinite;
+}
+
+@keyframes sp-global-glass-drift {
+    0%   { transform: translate3d(-1.2%, -.7%, 0) rotate(-.25deg) scale(1); }
+    50%  { transform: translate3d(.7%, .6%, 0) rotate(.2deg) scale(1.018); }
+    100% { transform: translate3d(1.1%, -0.4%, 0) rotate(.35deg) scale(1.03); }
+}
+@keyframes sp-global-glass-breathe {
+    0%,100% { opacity: .40; filter: blur(.15px) saturate(105%); }
+    50% { opacity: .68; filter: blur(.45px) saturate(122%); }
+}
+
+/* A moving liquid highlight on section separators makes the gaps feel intentional. */
+.stApp hr {
+    height: 1px !important;
+    border: 0 !important;
+    opacity: .72;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.9) 18%, rgba(120,184,240,.34) 50%, rgba(255,255,255,.88) 82%, transparent) !important;
+    background-size: 220% 100% !important;
+    animation: sp-liquid-divider 14s ease-in-out infinite;
+}
+@keyframes sp-liquid-divider {
+    0%,100% { background-position: 0% 50%; opacity: .48; }
+    50% { background-position: 100% 50%; opacity: .88; }
+}
+
+/* Keep the decorative motion behind the real interface and never block clicks. */
+.stApp [data-testid="stAppViewContainer"],
+.stApp [data-testid="stHeader"],
+.stApp .block-container {
+    position: relative;
+    z-index: 1;
+}
+@media (max-width: 768px) {
+    .stApp:after { inset: -4%; opacity: .38; filter: blur(.2px); }
+    .stApp hr { animation-duration: 18s; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .stApp:after, .stApp hr { animation: none !important; }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
