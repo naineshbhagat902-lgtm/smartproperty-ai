@@ -1476,9 +1476,79 @@ DATA_FILE = next((path for path in DATA_CANDIDATES if path.is_file()), DATA_CAND
 SQUAREYARDS_MCP_URL = "https://sy-mcp.squareyards.com/mcp/external"
 
 
+def _devanagari_location_to_latin(value):
+    """Transliterate Hindi/Marathi Devanagari location text into API-friendly Latin text.
+
+    This is a script normalizer, not a city whitelist: unknown city and locality names
+    are transliterated too, so new locations do not need individual aliases.
+    """
+    text = str(value or "").strip()
+    if not text or not re.search(r"[\u0900-\u097f]", text):
+        return text
+
+    independent_vowels = {
+        "अ": "a", "आ": "aa", "इ": "i", "ई": "ii", "उ": "u", "ऊ": "uu",
+        "ऋ": "ri", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au",
+    }
+    consonants = {
+        "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "ङ": "ng",
+        "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ञ": "ny",
+        "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n",
+        "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n",
+        "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m",
+        "य": "y", "र": "r", "ल": "l", "व": "v", "श": "sh",
+        "ष": "sh", "स": "s", "ह": "h", "ळ": "l",
+        "क़": "q", "ख़": "kh", "ग़": "gh", "ज़": "z", "ड़": "r", "ढ़": "rh",
+    }
+    vowel_signs = {
+        "ा": "aa", "ि": "i", "ी": "ii", "ु": "u", "ू": "uu",
+        "ृ": "ri", "े": "e", "ै": "ai", "ो": "o", "ौ": "au",
+    }
+    virama = "्"
+    output = []
+    i = 0
+    while i < len(text):
+        char = text[i]
+        if char in consonants:
+            output.append(consonants[char])
+            if i + 1 < len(text) and text[i + 1] in vowel_signs:
+                output.append(vowel_signs[text[i + 1]])
+                i += 1
+            elif i + 1 < len(text) and text[i + 1] == virama:
+                i += 1
+            else:
+                output.append("a")
+        elif char in independent_vowels:
+            output.append(independent_vowels[char])
+        elif char in ("ं", "ँ"):
+            output.append("n")
+        elif char == "ः":
+            output.append("h")
+        elif char == "़":
+            pass
+        elif char in vowel_signs or char == virama:
+            pass
+        else:
+            output.append(char)
+        i += 1
+
+    result = "".join(output)
+    # Common Hindi/Marathi orthographic schwa patterns in place names.
+    result = re.sub(r"ra(?=gh)", "r", result, flags=re.IGNORECASE)
+    # A final inherent 'a' is not pronounced in most Hindi/Marathi place names.
+    result = re.sub(r"a(?=[\s,./-]*$)", "", result, flags=re.IGNORECASE)
+    # Collapse long-vowel spellings into the familiar English place-name form.
+    result = re.sub(r"aa", "a", result, flags=re.IGNORECASE)
+    result = re.sub(r"ii", "i", result, flags=re.IGNORECASE)
+    result = re.sub(r"uu", "u", result, flags=re.IGNORECASE)
+    return result
+
+
 def normalize_squareyards_location(value):
-    """Normalize common city spellings before sending them to Square Yards."""
+    """Normalize English, Hindi and Marathi city/locality names for property APIs."""
     raw = str(value or "").strip()
+    if not raw:
+        return raw
     aliases = {
         "benguluru": "Bengaluru",
         "bangalore": "Bengaluru",
@@ -1488,10 +1558,30 @@ def normalize_squareyards_location(value):
         "bombay": "Mumbai",
         "madras": "Chennai",
         "calcutta": "Kolkata",
-        "vashi": "Vashi",
-        "वाशी": "Vashi",
+        "vashi": "Vashi", "वाशी": "Vashi",
+        "खारघर": "Kharghar", "kharghar": "Kharghar",
+        "नागपूर": "Nagpur", "नागपुर": "Nagpur",
+        "मुंबई": "Mumbai", "मुम्बई": "Mumbai",
+        "पुणे": "Pune", "पुने": "Pune",
+        "ठाणे": "Thane", "ठाण": "Thane",
+        "नाशिक": "Nashik", "नासिक": "Nashik",
+        "कल्याण": "Kalyan", "डोंबिवली": "Dombivli",
+        "पनवेल": "Panvel", "नवी मुंबई": "Navi Mumbai",
+        "औरंगाबाद": "Aurangabad", "छत्रपती संभाजीनगर": "Chhatrapati Sambhajinagar",
+        "सोलापूर": "Solapur", "कोल्हापूर": "Kolhapur",
+        "अमरावती": "Amravati", "अकोला": "Akola",
+        "सांगली": "Sangli", "सातारा": "Satara",
+        "अहमदनगर": "Ahmednagar", "अहिल्यानगर": "Ahilyanagar",
+        "नागपूर शहर": "Nagpur", "बेंगळुरू": "Bengaluru",
+        "दिल्ली": "Delhi", "हैदराबाद": "Hyderabad", "चेन्नई": "Chennai",
+        "कोलकाता": "Kolkata", "अहमदाबाद": "Ahmedabad", "जयपूर": "Jaipur",
+        "लखनऊ": "Lucknow", "इंदौर": "Indore", "भोपाळ": "Bhopal",
     }
-    return aliases.get(raw.casefold(), raw)
+    folded = raw.casefold()
+    if folded in aliases:
+        return aliases[folded]
+    transliterated = _devanagari_location_to_latin(raw)
+    return transliterated if transliterated != raw else raw
 
 
 # ==========================================
@@ -1593,6 +1683,7 @@ def _parse_voice_property_search(transcript):
         "ठाणे": "Thane", "thane": "Thane",
         "पुणे": "Pune", "pune": "Pune",
         "पनवेल": "Panvel", "panvel": "Panvel",
+        "नवी मुंबई": "Navi Mumbai",
         "वाशी": "Vashi", "vashi": "Vashi",
     }
 
@@ -1662,6 +1753,7 @@ def _parse_voice_property_search(transcript):
         city = re.sub(r"\s+(?:में|मे|मध्ये|जवळ|mein|me|madhye|javal)$", "", city, flags=re.IGNORECASE)
         if city:
             city = aliases.get(city.casefold(), city)
+            city = normalize_squareyards_location(city)
             if city.isascii():
                 city = " ".join(part.capitalize() for part in city.split())
             if len(city) <= 90:
