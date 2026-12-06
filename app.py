@@ -1488,6 +1488,8 @@ def normalize_squareyards_location(value):
         "bombay": "Mumbai",
         "madras": "Chennai",
         "calcutta": "Kolkata",
+        "vashi": "Vashi",
+        "वाशी": "Vashi",
     }
     return aliases.get(raw.casefold(), raw)
 
@@ -1591,6 +1593,7 @@ def _parse_voice_property_search(transcript):
         "ठाणे": "Thane", "thane": "Thane",
         "पुणे": "Pune", "pune": "Pune",
         "पनवेल": "Panvel", "panvel": "Panvel",
+        "वाशी": "Vashi", "vashi": "Vashi",
     }
 
     # Remove conversational/search words around a location, in English, Hindi and Marathi.
