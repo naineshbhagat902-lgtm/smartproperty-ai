@@ -1431,6 +1431,188 @@ html,body,.stApp,.stApp button,.stApp input,.stApp textarea,.stApp select,
   .stApp div[data-testid="stVerticalBlockBorderWrapper"]:has(iframe) *::after { animation:none !important;transition:none !important; }
 }
 
+
+/* =========================================================
+   SMARTPROPERTY AI — CALM CINEMATIC MOTION SYSTEM
+   A single, lightweight motion layer for the whole website.
+   Keeps the existing Streamlit/Python functionality intact.
+========================================================= */
+:root {
+  --sp-motion-ease: cubic-bezier(.22, 1, .36, 1);
+  --sp-motion-duration: .62s;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 4rem;
+}
+
+/* Ambient moving light gives the large white spaces a little depth.
+   Only transforms are animated, which is smoother than animating blur. */
+@keyframes sp-ambient-drift-slow {
+  0%, 100% { transform: translate3d(-.7%, -.35%, 0) scale(1); }
+  50%      { transform: translate3d(.8%, .55%, 0) scale(1.025); }
+}
+@keyframes sp-ambient-drift-reverse {
+  0%, 100% { transform: translate3d(.6%, .4%, 0) scale(1.02); }
+  50%      { transform: translate3d(-.8%, -.5%, 0) scale(.99); }
+}
+
+.stApp::before {
+  opacity: .30 !important;
+  filter: blur(30px) !important;
+  animation: sp-ambient-drift-slow 34s ease-in-out infinite !important;
+  will-change: transform;
+}
+.stApp::after {
+  content: "";
+  position: fixed;
+  z-index: 0;
+  inset: -16%;
+  pointer-events: none;
+  opacity: .38;
+  background:
+    radial-gradient(ellipse at 8% 48%, rgba(255,255,255,.72), transparent 21%),
+    radial-gradient(ellipse at 92% 24%, rgba(177,211,244,.26), transparent 24%),
+    radial-gradient(ellipse at 72% 82%, rgba(205,220,240,.30), transparent 22%),
+    linear-gradient(90deg, transparent 49.92%, rgba(255,255,255,.10) 50%, transparent 50.08%),
+    linear-gradient(0deg, transparent 49.92%, rgba(255,255,255,.08) 50%, transparent 50.08%);
+  background-size: auto, auto, auto, 190px 190px, 190px 190px;
+  animation: sp-ambient-drift-reverse 42s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Stop stacked page-entry effects from replaying on every Streamlit rerun.
+   Signature hero, orb and ticker animations remain active. */
+.stApp .main .block-container,
+.stApp .block-container > div {
+  animation: none !important;
+}
+
+/* Section headings receive a quiet architectural underline. */
+.stApp h2,
+.stApp h3 {
+  position: relative;
+  text-wrap: pretty;
+  transition: color .45s ease, text-shadow .45s ease !important;
+}
+.stApp h2::after,
+.stApp h3::after {
+  content: "";
+  display: block;
+  width: clamp(42px, 7vw, 86px);
+  height: 2px;
+  margin-top: .42em;
+  border-radius: 99px;
+  background: linear-gradient(90deg, rgba(112,157,202,.58), rgba(255,255,255,.82), transparent);
+  transform-origin: left center;
+  transition: width .7s var(--sp-motion-ease), opacity .5s ease;
+  opacity: .72;
+}
+.stApp h2:hover::after,
+.stApp h3:hover::after {
+  width: clamp(100px, 14vw, 170px);
+  opacity: 1;
+}
+
+/* Fine glass surfaces: slow lift, no sudden jumps or aggressive scaling. */
+.stApp [data-testid="stMetric"],
+.stApp [data-testid="stPlotlyChart"],
+.stApp [data-testid="stVegaLiteChart"],
+.stApp [data-testid="stArrowVegaLiteChart"],
+.stApp [data-testid="stDataFrame"],
+.stApp [data-testid="stTable"],
+.stApp [data-testid="stExpander"],
+.stApp [data-testid="stAlert"],
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has([class*="st-key-property-card-"]) {
+  transition:
+    transform var(--sp-motion-duration) var(--sp-motion-ease),
+    box-shadow var(--sp-motion-duration) ease,
+    border-color var(--sp-motion-duration) ease,
+    background-color var(--sp-motion-duration) ease !important;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+.stApp [data-testid="stMetric"]:hover,
+.stApp [data-testid="stPlotlyChart"]:hover,
+.stApp [data-testid="stVegaLiteChart"]:hover,
+.stApp [data-testid="stArrowVegaLiteChart"]:hover,
+.stApp [data-testid="stDataFrame"]:hover,
+.stApp [data-testid="stTable"]:hover,
+.stApp [data-testid="stExpander"]:hover,
+.stApp [data-testid="stAlert"]:hover,
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:has([class*="st-key-property-card-"]):hover {
+  transform: translate3d(0, -3px, 0) !important;
+  box-shadow: 0 18px 42px rgba(47,79,122,.12),
+              0 0 18px rgba(255,255,255,.58),
+              inset 0 1px 1px rgba(255,255,255,.96) !important;
+}
+
+/* Avoid moving large generic Streamlit wrappers when the pointer crosses them. */
+.stApp div[data-testid="stVerticalBlockBorderWrapper"]:not(:has(iframe)):not(:has([class*="st-key-property-card-"])):hover {
+  transform: none !important;
+}
+
+/* Smooth controls: restrained movement and a longer easing curve. */
+.stApp .stButton > button,
+.stApp .stDownloadButton > button,
+.stApp .stLinkButton > a,
+.stApp [data-testid="stFormSubmitButton"] button,
+.stApp [data-testid="stNumberInput"] button,
+.stApp [data-baseweb="select"] > div,
+.stApp input,
+.stApp textarea {
+  transition:
+    transform .48s var(--sp-motion-ease),
+    box-shadow .48s ease,
+    border-color .48s ease,
+    background-color .48s ease !important;
+}
+.stApp .stButton > button:hover,
+.stApp .stDownloadButton > button:hover,
+.stApp .stLinkButton > a:hover,
+.stApp [data-testid="stFormSubmitButton"] button:hover {
+  transform: translate3d(0, -2px, 0) !important;
+}
+
+/* Cinematic property image hover: very small zoom, no image jump. */
+.stApp [data-testid="stImage"] img {
+  transform: translateZ(0) scale(1);
+  transition: transform 1.15s var(--sp-motion-ease), filter 1.15s ease !important;
+  will-change: transform;
+}
+.stApp [data-testid="stImage"]:hover img {
+  transform: translateZ(0) scale(1.018);
+  filter: saturate(1.025);
+}
+
+/* Section separators fade softly into the glass background. */
+.stApp hr {
+  height: 1px;
+  border: 0 !important;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.95) 18%, rgba(142,169,201,.24) 50%, rgba(255,255,255,.95) 82%, transparent) !important;
+  opacity: .9;
+}
+
+/* Keep animation smooth on smaller devices and accessible to all users. */
+@media (max-width: 768px) {
+  .stApp::after { opacity: .22; background-size: auto, auto, auto, 150px 150px, 150px 150px; }
+  .stApp h2::after, .stApp h3::after { margin-top: .32em; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  .stApp::before, .stApp::after,
+  .stApp .main .block-container,
+  .stApp .block-container > div {
+    animation: none !important;
+  }
+  .stApp *, .stApp *::before, .stApp *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
 </style>
 """, unsafe_allow_html=True)
 
