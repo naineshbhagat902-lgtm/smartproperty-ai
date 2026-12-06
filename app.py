@@ -1558,6 +1558,7 @@ def normalize_squareyards_location(value):
         "bombay": "Mumbai",
         "madras": "Chennai",
         "calcutta": "Kolkata",
+        "laddakh": "Ladakh", "ladakh": "Ladakh",
         "vashi": "Vashi", "वाशी": "Vashi",
         "खारघर": "Kharghar", "kharghar": "Kharghar",
         "नागपूर": "Nagpur", "नागपुर": "Nagpur",
@@ -1581,7 +1582,12 @@ def normalize_squareyards_location(value):
     if folded in aliases:
         return aliases[folded]
     transliterated = _devanagari_location_to_latin(raw)
-    return transliterated if transliterated != raw else raw
+    if transliterated != raw:
+        transliterated = " ".join(part.capitalize() for part in transliterated.split())
+        # Common transliteration spelling variants, not a city whitelist.
+        transliteration_aliases = {"Laddakh": "Ladakh"}
+        return transliteration_aliases.get(transliterated, transliterated)
+    return raw
 
 
 # ==========================================
@@ -2694,6 +2700,102 @@ def _extract_squareyards_rows(payload, preferred_keys):
     return []
 
 
+def _location_compare_key(value):
+    """Create a conservative comparison key for Indian place names."""
+    value = str(value or "").strip().casefold()
+    value = re.sub(r"[^\w\s]", " ", value, flags=re.UNICODE)
+    value = re.sub(r"\s+", " ", value).strip()
+    aliases = {
+        "bangalore": "bengaluru", "benguluru": "bengaluru",
+        "gurgaon": "gurugram", "bombay": "mumbai", "madras": "chennai",
+        "calcutta": "kolkata", "aurangabad": "chhatrapati sambhajinagar",
+        "laddakh": "ladakh",
+    }
+    return aliases.get(value, value)
+
+
+def _squareyards_resolve_location(location_text):
+    """Resolve an exact city/locality/micromarket before requesting listings.
+
+    Square Yards documents search_entities as the place resolver. When it returns
+    an exact entity with forProperties IDs, those IDs are used to avoid a fuzzy
+    nearby-city fallback. If no exact entity exists, keep the user's free-text
+    location and let search_properties attempt its documented resolver.
+    """
+    query = normalize_squareyards_location(location_text)
+    try:
+        payload = squareyards_search(
+            "search_entities",
+            json.dumps({
+                "q": query,
+                "entityType": "city,locality,micromarket",
+                "size": 10,
+            }, sort_keys=True),
+        )
+    except Exception:
+        # Preserve the original free-text search if entity resolution is temporarily unavailable.
+        return query, {}, query
+    entities = _extract_squareyards_rows(payload, ["entities", "results"])
+    query_key = _location_compare_key(query)
+    exact = []
+    fuzzy_candidates = []
+    from difflib import SequenceMatcher
+    for entity in entities:
+        if not isinstance(entity, dict):
+            continue
+        name = _first_value(entity, "name", "displayName", "label", "title")
+        name_key = _location_compare_key(name)
+        if name_key == query_key:
+            exact.append(entity)
+        elif name_key and query_key:
+            similarity = SequenceMatcher(None, name_key, query_key).ratio()
+            if similarity >= 0.90:
+                fuzzy_candidates.append((similarity, entity))
+
+    # Accept a spelling/transliteration correction only when there is one clear,
+    # near-identical match; do not silently turn a place into a nearby city.
+    if not exact and fuzzy_candidates:
+        fuzzy_candidates.sort(key=lambda item: item[0], reverse=True)
+        best_score, best_entity = fuzzy_candidates[0]
+        second_score = fuzzy_candidates[1][0] if len(fuzzy_candidates) > 1 else 0
+        if best_score >= 0.90 and best_score - second_score >= 0.04:
+            exact = [best_entity]
+
+    # Prefer the narrowest exact entity: locality, then micromarket, then city.
+    priority = {"locality": 0, "micromarket": 1, "city": 2}
+    exact.sort(key=lambda item: priority.get(str(item.get("type", "")).casefold(), 9))
+    for entity in exact:
+        scope = entity.get("forProperties")
+        if isinstance(scope, dict) and any(v not in (None, "", 0) for v in scope.values()):
+            clean_scope = {k: v for k, v in scope.items() if v not in (None, "", 0)}
+            return query, clean_scope, str(_first_value(entity, "name") or query)
+
+    return query, {}, query
+
+
+def _listing_matches_requested_location(record, requested_location):
+    """Reject fuzzy results that belong to a different city/locality."""
+    query = _location_compare_key(requested_location)
+    if not query:
+        return True
+    fields = (
+        "locality", "subLocality", "sub_locality", "subLocalityName",
+        "microMarket", "micro_market", "city", "cityName", "address",
+        "location", "state", "stateName", "region", "district",
+    )
+    values = [_location_compare_key(record.get(key)) for key in fields if record.get(key)]
+    # Exact field match is safest. A full phrase match is also valid for address
+    # and locality fields (e.g. "Kharghar, Navi Mumbai").
+    for key in fields:
+        value = _location_compare_key(record.get(key))
+        if value == query:
+            return True
+        if key in ("locality", "subLocality", "sub_locality", "subLocalityName", "address", "location"):
+            if value and re.search(rf"(?<![\w]){re.escape(query)}(?![\w])", value):
+                return True
+    return False
+
+
 
 
 st.components.v1.html("""
@@ -3113,10 +3215,10 @@ live_country = "India"
 is_india_search = True
 
 # Reset old international currency values once during migration.
-if st.session_state.get("_india_only_search_version") != "v1":
+if st.session_state.get("_india_only_search_version") != "v2":
     st.session_state["global_search_min_budget"] = 0
-    st.session_state["global_search_max_budget"] = 200
-    st.session_state["_india_only_search_version"] = "v1"
+    st.session_state["global_search_max_budget"] = 0
+    st.session_state["_india_only_search_version"] = "v2"
 
 with st.container(border=True):
     voice_search_event = _smartproperty_voice(
@@ -3283,8 +3385,8 @@ with st.container(border=True):
 
     filter_col1, filter_col2, filter_col3, filter_col4 = st.columns(4)
     currency_label = "₹ lakh"
-    default_max_budget = 200
-    st.caption("Enter budgets in ₹ lakh (50 = ₹50 lakh; 100 = ₹1 crore). Choose Bedrooms = Any to broaden your search.")
+    default_max_budget = 0
+    st.caption("Enter budgets in ₹ lakh (50 = ₹50 lakh; 100 = ₹1 crore). Set Maximum budget to 0 for no upper price limit. Choose Bedrooms = Any to broaden your search.")
     with filter_col1:
         live_min_budget = st.number_input("Minimum budget (₹ lakh)", min_value=0, value=0, step=5, key="global_search_min_budget")
     with filter_col2:
@@ -3308,18 +3410,23 @@ with st.container(border=True):
             st.warning("Minimum budget cannot be greater than maximum budget.")
         else:
             try:
-                # India-only provider: Square Yards.
-                normalized_city = normalize_squareyards_location(live_city)
+                # India-only provider: resolve the exact place first, then search listings.
+                normalized_city, exact_location_scope, display_location = _squareyards_resolve_location(live_city)
                 min_price = int(live_min_budget * 100000) if live_min_budget else None
                 max_price = int(live_max_budget * 100000) if live_max_budget else None
                 bhk_value = live_bhk if live_bhk != "Any" else None
                 tool_name = "search_properties"
                 args = {
                     "listingType": "Sale" if live_search_type == "For sale" else "Rent",
-                    "location": normalized_city,
                     "page": 1,
                     "size": int(live_result_count),
                 }
+                if exact_location_scope:
+                    # Square Yards documents these forProperties IDs as the precise
+                    # alternative to a fuzzy free-text location lookup.
+                    args.update(exact_location_scope)
+                else:
+                    args["location"] = normalized_city
                 if bhk_value:
                     args["bedrooms"] = f"{bhk_value} BHK"
                 if min_price is not None:
@@ -3328,12 +3435,23 @@ with st.container(border=True):
                     args["maxPrice"] = max_price
                 args = {key: value for key, value in args.items() if value is not None}
 
-                with st.spinner(f"Searching Square Yards for properties in {normalized_city}..."):
+                with st.spinner(f"Resolving {display_location} and searching Square Yards..."):
                     live_payload = squareyards_search(tool_name, json.dumps(args, sort_keys=True))
                 live_rows = _extract_squareyards_rows(live_payload, ["listings", "results"])
                 provider_name = "Square Yards"
-                display_location = normalized_city
                 currency_code = "INR"
+                # When the provider had no exact entity ID, verify its free-text
+                # results before showing them. This prevents a nearby city being
+                # presented as if it were the requested location.
+                if live_rows and not exact_location_scope:
+                    matching_rows = [
+                        row for row in live_rows
+                        if isinstance(row, dict) and _listing_matches_requested_location(row, normalized_city)
+                    ]
+                    rejected_nearby_rows = len(live_rows) - len(matching_rows)
+                    live_rows = matching_rows
+                else:
+                    rejected_nearby_rows = 0
                 if live_rows:
                     # Remove duplicate listing records before rendering cards.
                     unique_rows = []
@@ -3632,22 +3750,35 @@ with st.container(border=True):
                                     st.rerun()
                                 st.divider()
                 else:
+                    if rejected_nearby_rows:
+                        st.warning(
+                            f"Square Yards returned {rejected_nearby_rows} result(s) for a different or nearby location, "
+                            f"not an exact match for {display_location}. Those results were hidden. "
+                            "Try the exact city/locality name (for Ladakh, try Leh if that is the intended area). "
+                            "If the exact place still has no listings, the provider may not currently cover it."
+                        )
+                    else:
+                        st.info(
+                            f"No exact property listings were returned for {display_location}. "
+                            "This app searches across India, but available results depend on Square Yards' location and listing coverage."
+                        )
                     if _voice_triggered_search:
                         _result_language = st.session_state.get("_voice_search_language", "en-IN")
                         if _result_language == "hi-IN":
                             _no_results_reply = (
-                                f"{display_location} में इन फ़िल्टर के साथ प्रॉपर्टी नहीं मिली। "
-                                "हम पास की लोकेशन या थोड़ा बड़ा बजट आज़मा सकते हैं।"
+                                f"{display_location} में इन फ़िल्टर के साथ सही लोकेशन की प्रॉपर्टी नहीं मिली। "
+                                "मैं किसी दूसरी पास की सिटी की प्रॉपर्टी नहीं दिखाऊँगा। आप उसी इलाके का दूसरा नाम या शहर आज़मा सकते हैं।"
                             )
                         elif _result_language == "mr-IN":
                             _no_results_reply = (
-                                f"{display_location} मध्ये या फिल्टर्सनुसार प्रॉपर्टी सापडली नाही. "
-                                "आपण जवळची जागा किंवा थोडे मोठे बजेट वापरून पाहू शकतो."
+                                f"{display_location} मध्ये या फिल्टर्सनुसार अचूक लोकेशनच्या प्रॉपर्टी सापडल्या नाहीत. "
+                                "मी दुसऱ्या जवळच्या शहरातील प्रॉपर्टी दाखवणार नाही. त्याच भागाचे दुसरे नाव किंवा शहर वापरून पाहा."
                             )
                         else:
                             _no_results_reply = (
-                                f"I couldn't find matching properties in {display_location} "
-                                "with those filters. We can try a nearby locality or a wider budget."
+                                f"I couldn't find exact-location property listings in {display_location} "
+                                "with those filters. I won't substitute listings from a different nearby city. "
+                                "Try another name for the same area or a specific city within that region."
                             )
                         _no_results_reply = _voice_personality_text(
                             _no_results_reply,
@@ -3678,15 +3809,16 @@ with st.container(border=True):
                     # Square Yards may return a location-resolution note even
                     # when no listings match. Show it as context, not as an error
                     # or as if it were a property-search result.
-                    if is_india_search and isinstance(api_message, str) and api_message.strip().lower().startswith("resolved "):
+                    if rejected_nearby_rows:
+                        st.caption("Nearby-city results were intentionally excluded to keep the search location accurate.")
+                    elif is_india_search and isinstance(api_message, str) and api_message.strip().lower().startswith("resolved "):
                         st.caption(f"Location recognized by Square Yards: {normalized_city}.")
                         st.info(
-                            "The city was recognized, but no listings matched the current filters. "
-                            "Try Bedrooms = Any and a wider budget (for example ₹0–₹200 lakh), "
-                            "or search a nearby locality."
+                            "The location was recognized, but no listings matched the current filters. "
+                            "Try Bedrooms = Any or remove the budget limit."
                         )
                     else:
-                        st.info(api_message or "No listings matched. Try a nearby city, a broader location or a wider budget.")
+                        st.info(api_message or "No listings matched this exact location. Try another name for the same area or remove filters.")
             except ImportError:
                 st.error(
                     "The Square Yards MCP package is missing. Install the project's "
