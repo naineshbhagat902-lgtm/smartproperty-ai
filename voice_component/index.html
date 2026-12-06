@@ -408,39 +408,67 @@ select {
 
     listen.addEventListener("click", function() {
 
+        // Safari exposes the Web Speech API with the webkit-prefixed name
+        // on some versions. Other Safari versions may not implement it.
         const SpeechRecognition =
             window.SpeechRecognition ||
             window.webkitSpeechRecognition;
 
-        if (!SpeechRecognition) {
-
+        if (!window.isSecureContext) {
             status.textContent =
-                "Voice recognition is not supported. Try Chrome or Edge.";
-
+                "Microphone access requires a secure HTTPS connection.";
             return;
         }
 
-        if (recognition) {
-            try {
-                recognition.stop();
-            } catch(e) {}
+        if (!SpeechRecognition) {
+            status.textContent =
+                "Speech recognition is unavailable in this Safari version. Update Safari or use a browser with Web Speech API support.";
+            return;
         }
 
-        recognition = new SpeechRecognition();
+        // Stop any previous session before starting a new one.
+        if (recognition) {
+            try {
+                recognition.onend = null;
+                recognition.onerror = null;
+                recognition.abort();
+            } catch(e) {}
+            recognition = null;
+        }
 
-        recognition.lang =
+        const selectedLanguage =
             document.getElementById("language").value;
 
-        recognition.interimResults = false;
-        recognition.continuous = false;
+        const selectedGender =
+            document.getElementById("gender").value;
+
+        const currentRecognition = new SpeechRecognition();
+        recognition = currentRecognition;
+
+        currentRecognition.lang = selectedLanguage;
+        currentRecognition.interimResults = false;
+        currentRecognition.continuous = false;
+        currentRecognition.maxAlternatives = 1;
 
         listen.disabled = true;
         listen.textContent = "🎧 LISTENING...";
-
         status.textContent =
-            "Listening. Speak your property search.";
+            "Listening in " + selectedLanguage +
+            ". Speak your property search.";
 
-        recognition.onresult = function(event) {
+        currentRecognition.onstart = function() {
+            status.textContent =
+                "Microphone active. Speak now (" +
+                selectedLanguage + ").";
+        };
+
+        currentRecognition.onresult = function(event) {
+            if (!event.results || !event.results.length ||
+                !event.results[0].length) {
+                status.textContent =
+                    "No speech was detected. Please try again.";
+                return;
+            }
 
             const transcript =
                 event.results[0][0].transcript;
@@ -451,46 +479,55 @@ select {
             send({
                 type: "voice_search",
                 transcript: transcript,
-                language: recognition.lang,
-                gender: document.getElementById("gender").value,
+                language: selectedLanguage,
+                gender: selectedGender,
                 personality: active,
                 event_id: String(Date.now())
             });
-
         };
 
-        recognition.onerror = function(event) {
+        currentRecognition.onnomatch = function() {
+            status.textContent =
+                "Could not recognize those words. Try speaking clearly or select another language.";
+        };
+
+        currentRecognition.onerror = function(event) {
+            const messages = {
+                "not-allowed": "Microphone permission is blocked. Allow microphone access for this site in Safari settings.",
+                "service-not-allowed": "Speech recognition service is not allowed by this browser.",
+                "audio-capture": "No microphone was found. Check your Mac microphone settings.",
+                "network": "Speech recognition network error. Check your internet connection and try again.",
+                "no-speech": "No speech detected. Press the button and try again.",
+                "language-not-supported": "This browser's speech service does not support " + selectedLanguage + ". Try another language or browser.",
+                "aborted": "Voice recognition was stopped."
+            };
 
             status.textContent =
-                "Voice error: " + event.error;
-
+                messages[event.error] ||
+                ("Voice recognition error: " + event.error);
         };
 
-        recognition.onend = function() {
-
+        currentRecognition.onend = function() {
             listen.disabled = false;
-
             listen.textContent =
                 "🎙️ SPEAK YOUR PROPERTY SEARCH";
 
+            if (recognition === currentRecognition) {
+                recognition = null;
+            }
         };
 
         try {
-
-            recognition.start();
-
+            currentRecognition.start();
         } catch(e) {
-
             listen.disabled = false;
-
             listen.textContent =
                 "🎙️ SPEAK YOUR PROPERTY SEARCH";
-
+            recognition = null;
             status.textContent =
-                "Could not start microphone.";
-
+                "Could not start microphone: " +
+                (e.message || "Please try again.");
         }
-
     });
 
     window.addEventListener("message", function(event) {
