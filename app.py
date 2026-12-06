@@ -1432,105 +1432,198 @@ html,body,.stApp,.stApp button,.stApp input,.stApp textarea,.stApp select,
 }
 
 
+/* =========================================================
+   GLOBAL AMBIENT MOTION — GPU-FRIENDLY GLASS ORBS + WAVES
+   Motion is intentionally limited to transform/opacity.
+   No animated blur, backdrop-filter, or large shadow repaint.
+========================================================= */
 
-/* ==========================================================
-   SMARTPROPERTY AI — VISIBLE AMBIENT MOTION SCENE
-   Adds four continuous background motions without changing
-   the existing dashboard, components, or previous animations.
-   Layer is attached to Streamlit's app view, not the content
-   cards, so it remains visible in the gaps between sections.
-========================================================== */
-.stApp [data-testid="stAppViewContainer"] {
-    position: relative !important;
-    isolation: isolate !important;
-    background: transparent !important;
+.stApp .block-container [data-testid="stElementContainer"]:has(.sp-motion-world) {
+    position: static !important;
+    height: 0 !important;
+    min-height: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
 }
-.stApp [data-testid="stAppViewContainer"]::before,
-.stApp [data-testid="stAppViewContainer"]::after {
-    content: "";
-    position: fixed;
-    inset: -7vh -5vw;
-    display: block;
-    pointer-events: none !important;
-    background-repeat: no-repeat;
-    transform: translate3d(0,0,0);
-    will-change: transform, background-position, opacity;
+.stApp .block-container [data-testid="stElementContainer"]:has(.sp-motion-world)
+[data-testid="stMarkdownContainer"] {
+    height: 0 !important;
+    overflow: visible !important;
 }
-
-/* 1) Liquid-glass waves + 2) slow orbital rings */
-.stApp [data-testid="stAppViewContainer"]::before {
-    z-index: 0;
-    opacity: .78;
-    background-image:
-      radial-gradient(ellipse 290px 105px at 15% 28%, transparent 56%, rgba(255,255,255,.70) 57.5%, rgba(118,184,245,.28) 59%, transparent 61%),
-      radial-gradient(ellipse 350px 125px at 83% 66%, transparent 56%, rgba(255,255,255,.64) 57.5%, rgba(118,184,245,.24) 59%, transparent 61%),
-      radial-gradient(ellipse 205px 75px at 56% 43%, transparent 56%, rgba(255,255,255,.50) 58%, rgba(118,184,245,.20) 60%, transparent 62%),
-      repeating-radial-gradient(ellipse at 50% 112%, transparent 0 34px, rgba(255,255,255,.20) 35px 36px, rgba(120,184,240,.075) 37px 38px, transparent 39px 62px),
-      radial-gradient(ellipse at 50% 50%, rgba(150,205,255,.10), transparent 68%);
-    background-size: 100% 100%;
-    animation: sp-visible-liquid 34s ease-in-out infinite alternate,
-               sp-visible-ring-breathe 12s ease-in-out infinite;
-}
-
-/* 3) Floating glass orbs + 4) 3D blue-white AI energy sphere */
-.stApp [data-testid="stAppViewContainer"]::after {
-    z-index:  0;
-    opacity: .82;
-    background-image:
-      /* Main 3D energy sphere: bright specular highlight + deep blue core */
-      radial-gradient(circle at 31% 24%, rgba(255,255,255,.98) 0 3%, rgba(219,244,255,.96) 8%, rgba(105,190,255,.84) 22%, rgba(48,133,224,.72) 43%, rgba(28,81,160,.46) 61%, rgba(255,255,255,0) 72%),
-      /* smaller floating glass bubbles */
-      radial-gradient(circle at 30% 25%, rgba(255,255,255,.94) 0 5%, rgba(185,224,255,.48) 17%, rgba(117,183,244,.16) 43%, transparent 70%),
-      radial-gradient(circle at 30% 25%, rgba(255,255,255,.90) 0 5%, rgba(182,221,255,.42) 18%, rgba(117,183,244,.14) 44%, transparent 70%),
-      radial-gradient(circle at 30% 25%, rgba(255,255,255,.88) 0 5%, rgba(182,221,255,.38) 18%, rgba(117,183,244,.12) 44%, transparent 70%);
-    background-size: 205px 205px, 92px 92px, 64px 64px, 48px 48px;
-    background-position: 78% 34%, 13% 62%, 88% 78%, 52% 17%;
-    animation: sp-visible-orbs 25s cubic-bezier(.45,.05,.55,.95) infinite alternate,
-               sp-visible-sphere-pulse 9s ease-in-out infinite;
-}
-
-@keyframes sp-visible-liquid {
-    0%   { transform: translate3d(-1.2%, -.5%, 0) rotate(-.35deg) scale(1); background-position: 0 0, 0 0, 0 0, 0 0, 0 0; }
-    50%  { transform: translate3d(.7%, .8%, 0) rotate(.25deg) scale(1.018); background-position: 18px -12px, -16px 14px, 12px 8px, 0 24px, 0 0; }
-    100% { transform: translate3d(1.1%, -.7%, 0) rotate(.4deg) scale(1.03); background-position: -12px 18px, 20px -16px, -10px 14px, 0 46px, 0 0; }
-}
-@keyframes sp-visible-ring-breathe {
-    0%,100% { opacity: .48; }
-    50% { opacity: .88; }
-}
-@keyframes sp-visible-orbs {
-    0%   { transform: translate3d(-.8%, .5%, 0) rotate(-1deg); background-position: 78% 34%, 13% 62%, 88% 78%, 52% 17%; }
-    50%  { transform: translate3d(.8%, -1%, 0) rotate(1deg); background-position: 75% 32%, 16% 58%, 85% 74%, 55% 20%; }
-    100% { transform: translate3d(1.1%, .8%, 0) rotate(1.5deg); background-position: 80% 36%, 12% 66%, 90% 80%, 50% 15%; }
-}
-@keyframes sp-visible-sphere-pulse {
-    0%,100% { opacity: .58; filter: saturate(105%) blur(.1px); }
-    50% { opacity: .90; filter: saturate(125%) blur(.35px); }
-}
-
-/* Keep every Streamlit control above the decorative layer. */
-.stApp [data-testid="stAppViewContainer"] > * {
+.stApp .block-container [data-testid="stElementContainer"]:not(:has(.sp-motion-world)) {
     position: relative;
     z-index: 1;
 }
-.stApp [data-testid="stAppViewContainer"] [data-testid="stMain"] {
-    background: transparent !important;
+.sp-motion-world {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    contain: layout paint style;
+    isolation: isolate;
 }
-@media (max-width: 768px) {
-    .stApp [data-testid="stAppViewContainer"]::before { opacity: .40; }
-    .stApp [data-testid="stAppViewContainer"]::after {
-        opacity: .48;
-        background-size: 132px 132px, 62px 62px, 44px 44px, 34px 34px;
-    }
+.sp-motion-world *,
+.sp-motion-world *::before,
+.sp-motion-world *::after { box-sizing: border-box; }
+
+.sp-motion-orb {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,.78);
+    background:
+      radial-gradient(circle at 29% 22%, rgba(255,255,255,.98) 0 4%, rgba(224,248,255,.88) 10%, rgba(155,218,255,.58) 25%, transparent 43%),
+      radial-gradient(circle at 68% 76%, rgba(82,151,239,.48), transparent 54%),
+      radial-gradient(circle at 38% 36%, rgba(186,226,255,.88), rgba(113,174,239,.38) 57%, rgba(255,255,255,.18) 76%);
+    box-shadow: inset -12px -15px 26px rgba(73,117,184,.15),
+                inset 8px 8px 18px rgba(255,255,255,.72),
+                0 14px 34px rgba(83,139,205,.10);
+    opacity: .30;
+    will-change: transform;
+    transform: translate3d(0,0,0);
+}
+.sp-motion-orb.orb-a {
+    width: clamp(82px, 10vw, 150px); aspect-ratio: 1;
+    left: 5%; top: 13%;
+    animation: sp-orb-float-a 23s ease-in-out infinite;
+}
+.sp-motion-orb.orb-b {
+    width: clamp(54px, 7vw, 104px); aspect-ratio: 1;
+    right: 7%; top: 43%;
+    opacity: .23;
+    animation: sp-orb-float-b 29s ease-in-out infinite;
+}
+.sp-motion-orb.orb-c {
+    width: clamp(68px, 8vw, 118px); aspect-ratio: 1;
+    left: 18%; bottom: 9%;
+    opacity: .20;
+    animation: sp-orb-float-c 31s ease-in-out infinite;
+}
+.sp-motion-ring {
+    position: absolute;
+    width: clamp(230px, 34vw, 510px);
+    height: clamp(82px, 12vw, 170px);
+    border: 1.5px solid rgba(255,255,255,.48);
+    border-left-color: rgba(92,166,241,.36);
+    border-right-color: rgba(155,211,255,.48);
+    border-radius: 50%;
+    opacity: .24;
+    transform-style: preserve-3d;
+    will-change: transform;
+}
+.sp-motion-ring.ring-a {
+    top: 22%; right: -9%;
+    animation: sp-orbit-a 42s linear infinite;
+}
+.sp-motion-ring.ring-b {
+    bottom: 18%; left: -12%;
+    width: clamp(260px, 40vw, 590px);
+    height: clamp(90px, 14vw, 190px);
+    opacity: .18;
+    animation: sp-orbit-b 54s linear infinite;
+}
+.sp-motion-wave {
+    position: absolute;
+    width: 76vw;
+    max-width: 1120px;
+    height: clamp(70px, 10vw, 140px);
+    border: 2px solid rgba(255,255,255,.30);
+    border-left-color: rgba(100,174,245,.24);
+    border-bottom-color: rgba(140,194,248,.24);
+    border-radius: 50%;
+    opacity: .19;
+    will-change: transform;
+    transform: translate3d(0,0,0) rotate(-17deg) scaleX(1.08);
+}
+.sp-motion-wave::before,
+.sp-motion-wave::after {
+    content: "";
+    position: absolute;
+    inset: 9px 0;
+    border: 1px solid rgba(255,255,255,.34);
+    border-radius: 50%;
+}
+.sp-motion-wave::after {
+    inset: 18px 0;
+    border-color: rgba(110,178,244,.22);
+}
+.sp-motion-wave.wave-a {
+    top: 36%; left: -18%;
+    animation: sp-wave-a 36s ease-in-out infinite;
+}
+.sp-motion-wave.wave-b {
+    bottom: 30%; right: -22%;
+    width: 68vw;
+    opacity: .15;
+    animation: sp-wave-b 44s ease-in-out infinite;
+}
+@keyframes sp-orb-float-a {
+    0%,100% { transform: translate3d(0,0,0) scale(1); }
+    50% { transform: translate3d(22px,-28px,0) scale(1.035); }
+}
+@keyframes sp-orb-float-b {
+    0%,100% { transform: translate3d(0,0,0) scale(1); }
+    50% { transform: translate3d(-25px,22px,0) scale(.96); }
+}
+@keyframes sp-orb-float-c {
+    0%,100% { transform: translate3d(0,0,0) scale(.98); }
+    50% { transform: translate3d(18px,-20px,0) scale(1.04); }
+}
+@keyframes sp-orbit-a {
+    from { transform: perspective(900px) rotateX(62deg) rotateZ(-18deg); }
+    to { transform: perspective(900px) rotateX(62deg) rotateZ(342deg); }
+}
+@keyframes sp-orbit-b {
+    from { transform: perspective(900px) rotateX(68deg) rotateZ(20deg); }
+    to { transform: perspective(900px) rotateX(68deg) rotateZ(-340deg); }
+}
+@keyframes sp-wave-a {
+    0%,100% { transform: translate3d(0,0,0) rotate(-17deg) scaleX(1.08); }
+    50% { transform: translate3d(34px,15px,0) rotate(-13deg) scaleX(1.12); }
+}
+@keyframes sp-wave-b {
+    0%,100% { transform: translate3d(0,0,0) rotate(14deg) scaleX(1.04); }
+    50% { transform: translate3d(-30px,-14px,0) rotate(19deg) scaleX(1.08); }
+}
+
+/* Reduce the expensive effects on the already animated closing scene. */
+.orb-scene, .foot {
+    -webkit-backdrop-filter: blur(14px) saturate(150%) !important;
+    backdrop-filter: blur(14px) saturate(150%) !important;
+}
+.glass-float, .foot-crystal {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+.blue-orb::before, .blue-orb::after { filter: none !important; }
+.orb-ring { filter: none !important; will-change: transform; }
+.blue-orb, .orb-ring, .glass-float, .foot::after { will-change: transform; }
+
+@media (max-width: 700px) {
+    .sp-motion-orb { opacity: .15 !important; }
+    .sp-motion-ring { opacity: .12 !important; }
+    .sp-motion-wave { opacity: .10 !important; }
 }
 @media (prefers-reduced-motion: reduce) {
-    .stApp [data-testid="stAppViewContainer"]::before,
-    .stApp [data-testid="stAppViewContainer"]::after {
-        animation: none !important;
-    }
+    .sp-motion-world, .sp-motion-world * { animation: none !important; }
+    .sp-motion-orb, .sp-motion-ring, .sp-motion-wave { transform: none !important; }
 }
 
 </style>
+""", unsafe_allow_html=True)
+
+
+# Full-page ambient motion layer. It sits behind Streamlit content and never intercepts clicks.
+st.markdown(r"""
+<div class="sp-motion-world" aria-hidden="true">
+  <div class="sp-motion-orb orb-a"></div>
+  <div class="sp-motion-orb orb-b"></div>
+  <div class="sp-motion-orb orb-c"></div>
+  <div class="sp-motion-ring ring-a"></div>
+  <div class="sp-motion-ring ring-b"></div>
+  <div class="sp-motion-wave wave-a"></div>
+  <div class="sp-motion-wave wave-b"></div>
+</div>
 """, unsafe_allow_html=True)
 
 
