@@ -562,17 +562,43 @@ select {
         apiVersion: 1
     }, "*");
 
+    // Keep the Streamlit iframe tall enough for the complete Voice Pack Studio.
+    // Measure the rendered card (not just the initial body) and re-measure when
+    // fonts, controls, or the pack grid change size.
     function resize() {
+        const studio = document.querySelector(".voice-studio");
+        const measured = studio
+            ? Math.ceil(studio.getBoundingClientRect().bottom + 24)
+            : Math.ceil(document.body.scrollHeight + 24);
+        const height = Math.max(380, measured, document.documentElement.scrollHeight);
 
         window.parent.postMessage({
             isStreamlitMessage: true,
             type: "streamlit:setFrameHeight",
-            height: document.body.scrollHeight + 8
+            height: height
         }, "*");
-
     }
 
-    resize();
+    function scheduleResize() {
+        requestAnimationFrame(() => requestAnimationFrame(resize));
+    }
+
+    // Initial sizing after the component is ready, plus follow-up sizing after
+    // the browser completes layout and any font loading.
+    scheduleResize();
+    window.addEventListener("load", scheduleResize);
+    window.addEventListener("resize", scheduleResize);
+
+    if (window.ResizeObserver) {
+        const observer = new ResizeObserver(scheduleResize);
+        observer.observe(document.body);
+        const studio = document.querySelector(".voice-studio");
+        if (studio) observer.observe(studio);
+    }
+
+    if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleResize);
+    }
 
 })();
 </script>
