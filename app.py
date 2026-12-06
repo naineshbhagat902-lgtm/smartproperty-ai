@@ -1462,7 +1462,7 @@ BASE_DIR = Path(__file__).parent
 
 # Browser-native voice features. No paid speech API or extra Python package is required.
 _smartproperty_voice = st.components.v1.declare_component(
-    "smartproperty_voice",
+    "smartproperty_voice_v2",
     path=str(BASE_DIR / "voice_component")
 )
 # Support the normal project path and the CSV filename uploaded for this update.
@@ -2957,7 +2957,7 @@ if st.session_state.get("_india_only_search_version") != "v1":
 with st.container(border=True):
     voice_search_event = _smartproperty_voice(
         mode="search",
-        key="smartproperty_voice_search",
+        key="smartproperty_voice_search_v2",
         assistant_answer=st.session_state.get("voice_assistant_answer", ""),
         selected_pack=st.session_state.get("active_voice_pack", "luxury_agent"),
         default=None
