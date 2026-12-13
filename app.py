@@ -1695,7 +1695,7 @@ def _devanagari_location_to_latin(value):
         "प": "p", "फ": "ph", "ब": "b", "भ": "bh", "म": "m",
         "य": "y", "र": "r", "ल": "l", "व": "v", "श": "sh",
         "ष": "sh", "स": "s", "ह": "h", "ळ": "l",
-        "क़": "q", "ख़": "kh", "ग़": "gh", "ज़": "z", "ड़": "r", "ढ़": "rh",
+        "क़": "q", "ख़": "kh", "ग़": "gh", "ज़": "z", "ड़": "r", "ढ़": "rh",
     }
     vowel_signs = {
         "ा": "aa", "ि": "i", "ी": "ii", "ु": "u", "ू": "uu",
@@ -2995,146 +2995,62 @@ def _listing_matches_requested_location(record, requested_location):
 
 
 
-st.components.v1.html("""
-<div style="
-    width:100%;
-    min-height:470px;
-    border-radius:30px;
-    overflow:hidden;
-    position:relative;
-    background-image:
-        linear-gradient(
-            100deg,
-            rgba(8,25,48,0.78),
-            rgba(8,25,48,0.20)
-        ),
-        url('https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2000&q=85');
-    background-size:cover;
-    background-position:center;
-    margin-bottom:35px;
-    box-shadow:0 25px 70px rgba(30,65,110,0.20);
-">
-
-    <!-- FLOATING GLASS NAVIGATION -->
-
-    <div style="
-        margin:20px;
-        padding:18px 25px;
-        display:flex;
-        justify-content:space-between;
-        align-items:center;
-        flex-wrap:wrap;
-        gap:15px;
-        border:1px solid rgba(255,255,255,0.48);
-        border-radius:22px;
-        background:rgba(255,255,255,0.16);
-        backdrop-filter:blur(25px);
-        -webkit-backdrop-filter:blur(25px);
-        box-shadow:inset 0 1px 2px rgba(255,255,255,0.7);
-    ">
-
-        <div style="
-            color:white;
-            font-size:21px;
-            font-weight:800;
-            letter-spacing:-0.5px;
-        ">
-            SMARTPROPERTY AI
-            <div style="
-                font-size:9px;
-                letter-spacing:3px;
-                color:rgba(255,255,255,0.82);
-                margin-top:5px;
-            ">
-                REAL ESTATE INTELLIGENCE
-            </div>
-        </div>
-
-        <div style="
-            display:flex;
-            gap:20px;
-            flex-wrap:wrap;
-            font-size:13px;
-        ">
-            <a href="#live-properties" target="_parent"
-               style="color:white;text-decoration:none;">Properties</a>
-
-            <a href="#ai-insights" target="_parent"
-               style="color:white;text-decoration:none;">AI Insights</a>
-
-            <a href="#affordability" target="_parent"
-               style="color:white;text-decoration:none;">Affordability</a>
-
-            <a href="#investment-analysis" target="_parent"
-               style="color:white;text-decoration:none;">Investment</a>
-        </div>
-    </div>
-
-    <!-- HERO TEXT -->
-
-    <div style="
-        padding:65px 40px 85px;
-        max-width:760px;
-    ">
-
-        <div style="
-            display:inline-block;
-            padding:9px 16px;
-            border:1px solid rgba(255,255,255,0.45);
-            border-radius:30px;
-            background:rgba(255,255,255,0.15);
-            backdrop-filter:blur(15px);
-            color:white;
-            font-size:11px;
-            letter-spacing:2px;
-            margin-bottom:22px;
-        ">
-            ✦ SMART PROPERTY INTELLIGENCE
-        </div>
-
-        <div style="
-            color:white;
-            font-size:clamp(35px,5vw,62px);
-            font-weight:800;
-            line-height:1.12;
-            letter-spacing:-2px;
-            margin-bottom:20px;
-            text-shadow:0 3px 20px rgba(0,0,0,0.2);
-        ">
-            Find Your Dream Home.<br>
-            Invest With Intelligence.
-        </div>
-
-        <div style="
-            color:rgba(255,255,255,0.90);
-            font-size:16px;
-            line-height:1.8;
-            max-width:570px;
-            margin-bottom:30px;
-        ">
-            Discover properties, understand market value and
-            make smarter real estate decisions with AI-powered insights.
-        </div>
-
-        <a href="#live-properties" target="_parent" style="
-            display:inline-block;
-            padding:15px 26px;
-            border:1px solid rgba(255,255,255,0.85);
-            border-radius:17px;
-            background:rgba(255,255,255,0.27);
-            backdrop-filter:blur(22px);
-            -webkit-backdrop-filter:blur(22px);
-            color:white;
-            text-decoration:none;
-            font-size:13px;
-            font-weight:750;
-            box-shadow:inset 0 1px 2px rgba(255,255,255,0.8);
-        ">
-            EXPLORE PROPERTIES →
-        </a>
-
-    </div>
-</div>
+st.components.v1.html(r"""
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;background:transparent;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f2f7ed}
+.hero{--mx:0deg;--my:0deg;position:relative;isolation:isolate;min-height:510px;margin:4px 0 28px;padding:20px;overflow:hidden;border:1px solid rgba(207,255,177,.22);border-radius:30px;background:radial-gradient(ellipse at 78% 44%,rgba(131,194,76,.20),transparent 35%),radial-gradient(ellipse at 10% 8%,rgba(180,255,148,.11),transparent 35%),linear-gradient(125deg,#080d09 0%,#101b11 48%,#080e09 100%);box-shadow:0 30px 80px rgba(0,0,0,.38),inset 0 1px 0 rgba(255,255,255,.10);}
+.hero:before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.23;background-image:linear-gradient(rgba(207,255,177,.10) 1px,transparent 1px),linear-gradient(90deg,rgba(207,255,177,.10) 1px,transparent 1px);background-size:58px 58px;mask-image:linear-gradient(90deg,transparent,#000 65%)}
+.hero:after{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:inherit;background:linear-gradient(112deg,transparent 22%,rgba(255,255,255,.07) 48%,transparent 70%);transform:translateX(-120%);animation:sheen 11s ease-in-out infinite}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:13px 17px;border:1px solid rgba(225,255,213,.17);border-radius:18px;background:rgba(255,255,255,.055);backdrop-filter:blur(24px) saturate(150%);-webkit-backdrop-filter:blur(24px) saturate(150%);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.brand{font-size:15px;font-weight:750;letter-spacing:.12em}.brand small{display:block;margin-top:5px;color:#b7caad;font-size:8px;font-weight:500;letter-spacing:.25em}
+.navlinks{display:flex;gap:22px;flex-wrap:wrap}.navlinks a{color:#dce8d5;text-decoration:none;font-size:11px;letter-spacing:.08em;transition:color .2s}.navlinks a:hover{color:#c8ff83}
+.content{display:grid;grid-template-columns:1.04fr .96fr;align-items:center;gap:10px;min-height:410px;padding:42px 30px 24px}
+.copy{position:relative;z-index:2;max-width:570px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:#c6f58d;font-size:10px;letter-spacing:.22em;font-weight:650;text-transform:uppercase}.eyebrow:before{content:"";width:7px;height:7px;border-radius:50%;background:#c8ff83;box-shadow:0 0 16px #a9ed65}
+h1{margin:20px 0 16px;color:#f2f5ed;font-size:clamp(38px,5.5vw,68px);font-weight:350;line-height:.99;letter-spacing:-.065em}h1 span{display:block;color:#9aaa91;font-weight:300}.desc{max-width:460px;color:#bdc9b7;font-size:14px;line-height:1.8}.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-top:27px}.cta{display:inline-flex;align-items:center;gap:22px;padding:15px 21px;border-radius:999px;background:linear-gradient(135deg,#d9ffad,#aee66c);color:#14200f;text-decoration:none;font-size:11px;font-weight:750;letter-spacing:.1em;box-shadow:0 10px 30px rgba(157,220,91,.18);transition:transform .25s,box-shadow .25s}.cta:hover{transform:translateY(-3px);box-shadow:0 16px 38px rgba(157,220,91,.27)}.micro{color:#9cae94;font-size:10px;letter-spacing:.13em}
+.stage{position:relative;display:grid;place-items:center;min-height:330px;perspective:1000px;touch-action:pan-y}.halo{position:absolute;width:min(85%,330px);aspect-ratio:1;border:1px solid rgba(198,245,141,.18);border-radius:50%;box-shadow:0 0 70px rgba(143,207,83,.08),inset 0 0 55px rgba(143,207,83,.05);animation:halo 9s ease-in-out infinite}.halo:before,.halo:after{content:"";position:absolute;inset:10%;border:1px solid rgba(198,245,141,.15);border-radius:50%;transform:rotateX(68deg) rotateZ(25deg)}.halo:after{inset:-8%;transform:rotateX(68deg) rotateZ(-30deg)}
+.house{position:relative;width:280px;height:260px;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,-18deg));transition:transform .16s ease-out;animation:houseFloat 7s ease-in-out infinite;filter:drop-shadow(0 30px 28px rgba(0,0,0,.48))}.house svg{width:100%;height:100%;overflow:visible}.house-shadow{position:absolute;bottom:18px;width:220px;height:28px;border-radius:50%;background:rgba(143,207,83,.18);filter:blur(20px);animation:shadow 7s ease-in-out infinite}
+.stage-label{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);white-space:nowrap;color:#a9b89f;font-size:9px;letter-spacing:.19em;text-transform:uppercase}.stage-label b{color:#c8ff83;font-weight:500}
+.bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 14px;padding:15px 8px 2px;border-top:1px solid rgba(223,255,208,.13);color:#92a38a;font-size:9px;letter-spacing:.16em}.bottom strong{color:#d5f6b5;font-weight:500}
+@keyframes houseFloat{0%,100%{translate:0 5px}50%{translate:0 -10px}}@keyframes halo{0%,100%{transform:scale(.96);opacity:.55}50%{transform:scale(1.05);opacity:1}}@keyframes shadow{0%,100%{transform:scale(1);opacity:.65}50%{transform:scale(.82);opacity:.38}}@keyframes sheen{0%,64%,100%{transform:translateX(-120%);opacity:.2}82%{transform:translateX(120%);opacity:.8}}
+@media(max-width:700px){.hero{padding:12px;border-radius:23px;min-height:unset}.nav{padding:12px;align-items:flex-start}.navlinks{gap:11px;justify-content:flex-end}.navlinks a{font-size:9px}.content{grid-template-columns:1fr;gap:0;padding:35px 14px 12px}.copy{max-width:none}h1{font-size:clamp(39px,10vw,58px)}.desc{font-size:13px}.stage{min-height:270px;margin-top:4px}.house{scale:.86}.bottom{font-size:8px;letter-spacing:.1em;margin:0 5px}.micro{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.hero:after,.halo,.house,.house-shadow{animation:none!important}.cta{transition:none}}
+</style>
+</head>
+<body>
+<section class="hero" id="sp-hero">
+ <nav class="nav"><div class="brand">SMARTPROPERTY AI<small>REAL ESTATE INTELLIGENCE</small></div><div class="navlinks"><a href="#live-properties" target="_parent">PROPERTIES</a><a href="#ai-insights" target="_parent">AI INSIGHTS</a><a href="#affordability" target="_parent">AFFORDABILITY</a></div></nav>
+ <div class="content">
+  <div class="copy"><div class="eyebrow">Discover · Analyse · Invest</div><h1>A place to call home.<span>A future to invest in.</span></h1><p class="desc">Explore properties across India, understand their true value and discover the right opportunity with intelligent property insights.</p><div class="actions"><a class="cta" href="#live-properties" target="_parent">EXPLORE PROPERTIES <span>↗</span></a><span class="micro">INTELLIGENCE, WITH A HUMAN TOUCH</span></div></div>
+  <div class="stage" id="house-stage"><div class="halo"></div><div class="house" id="house-model"><svg viewBox="0 0 320 300" role="img" aria-label="Three-dimensional modern glass house illustration">
+   <defs><linearGradient id="front" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1ffe7" stop-opacity=".94"/><stop offset=".45" stop-color="#a9d98b" stop-opacity=".74"/><stop offset="1" stop-color="#426746" stop-opacity=".92"/></linearGradient><linearGradient id="side" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9ecb80" stop-opacity=".78"/><stop offset="1" stop-color="#172b1b" stop-opacity=".96"/></linearGradient><linearGradient id="roof" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#edffd9" stop-opacity=".95"/><stop offset="1" stop-color="#789f61" stop-opacity=".8"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#dffff0" stop-opacity=".92"/><stop offset="1" stop-color="#69a77b" stop-opacity=".28"/></linearGradient><filter id="glow"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+   <ellipse cx="165" cy="264" rx="115" ry="17" fill="#9ddc71" opacity=".17" filter="url(#glow)"/>
+   <path d="M56 127 L165 58 L274 119 L164 188 Z" fill="url(#roof)" stroke="#e6ffd4" stroke-opacity=".75" stroke-width="2"/>
+   <path d="M56 127 L164 188 L164 260 L56 199 Z" fill="url(#front)" stroke="#e1ffd0" stroke-opacity=".7" stroke-width="1.5"/>
+   <path d="M164 188 L274 119 L274 193 L164 260 Z" fill="url(#side)" stroke="#d8ffc0" stroke-opacity=".5" stroke-width="1.5"/>
+   <path d="M56 127 L165 58 L274 119 L164 188 Z" fill="none" stroke="#f1ffe8" stroke-width="2" stroke-opacity=".8"/>
+   <path d="M79 136 L164 82 L248 127 L164 177 Z" fill="#18291b" fill-opacity=".35" stroke="#eaffdd" stroke-opacity=".4"/>
+   <path d="M91 145 L164 101 L164 177 L91 137 Z" fill="url(#glass)" stroke="#f2ffe9" stroke-opacity=".85" stroke-width="2"/>
+   <path d="M174 101 L236 132 L236 180 L174 214 Z" fill="url(#glass)" stroke="#e8ffda" stroke-opacity=".72" stroke-width="2"/>
+   <path d="M174 101 L174 214 M205 117 L205 196" stroke="#edffe1" stroke-opacity=".55" stroke-width="2"/>
+   <path d="M105 148 L145 170 L145 226 L105 204 Z" fill="#142819" fill-opacity=".76" stroke="#e4ffd2" stroke-opacity=".72" stroke-width="2"/>
+   <path d="M118 155 L132 163 L132 214 L118 206 Z" fill="#b7f1a1" fill-opacity=".48"/>
+   <path d="M164 188 L164 260" stroke="#edffdf" stroke-opacity=".58" stroke-width="2"/>
+   <path d="M56 199 L164 260 L274 193" fill="none" stroke="#e7ffd7" stroke-opacity=".55" stroke-width="2"/>
+   <path d="M70 123 L165 62 L261 116" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="3"/>
+   <path d="M64 207 L164 265 L266 202" fill="none" stroke="#b9f18f" stroke-opacity=".65" stroke-width="1.5" filter="url(#glow)"/>
+  </svg></div><div class="house-shadow"></div><div class="stage-label"><b>✦</b> A smarter view of real estate</div></div>
+ </div>
+ <div class="bottom"><span>01 / <strong>DISCOVER</strong></span><span>02 / ANALYSE</span><span>03 / INVEST WITH CONFIDENCE</span><span>INDIA · IN</span></div>
+</section>
+<script>
+(()=>{const stage=document.getElementById('house-stage'),house=document.getElementById('house-model');if(!stage||!house)return;let raf=0;stage.addEventListener('pointermove',e=>{if(e.pointerType==='touch')return;const r=stage.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{house.style.setProperty('--rx',((.5-y)*13)+'deg');house.style.setProperty('--ry',(-18+(x-.5)*25)+'deg')})});stage.addEventListener('pointerleave',()=>{house.style.setProperty('--rx','0deg');house.style.setProperty('--ry','-18deg')})})();
+</script>
+</body></html>
 """, height=550, scrolling=False)
 
 
@@ -5593,3 +5509,44 @@ st.markdown(r"""
 """, unsafe_allow_html=True)
 
 
+
+
+# DRIFT-inspired forest-glass visual skin — UI-only override.
+st.markdown(r"""<style>
+:root{--sp-bg:#070b08;--sp-panel:rgba(18,29,19,.68);--sp-panel-strong:rgba(21,35,22,.84);--sp-border:rgba(205,255,174,.19);--sp-lime:#c8ff83;--sp-lime-soft:#a9d979;--sp-text:#edf4e9;--sp-muted:#aab9a2}
+.stApp{background:radial-gradient(ellipse at 78% 10%,rgba(102,151,63,.17),transparent 34%),radial-gradient(ellipse at 12% 38%,rgba(73,119,58,.13),transparent 36%),linear-gradient(135deg,#060906 0%,#0b120c 48%,#080d09 100%)!important;color:var(--sp-text)!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+.stApp [data-testid="stAppViewContainer"],.stApp [data-testid="stMain"],.stApp [data-testid="stMainBlockContainer"],.stApp .block-container{background:transparent!important}
+.stApp .block-container{max-width:1500px;padding-top:1.4rem;padding-bottom:4rem}
+.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp h5,.stApp h6,.stApp [data-testid="stMarkdownContainer"] h1,.stApp [data-testid="stMarkdownContainer"] h2,.stApp [data-testid="stMarkdownContainer"] h3{color:#f0f6eb!important;letter-spacing:-.035em!important}
+.stApp p,.stApp li,.stApp label,.stApp [data-testid="stCaptionContainer"],.stApp [data-testid="stMarkdownContainer"]{color:#c0cdb9}
+.stApp [data-testid="stCaptionContainer"]{color:#9eaf96!important}
+.stApp a{color:#c8ff83!important}
+section[data-testid="stSidebar"]{background:rgba(9,16,10,.88)!important;border-right:1px solid rgba(205,255,174,.15)!important;backdrop-filter:blur(30px) saturate(145%)!important;-webkit-backdrop-filter:blur(30px) saturate(145%)!important;box-shadow:12px 0 45px rgba(0,0,0,.22)!important}
+section[data-testid="stSidebar"]>div{background:transparent!important}
+section[data-testid="stSidebar"] h1,section[data-testid="stSidebar"] h2,section[data-testid="stSidebar"] h3,section[data-testid="stSidebar"] p,section[data-testid="stSidebar"] label,section[data-testid="stSidebar"] .stCaption{color:#e8f1e2!important}
+.stApp [data-testid="stVerticalBlockBorderWrapper"],.stApp [data-testid="stExpander"],.stApp [data-testid="stForm"],.stApp [data-testid="stPopover"]>div{background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;border:1px solid var(--sp-border)!important;border-radius:22px!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important;box-shadow:0 18px 48px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08)!important}
+.stApp [data-testid="stMetric"]{background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025))!important;border:1px solid rgba(205,255,174,.20)!important;border-radius:20px!important;backdrop-filter:blur(24px)!important;box-shadow:0 15px 38px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important}
+.stApp [data-testid="stMetricLabel"],.stApp [data-testid="stMetricLabel"] *{color:#aebda5!important}.stApp [data-testid="stMetricValue"],.stApp [data-testid="stMetricValue"] *{color:#eaffdf!important}
+.stApp input,.stApp textarea,.stApp [data-baseweb="input"]>div,.stApp [data-baseweb="textarea"]>div,.stApp [data-baseweb="select"]>div,.stApp [data-testid="stDateInput"] input,.stApp [data-testid="stTimeInput"] input{background:rgba(7,14,8,.72)!important;color:#edf5e9!important;border:1px solid rgba(205,255,174,.22)!important;border-radius:13px!important;box-shadow:inset 0 1px 4px rgba(0,0,0,.22)!important}
+.stApp input::placeholder,.stApp textarea::placeholder{color:#81917a!important}
+.stApp [data-baseweb="select"] span,.stApp [data-baseweb="select"] input{color:#edf5e9!important}
+.stApp [data-baseweb="popover"],.stApp [role="listbox"],.stApp [data-baseweb="menu"]{background:#101a11!important;border:1px solid rgba(205,255,174,.2)!important;color:#edf5e9!important}
+.stApp [role="option"]{color:#edf5e9!important}.stApp [role="option"]:hover{background:rgba(200,255,131,.12)!important}
+.stApp button[kind="primary"],.stApp [data-testid="stBaseButton-primary"]{background:linear-gradient(135deg,#d8ffad,#a9e46b)!important;color:#15210f!important;border:1px solid rgba(229,255,207,.7)!important;border-radius:999px!important;font-weight:750!important;box-shadow:0 8px 24px rgba(159,220,96,.16)!important;transition:transform .22s ease,box-shadow .22s ease!important}
+.stApp button[kind="primary"] *, .stApp [data-testid="stBaseButton-primary"] *{color:#15210f!important}
+.stApp button[kind="primary"]:hover,.stApp [data-testid="stBaseButton-primary"]:hover{transform:translateY(-2px)!important;box-shadow:0 13px 30px rgba(159,220,96,.25)!important}
+.stApp button[kind="secondary"],.stApp [data-testid="stBaseButton-secondary"]{background:rgba(255,255,255,.055)!important;color:#e6f0df!important;border:1px solid rgba(205,255,174,.22)!important;border-radius:999px!important}
+.stApp button[kind="secondary"] *, .stApp [data-testid="stBaseButton-secondary"] *{color:#e6f0df!important}
+.stApp [data-testid="stTabs"] [role="tab"]{color:#9eaf96!important}.stApp [data-testid="stTabs"] [role="tab"][aria-selected="true"]{color:#d7ffad!important;border-bottom-color:#c8ff83!important}
+.stApp [data-testid="stDataFrame"],.stApp [data-testid="stTable"],.stApp [data-testid="stPlotlyChart"],.stApp [data-testid="stVegaLiteChart"]{border:1px solid rgba(205,255,174,.15)!important;border-radius:18px!important;overflow:hidden!important}
+.stApp [data-testid="stAlert"]{background:rgba(200,255,131,.07)!important;border:1px solid rgba(200,255,131,.20)!important;border-radius:16px!important;color:#e8f4df!important}
+.stApp hr{border-color:rgba(205,255,174,.15)!important;background:linear-gradient(90deg,transparent,rgba(200,255,131,.55),rgba(255,255,255,.18),transparent)!important;opacity:.8!important}
+.stApp [data-testid="stProgressBar"]>div>div{background:#c8ff83!important}
+.stApp [data-testid="stSlider"] [role="slider"]{background:#c8ff83!important;border-color:#e7ffd2!important}
+.stApp [data-testid="stCheckbox"] label,.stApp [data-testid="stRadio"] label{color:#dce8d5!important}
+.stApp [data-testid="stDownloadButton"] button,.stApp [data-testid="stLinkButton"] a{border-radius:999px!important}
+.stApp [data-testid="stHeader"]{background:rgba(7,11,8,.35)!important}
+.stApp [data-testid="stToolbar"]{background:rgba(7,11,8,.35)!important}
+@media(max-width:768px){.stApp .block-container{padding-left:1rem;padding-right:1rem;padding-top:1rem}.stApp [data-testid="stMetric"]{padding:14px!important}}
+@media(prefers-reduced-motion:reduce){.stApp *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>""",unsafe_allow_html=True)
