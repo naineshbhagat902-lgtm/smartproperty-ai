@@ -35,6 +35,7 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
 #status{font-size:10px;color:#627d9e;margin-top:9px;min-height:18px;line-height:1.45}
 #status.searching{color:#315f9b;font-weight:700}
 #status.searching:before{content:"";display:inline-block;width:7px;height:7px;margin-right:7px;border-radius:50%;background:#4d91df;box-shadow:0 0 0 3px rgba(77,145,223,.14);animation:searchPulse 1s ease-in-out infinite}
+#transcriptPreview{font-size:10px;color:#29486c;line-height:1.45}
 @keyframes searchPulse{0%,100%{opacity:.55;transform:scale(.85)}50%{opacity:1;transform:scale(1.15)}}
 @media(max-width:480px){.pack-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
@@ -46,6 +47,7 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
         <span>🎮 VOICE PACK STUDIO</span>
         <small>PREMIUM 3D EXPERIENCE</small>
     </div>
+
     <div class="toolbar">
         <select id="language" aria-label="Voice language">
             <option value="en-IN">English (India)</option>
@@ -58,13 +60,20 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
             <option value="male">Male override</option>
         </select>
     </div>
+
     <div class="pack-grid" id="packGrid"></div>
+
     <div class="actions">
         <span id="description">Choose your voice personality.</span>
         <button id="equipPack" type="button">Equip Pack</button>
     </div>
+
     <button id="listen" type="button">🎙️ SPEAK YOUR PROPERTY SEARCH</button>
     <div id="status" role="status" aria-live="polite">Voice search ready.</div>
+
+    <div id="transcriptPreview" aria-live="polite"
+    style="display:none;margin-top:6px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.42);border:1px solid rgba(255,255,255,.65)">
+    </div>
 </div>
 
 <script>
@@ -82,6 +91,7 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
     const equip=document.getElementById("equipPack");
     const listen=document.getElementById("listen");
     const status=document.getElementById("status");
+    const preview=document.getElementById("transcriptPreview");
 
     let active="luxury_agent";
     let selected=active;
@@ -104,6 +114,7 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
                 </span>
             </button>
         `).join("");
+
         description.textContent=packs[selected].desc;
         equip.textContent=active===selected?"Equipped ✓":"Equip Pack";
     }
@@ -114,6 +125,197 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
         selected=card.dataset.pack;
         render();
     });
+
+    function normalizeSpokenNumber(text){
+        const words = {
+            "ninety":"90","eighty":"80","seventy":"70","sixty":"60",
+            "fifty":"50","forty":"40","thirty":"30","twenty":"20",
+            "hundred":"100",
+            "नब्बे":"90","नव्वद":"90","ऐंशी":"80","अस्सी":"80",
+            "सत्तर":"70","साठ":"60","पन्नास":"50","पचास":"50",
+            "चाळीस":"40","चालीस":"40","तीस":"30","वीस":"20",
+            "बीस":"20","शंभर":"100","सौ":"100",
+            "एक":"1","दो":"2","दोन":"2","तीन":"3","चार":"4",
+            "पाच":"5","पाँच":"5","सहा":"6","छह":"6",
+            "सात":"7","आठ":"8","नऊ":"9","नौ":"9"
+        };
+
+        let out=String(text||"").toLowerCase();
+
+        Object.entries(words).sort((a,b)=>b[0].length-a[0].length)
+        .forEach(([word,num])=>{
+            out=out.replace(
+                new RegExp("(^|[\\s,])"+word+"(?=[\\s,]|$)","g"),
+                "$1"+num
+            );
+        });
+
+        return out;
+    }
+
+    function parseVoiceCommand(transcript){
+        const text=normalizeSpokenNumber(transcript).replace(/\s+/g," ");
+
+        const result={
+            city:"",
+            min_budget:null,
+            max_budget:null,
+            bedrooms:"",
+            transaction:""
+        };
+
+        if(!text)return result;
+
+        const aliases={
+            "मुंबई":"Mumbai",
+            "बॉम्बे":"Mumbai",
+            "bombay":"Mumbai",
+            "mumbai":"Mumbai",
+            "पुणे":"Pune",
+            "pune":"Pune",
+            "ठाणे":"Thane",
+            "thane":"Thane",
+            "नवी मुंबई":"Navi Mumbai",
+            "navi mumbai":"Navi Mumbai",
+            "बेंगलुरु":"Bengaluru",
+            "बेंगलूरु":"Bengaluru",
+            "बैंगलोर":"Bengaluru",
+            "bangalore":"Bengaluru",
+            "bengaluru":"Bengaluru",
+            "वाशी":"Vashi",
+            "vashi":"Vashi",
+            "पनवेल":"Panvel",
+            "panvel":"Panvel",
+            "अलीबाग":"Alibaug",
+            "अलिबाग":"Alibaug",
+            "alibaug":"Alibaug",
+            "alibag":"Alibaug",
+            "कर्जत":"Karjat",
+            "karjat":"Karjat",
+            "खोपोली":"Khopoli",
+            "khopoli":"Khopoli",
+            "लद्दाख":"Ladakh",
+            "लद्दाख़":"Ladakh",
+            "ladakh":"Ladakh"
+        };
+
+        const amount="(\\d[\\d,]*(?:\\.\\d+)?)\\s*(crores?|cr|करोड़|कोटी|lakhs?|lacs?|lac|लाख)?";
+
+        let m=text.match(new RegExp(
+            "(?:under|below|less than|maximum|max|up to|upto|तक|से कम|पर्यंत)\\s*"+amount,"i"
+        ));
+
+        if(m){
+            let n=Number(m[1].replace(/,/g,""));
+            const unit=(m[2]||"").toLowerCase();
+            result.max_budget=Math.round(
+                /crore|^cr$|करोड़|कोटी/.test(unit)?n*100:n
+            );
+        }else{
+            m=text.match(new RegExp(amount+"\\s*(?:तक|से कम|पर्यंत)","i"));
+            if(m){
+                let n=Number(m[1].replace(/,/g,""));
+                const unit=(m[2]||"").toLowerCase();
+                result.max_budget=Math.round(
+                    /crore|^cr$|करोड़|कोटी/.test(unit)?n*100:n
+                );
+            }
+        }
+
+        m=text.match(new RegExp(
+            "(?:above|over|more than|minimum|min|at least|से ज्यादा|से अधिक|पेक्षा जास्त)\\s*"+amount,"i"
+        ));
+
+        if(m){
+            let n=Number(m[1].replace(/,/g,""));
+            const unit=(m[2]||"").toLowerCase();
+            result.min_budget=Math.round(
+                /crore|^cr$|करोड़|कोटी/.test(unit)?n*100:n
+            );
+        }
+
+        if(result.max_budget===null && result.min_budget===null){
+            m=text.match(new RegExp(
+                "(?:budget|around|approximately|बजट|बजेट)\\s*(?:of\\s*)?"+amount,"i"
+            ));
+
+            if(m){
+                let n=Number(m[1].replace(/,/g,""));
+                const unit=(m[2]||"").toLowerCase();
+                result.max_budget=Math.round(
+                    /crore|^cr$|करोड़|कोटी/.test(unit)?n*100:n
+                );
+            }
+        }
+
+        const bhk=text.match(/\b([1-5])\s*(?:bhk|bedroom|bedrooms|beds?)\b/i);
+        if(bhk)result.bedrooms=bhk[1];
+
+        if(/\b(rent|rental|lease|to let)\b|किराये|किराए|भाड्याने|भाडे/i.test(text)){
+            result.transaction="For rent";
+        }else if(/\b(buy|purchase|sale|sell|for sale)\b|खरीद|खरेदी|विकत/i.test(text)){
+            result.transaction="For sale";
+        }
+
+        // Prefer known Indian locations anywhere in the transcript.
+        const foldedText=text.toLowerCase();
+        const knownPlace=Object.keys(aliases)
+            .sort((a,b)=>b.length-a.length)
+            .find(k=>foldedText.includes(k));
+
+        let location="";
+
+        if(knownPlace){
+            location=aliases[knownPlace];
+        }else{
+            let lm=text.match(
+                /\b(?:in|at|near|around|within)\s+(.+?)(?=\s+(?:under|below|less than|maximum|max|up to|upto|above|over|budget|with|for sale|for rent|rent|sale|buy|purchase)\b|$)/i
+            );
+
+            if(lm)location=lm[1];
+
+            if(!location){
+                lm=text.match(
+                    /(.{1,90}?)\s*(?:में|मे|मध्ये|जवळ|mein|madhye|javal)(?:\s|$)/i
+                );
+                if(lm)location=lm[1];
+            }
+        }
+
+        if(!location){
+            location=text
+                .replace(/(?:under|below|less than|maximum|max|up to|upto|तक|से कम|पर्यंत)\s*\d[\d,]*(?:\.\d+)?\s*(?:crores?|cr|करोड़|कोटी|lakhs?|lacs?|lac|लाख)?/ig," ")
+                .replace(/\d[\d,]*(?:\.\d+)?\s*(?:crores?|cr|करोड़|कोटी|lakhs?|lacs?|lac|लाख)/ig," ")
+                .replace(/\b(?:please|hey|okay|ok|show me|show|find|search for|search|look for|i want|i need|give me|properties|property|homes|home|flats|flat|apartments|apartment|in|at|near|for sale|for rent|rent|sale|buy|purchase)\b/ig," ")
+                .replace(/मुझे|मुझको|मला|पाहिजे|दिखाओ|दिखाइए|ढूंढकर|ढूंढ|खोजो|शोधा|दाखवा|प्रॉपर्टी|मालमत्ता|घर|तक|में|मे|मध्ये|किराये|किराए/g," ")
+                .replace(/\s+/g," ").trim();
+        }
+
+        location=location
+            .replace(/^(?:please|hey|okay|ok|मुझे|मुझको|मला|show me|find|search for|search|look for|i want|i need|give me)\s+/i,"")
+            .replace(/\b(?:properties|property|homes|home|flats|flat|apartments|apartment|please|for sale|for rent|rent|sale|buy|purchase)\b/ig," ")
+            .replace(/\s+/g," ").trim().replace(/[.,!?;:]+$/,"");
+
+        const folded=location.toLowerCase();
+
+        if(aliases[folded]){
+            location=aliases[folded];
+        }else{
+            const known=Object.keys(aliases)
+                .sort((a,b)=>b.length-a.length)
+                .find(k=>folded.includes(k));
+            if(known)location=aliases[known];
+        }
+
+        if(location && location.length<=90 &&
+            !/^(property|properties|home|homes|flat|flats)$/i.test(location)){
+            result.city=location.split(" ")
+                .map(w=>w?w[0].toUpperCase()+w.slice(1):"")
+                .join(" ");
+        }
+
+        return result;
+    }
 
     function send(value){
         window.parent.postMessage({
@@ -127,6 +329,7 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
         active=selected;
         render();
         setStatus(packs[active].name+" pack equipped.");
+
         send({
             type:"voice_pack_equipped",
             personality:active,
@@ -135,14 +338,16 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
     });
 
     listen.addEventListener("click",function(){
-        const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+        const SpeechRecognition=
+            window.SpeechRecognition||window.webkitSpeechRecognition;
 
         if(!window.isSecureContext){
             setStatus("Microphone access requires a secure HTTPS connection.");
             return;
         }
+
         if(!SpeechRecognition){
-            setStatus("Speech recognition is unavailable in this browser. Please use Chrome or an updated browser.");
+            setStatus("Speech recognition is unavailable. Please use Chrome or an updated browser.");
             return;
         }
 
@@ -157,6 +362,7 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
 
         const selectedLanguage=document.getElementById("language").value;
         const selectedGender=document.getElementById("gender").value;
+
         const currentRecognition=new SpeechRecognition();
         recognition=currentRecognition;
 
@@ -180,11 +386,31 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
             }
 
             const transcript=event.results[0][0].transcript;
-            setStatus("Searching properties for: "+transcript,true);
+            const parsed=parseVoiceCommand(transcript);
+
+            const summary=[];
+            if(parsed.city)summary.push("Location: "+parsed.city);
+            if(parsed.max_budget!==null)summary.push("Maximum: ₹"+parsed.max_budget+" lakh");
+            if(parsed.min_budget!==null)summary.push("Minimum: ₹"+parsed.min_budget+" lakh");
+            if(parsed.bedrooms)summary.push(parsed.bedrooms+" BHK");
+            if(parsed.transaction)summary.push(parsed.transaction);
+
+            preview.style.display="block";
+            preview.textContent=summary.length
+                ? "Heard: "+transcript+" | Detected: "+summary.join(" · ")
+                : "Heard: "+transcript+" | Please include an Indian city or locality.";
+
+            setStatus(
+                parsed.city
+                ? "Applying your search filters..."
+                : "I heard you, but could not identify the location. Please say the city name clearly.",
+                Boolean(parsed.city)
+            );
 
             send({
                 type:"voice_search",
                 transcript:transcript,
+                parsed:parsed,
                 language:selectedLanguage,
                 gender:selectedGender,
                 personality:active,
@@ -198,21 +424,25 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
 
         currentRecognition.onerror=function(event){
             const messages={
-                "not-allowed":"Microphone permission is blocked. Allow microphone access for this site.",
-                "service-not-allowed":"Speech recognition service is not allowed by this browser.",
-                "audio-capture":"No microphone was found. Check your Mac microphone settings.",
+                "not-allowed":"Microphone permission is blocked. Allow microphone access.",
+                "service-not-allowed":"Speech recognition service is not allowed.",
+                "audio-capture":"No microphone was found. Check your microphone settings.",
                 "network":"Speech recognition network error. Check your internet connection.",
                 "no-speech":"No speech detected. Press the button and try again.",
                 "language-not-supported":"This browser does not support "+selectedLanguage+". Try another language.",
                 "aborted":"Voice recognition was stopped."
             };
+
             setStatus(messages[event.error]||("Voice recognition error: "+event.error));
         };
 
         currentRecognition.onend=function(){
             listen.disabled=false;
             listen.textContent="🎙️ SPEAK YOUR PROPERTY SEARCH";
-            if(recognition===currentRecognition)recognition=null;
+
+            if(recognition===currentRecognition){
+                recognition=null;
+            }
         };
 
         try{
@@ -227,11 +457,17 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
 
     window.addEventListener("message",function(event){
         const data=event.data||{};
+
         if(data.type==="streamlit:render"){
             const args=data.args||{};
+
             if(args.voice_status){
-                setStatus(args.voice_status,/searching|looking up|fetching/i.test(args.voice_status));
+                setStatus(
+                    args.voice_status,
+                    /searching|looking up|fetching/i.test(args.voice_status)
+                );
             }
+
             if(args.selected_pack&&packs[args.selected_pack]){
                 active=args.selected_pack;
                 selected=active;
@@ -253,6 +489,7 @@ select{flex:1;min-width:110px;padding:11px;border-radius:13px;border:1px solid w
         const measured=studio
             ?Math.ceil(studio.getBoundingClientRect().bottom+24)
             :Math.ceil(document.body.scrollHeight+24);
+
         const height=Math.max(380,measured,document.documentElement.scrollHeight);
 
         window.parent.postMessage({
