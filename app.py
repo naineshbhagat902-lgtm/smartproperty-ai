@@ -3365,7 +3365,30 @@ with st.container(border=True):
         if event_id and event_id != st.session_state.get("_voice_search_event_id"):
             st.session_state["_voice_search_event_id"] = event_id
             transcript = str(voice_search_event.get("transcript") or "").strip()
-            parsed_voice = _parse_voice_property_search(transcript)
+            _browser_parsed = voice_search_event.get("parsed")
+            parsed_voice = _browser_parsed if isinstance(_browser_parsed, dict) else _parse_voice_property_search(transcript)
+            # Validate browser-provided fields before applying them to Streamlit state.
+            if isinstance(parsed_voice, dict):
+                _clean_parsed = {}
+                _city_value = str(parsed_voice.get("city") or "").strip()
+                if _city_value and len(_city_value) <= 90:
+                    _clean_parsed["city"] = normalize_squareyards_location(_city_value)
+                for _budget_key in ("min_budget", "max_budget"):
+                    _budget_value = parsed_voice.get(_budget_key)
+                    if _budget_value is not None:
+                        try:
+                            _budget_value = int(float(_budget_value))
+                            if 0 <= _budget_value <= 100000:
+                                _clean_parsed[_budget_key] = _budget_value
+                        except (TypeError, ValueError):
+                            pass
+                _bedroom_value = str(parsed_voice.get("bedrooms") or "").strip()
+                if _bedroom_value in {"1", "2", "3", "4", "5"}:
+                    _clean_parsed["bedrooms"] = _bedroom_value
+                _transaction_value = str(parsed_voice.get("transaction") or "").strip()
+                if _transaction_value in {"For sale", "For rent"}:
+                    _clean_parsed["transaction"] = _transaction_value
+                parsed_voice = _clean_parsed
             if parsed_voice.get("city"):
                 st.session_state["global_search_location"] = parsed_voice["city"]
             if parsed_voice.get("bedrooms"):
