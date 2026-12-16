@@ -2182,6 +2182,357 @@ def _play_voice_audio(audio_bytes, spoken_text, language="en-IN",
     )
 
 
+
+
+# ============================================================
+# MULTILINGUAL DYNAMIC VOICE DIALOGUES
+# Five packs x three languages. Each situation has four lines.
+# Dialogue rotation is per session and avoids immediate repeats.
+# ============================================================
+VOICE_DIALOGUES = {
+    "bollywood": {
+        "en-IN": {
+            "search": [
+                "Lights, camera, house hunt! {location} is our next big scene. Budget: {budget}.",
+                "The story moves to {location}! Let's find a property worthy of the big screen.",
+                "A new address, a new blockbuster. Searching {location} with your budget of {budget}.",
+                "Plot twist incoming! Your next dream home could be waiting in {location}.",
+            ],
+            "found": [
+                "What an entry! {count} properties found in {location}. The spotlight is yours!",
+                "A blockbuster result! {count} options in {location}. One of these could steal the show.",
+                "Interval is over and the property hunt is alive! {count} matches in {location}.",
+                "The camera loves this location! {count} properties found. Your next scene starts here.",
+            ],
+            "empty": [
+                "That plot twist was not in the script. No exact matches in {location}. Let's change the filters, not the city.",
+                "No properties made the final cut in {location}. Try a wider budget or fewer filters.",
+                "The casting call is open, but no listing showed up in {location}. Let's try again.",
+                "No exact-location stars found in {location}. We won't fake a nearby-city cameo. Try another filter.",
+            ],
+        },
+        "hi-IN": {
+            "search": [
+                "लाइट्स, कैमरा, घर की तलाश! अगला सीन {location} में है। आपका बजट है {budget}।",
+                "कहानी अब {location} पहुँची है! चलिए, आपके सपनों वाला घर ढूँढते हैं।",
+                "नया पता, नई ब्लॉकबस्टर! {location} में {budget} के हिसाब से प्रॉपर्टी खोज रहे हैं।",
+                "कहानी में ट्विस्ट आ सकता है! शायद आपका अगला घर {location} में इंतज़ार कर रहा है।",
+            ],
+            "found": [
+                "क्या शानदार एंट्री है! {location} में {count} प्रॉपर्टी मिलीं। अब स्पॉटलाइट आपकी!",
+                "ब्लॉकबस्टर नतीजे! {location} में {count} विकल्प मिले हैं। इनमें से कोई दिल जीत सकता है।",
+                "इंटरवल खत्म, घर की तलाश जारी! {location} में {count} विकल्प मिले हैं।",
+                "कैमरा भी इस लोकेशन को पसंद कर रहा है! {location} में {count} प्रॉपर्टी मिलीं।",
+            ],
+            "empty": [
+                "अरे, कहानी में ये ट्विस्ट नहीं था! {location} में सटीक प्रॉपर्टी नहीं मिली। शहर नहीं, पहले फ़िल्टर बदलकर देखते हैं।",
+                "{location} में कोई प्रॉपर्टी फाइनल नहीं हुई। बजट थोड़ा बढ़ाएँ या फ़िल्टर कम करें।",
+                "ऑडिशन जारी है, लेकिन {location} में अभी कोई लिस्टिंग नहीं मिली। एक और कोशिश करें?",
+                "{location} में सटीक लोकेशन वाली प्रॉपर्टी नहीं मिली। हम पास के शहर को आपका शहर बताकर नहीं दिखाएँगे।",
+            ],
+        },
+        "mr-IN": {
+            "search": [
+                "लाईट्स, कॅमेरा, घराचा शोध! पुढचं दृश्य {location} मध्ये. तुमचं बजेट {budget}.",
+                "कथा आता {location} मध्ये पोहोचली आहे! चला, स्वप्नातलं घर शोधूया.",
+                "नवा पत्ता, नवी ब्लॉकबस्टर! {location} मध्ये {budget} पर्यंत प्रॉपर्टी शोधत आहोत.",
+                "कथेत ट्विस्ट येऊ शकतो! तुमचं पुढचं घर कदाचित {location} मध्ये वाट पाहत असेल.",
+            ],
+            "found": [
+                "काय भारी एन्ट्री! {location} मध्ये {count} प्रॉपर्टीज मिळाल्या. आता स्पॉटलाइट तुमच्यावर!",
+                "ब्लॉकबस्टर निकाल! {location} मध्ये {count} पर्याय मिळाले. एखादा पर्याय मन जिंकू शकतो.",
+                "इंटरव्हल संपला, घराचा शोध सुरूच! {location} मध्ये {count} पर्याय मिळाले.",
+                "कॅमेरालाही ही लोकेशन आवडली! {location} मध्ये {count} प्रॉपर्टीज मिळाल्या.",
+            ],
+            "empty": [
+                "अरेरे, कथेत असा ट्विस्ट नव्हता! {location} मध्ये अचूक प्रॉपर्टी मिळाली नाही. आधी फिल्टर्स बदलून पाहूया.",
+                "{location} मधली कोणतीही प्रॉपर्टी फायनल झाली नाही. बजेट वाढवा किंवा फिल्टर्स कमी करा.",
+                "ऑडिशन सुरू आहे, पण {location} मध्ये लिस्टिंग मिळाली नाही. पुन्हा प्रयत्न करूया.",
+                "{location} मध्ये अचूक लोकेशनची प्रॉपर्टी नाही. जवळचं शहर तुमचं शहर म्हणून दाखवणार नाही.",
+            ],
+        },
+    },
+    "comedy": {
+        "en-IN": {
+            "search": [
+                "Searching {location} with {budget}. Wallet, please don't faint.",
+                "Let's find a home in {location}. Your bank account has been warned.",
+                "House hunt in {location}! Dreams are unlimited; the budget has other plans.",
+                "Checking {location} for your next home. EMI jokes are loading.",
+            ],
+            "found": [
+                "Good news! {count} homes in {location}. Your wallet may now begin negotiating.",
+                "{count} options found in {location}! Your bank balance has left the chat.",
+                "Look at that! {count} properties in {location}. Don't celebrate until the EMI agrees.",
+                "We found {count} matches in {location}. Your future sofa is already judging your choices.",
+            ],
+            "empty": [
+                "No exact matches in {location}. Even the listings are playing hard to get. Try relaxing the filters.",
+                "Nothing found in {location}. Your wallet can stop sweating for now. Try another budget.",
+                "Zero matches! The property market is ghosting us. Let's widen the search filters.",
+                "No exact listings in {location}. We won't send you on a blind date with a nearby city.",
+            ],
+        },
+        "hi-IN": {
+            "search": [
+                "{location} में {budget} के बजट में घर ढूँढ रहे हैं। वॉलेट भाई, बेहोश मत होना!",
+                "{location} में घर खोजते हैं। बैंक अकाउंट को पहले ही चेतावनी दे दी है।",
+                "घर के सपने बड़े हैं, बजट थोड़ा शर्मीला है! चलिए {location} देखते हैं।",
+                "{location} में आपका अगला घर खोज रहे हैं। EMI वाले चुटकुले रास्ते में हैं!",
+            ],
+            "found": [
+                "खुशखबरी! {location} में {count} घर मिले। अब वॉलेट से बातचीत शुरू करें!",
+                "{location} में {count} विकल्प मिले! बैंक बैलेंस अभी चैट छोड़कर चला गया है।",
+                "वाह! {location} में {count} प्रॉपर्टी मिलीं। EMI की मंज़ूरी के बाद ही पार्टी करना!",
+                "{location} में {count} विकल्प मिले। आपका भविष्य वाला सोफा भी आपकी पसंद जज कर रहा है!",
+            ],
+            "empty": [
+                "{location} में सटीक विकल्प नहीं मिले। लगता है प्रॉपर्टी भी नखरे दिखा रही है! फ़िल्टर थोड़ा कम करें।",
+                "कुछ नहीं मिला! फिलहाल आपका वॉलेट चैन की साँस ले सकता है। बजट बदलकर देखें।",
+                "ज़ीरो मैच! लगता है मार्केट हमें भाव नहीं दे रहा। फ़िल्टर थोड़ा ढीला करें।",
+                "{location} में लिस्टिंग नहीं मिली। किसी दूसरे शहर को चुपके से आपका शहर बनाकर नहीं दिखाएँगे!",
+            ],
+        },
+        "mr-IN": {
+            "search": [
+                "{location} मध्ये {budget} बजेटमध्ये घर शोधतोय. वॉलेटभाऊ, बेशुद्ध होऊ नकोस!",
+                "{location} मध्ये घर शोधूया. बँक खात्याला आधीच सावध केलंय.",
+                "स्वप्नं मोठी आहेत, बजेट थोडं लाजतंय! चला {location} पाहूया.",
+                "{location} मध्ये तुमचं पुढचं घर शोधतोय. EMI चे विनोद तयार आहेत!",
+            ],
+            "found": [
+                "गुड न्यूज! {location} मध्ये {count} घरं मिळाली. आता वॉलेटशी चर्चा करा!",
+                "{location} मध्ये {count} पर्याय मिळाले! बँक बॅलन्सने तर चॅट सोडली आहे.",
+                "वा! {location} मध्ये {count} प्रॉपर्टीज मिळाल्या. EMI हो म्हणेपर्यंत पार्टी नको!",
+                "{location} मध्ये {count} पर्याय मिळाले. तुमचा होणारा सोफा पण तुमची निवड तपासत आहे!",
+            ],
+            "empty": [
+                "{location} मध्ये अचूक पर्याय मिळाले नाहीत. प्रॉपर्टीही भाव खातायत बहुतेक! फिल्टर्स कमी करा.",
+                "काहीच मिळालं नाही! निदान वॉलेटला थोडा आराम. बजेट बदलून पाहा.",
+                "झिरो मॅच! मार्केट आपल्याला भाव देत नाहीये. फिल्टर्स थोडे सैल करूया.",
+                "{location} मध्ये लिस्टिंग नाही. जवळचं शहर तुमचं शहर असल्यासारखं दाखवणार नाही!",
+            ],
+        },
+    },
+    "cricket": {
+        "en-IN": {
+            "search": [
+                "And we're live in {location}! Target budget: {budget}. Let's play for the dream home.",
+                "The search is underway in {location}. Budget is set; let's see who makes the team.",
+                "A fresh innings begins in {location}. Time to find a property that hits the boundary.",
+                "Bowler ready, search ready! Looking for your next home in {location}.",
+            ],
+            "found": [
+                "What a shot! {count} properties found in {location}. That's straight to the boundary!",
+                "The scoreboard says {count} options in {location}. Pick your player of the match.",
+                "A solid innings! {count} property matches in {location}. The choice is yours.",
+                "That's a clean hit! {count} listings in {location}. No need for a third umpire yet.",
+            ],
+            "empty": [
+                "No exact-location score in {location}. The innings isn't over; try changing the filters.",
+                "That's a dot ball: no exact matches in {location}. Let's adjust the field and try again.",
+                "The scoreboard is still zero for {location}. Widen the budget or remove a filter.",
+                "No listings in {location}. We won't count a nearby city as a boundary. Try another filter.",
+            ],
+        },
+        "hi-IN": {
+            "search": [
+                "{location} के मैदान में मैच शुरू! बजट है {budget}। चलिए, ड्रीम होम के लिए खेलते हैं।",
+                "{location} में सर्च शुरू हो गई है। देखते हैं कौन-सी प्रॉपर्टी टीम में आती है!",
+                "{location} में नई पारी शुरू! ऐसी प्रॉपर्टी ढूँढेंगे जो सीधा बाउंड्री मारे।",
+                "गेंदबाज़ तैयार, सर्च तैयार! {location} में आपका अगला घर खोज रहे हैं।",
+            ],
+            "found": [
+                "क्या शॉट है! {location} में {count} प्रॉपर्टी मिलीं। सीधा बाउंड्री के पार!",
+                "स्कोरबोर्ड पर {location} के {count} विकल्प हैं। अब अपना मैन ऑफ द मैच चुनिए!",
+                "शानदार पारी! {location} में {count} प्रॉपर्टी मैच हुईं। फैसला आपका है।",
+                "सीधा छक्का! {location} में {count} लिस्टिंग मिलीं। अभी थर्ड अंपायर की ज़रूरत नहीं!",
+            ],
+            "empty": [
+                "{location} में सटीक लोकेशन का स्कोर नहीं बना। मैच बाकी है, फ़िल्टर बदलकर देखें।",
+                "ये हुई डॉट बॉल! {location} में सटीक विकल्प नहीं मिले। फिर से कोशिश करते हैं।",
+                "{location} का स्कोरबोर्ड अभी शून्य है। बजट बढ़ाएँ या कोई फ़िल्टर हटाएँ।",
+                "{location} में लिस्टिंग नहीं मिली। पास के शहर को बाउंड्री बताकर नहीं गिनेंगे!",
+            ],
+        },
+        "mr-IN": {
+            "search": [
+                "{location} च्या मैदानात सामना सुरू! बजेट आहे {budget}. चला, ड्रीम होमसाठी खेळूया.",
+                "{location} मध्ये शोध सुरू झाला आहे. कोणती प्रॉपर्टी टीममध्ये येते ते पाहूया!",
+                "{location} मध्ये नवी इनिंग सुरू! बाउंड्री मारणारी प्रॉपर्टी शोधूया.",
+                "गोलंदाज तयार, सर्च तयार! {location} मध्ये तुमचं पुढचं घर शोधतोय.",
+            ],
+            "found": [
+                "काय फटका आहे! {location} मध्ये {count} प्रॉपर्टीज मिळाल्या. थेट बाउंड्री पार!",
+                "स्कोअरबोर्डवर {location} चे {count} पर्याय आहेत. आता मॅन ऑफ द मॅच निवडा!",
+                "छान खेळी! {location} मध्ये {count} प्रॉपर्टीज जुळल्या. निर्णय तुमचा!",
+                "थेट षटकार! {location} मध्ये {count} लिस्टिंग मिळाली. अजून थर्ड अंपायर नको!",
+            ],
+            "empty": [
+                "{location} मध्ये अचूक लोकेशनचा स्कोअर झाला नाही. सामना बाकी आहे, फिल्टर्स बदला.",
+                "ही झाली डॉट बॉल! {location} मध्ये अचूक पर्याय नाहीत. पुन्हा प्रयत्न करूया.",
+                "{location} चा स्कोअरबोर्ड अजून शून्य आहे. बजेट वाढवा किंवा फिल्टर काढा.",
+                "{location} मध्ये लिस्टिंग नाही. जवळच्या शहराला बाउंड्री म्हणून मोजणार नाही!",
+            ],
+        },
+    },
+    "luxury_agent": {
+        "en-IN": {
+            "search": [
+                "A refined search begins in {location}, curated around your budget of {budget}.",
+                "Let's explore distinguished addresses in {location}, with your preferences in focus.",
+                "Your next address deserves careful selection. Searching {location} now.",
+                "Discovering considered property options in {location}. Quality first, always.",
+            ],
+            "found": [
+                "A considered selection: {count} property options are available in {location}.",
+                "Your shortlist is ready. We found {count} matching properties in {location}.",
+                "An excellent start. {count} options in {location} are ready for your review.",
+                "Your next address may be among these {count} options in {location}.",
+            ],
+            "empty": [
+                "No exact matches are available in {location} for these filters. We can refine your preferences.",
+                "This search returned no exact listings in {location}. Consider adjusting the budget or property filters.",
+                "A precise match has not appeared in {location} yet. Let us broaden the criteria thoughtfully.",
+                "No verified exact-location options were returned for {location}. We will not substitute another city.",
+            ],
+        },
+        "hi-IN": {
+            "search": [
+                "{location} में आपकी {budget} की पसंद के अनुसार एक प्रीमियम प्रॉपर्टी खोज शुरू करते हैं।",
+                "चलिए, {location} में आपके लिए चुनिंदा और बेहतरीन पते तलाशते हैं।",
+                "आपका अगला पता खास होना चाहिए। {location} में खोज शुरू है।",
+                "{location} में आपकी पसंद के अनुसार प्रॉपर्टी विकल्प खोजे जा रहे हैं।",
+            ],
+            "found": [
+                "आपके लिए चुनिंदा विकल्प तैयार हैं। {location} में {count} प्रॉपर्टी मिलीं।",
+                "आपकी शॉर्टलिस्ट तैयार है। {location} में {count} मिलते-जुलते विकल्प मिले हैं।",
+                "शानदार शुरुआत। {location} में {count} विकल्प आपकी समीक्षा के लिए तैयार हैं।",
+                "आपका अगला खास पता शायद {location} के इन {count} विकल्पों में हो।",
+            ],
+            "empty": [
+                "इन फ़िल्टर के साथ {location} में सटीक विकल्प नहीं मिले। आपकी पसंद के अनुसार फ़िल्टर बदल सकते हैं।",
+                "{location} में सटीक लिस्टिंग नहीं मिली। बजट या प्रॉपर्टी फ़िल्टर बदलकर देखें।",
+                "{location} में अभी सही विकल्प नहीं मिला। चलिए, खोज के मापदंड थोड़ा बढ़ाते हैं।",
+                "{location} में सटीक लोकेशन के विकल्प नहीं मिले। हम किसी दूसरे शहर को विकल्प बनाकर नहीं दिखाएँगे।",
+            ],
+        },
+        "mr-IN": {
+            "search": [
+                "{location} मध्ये तुमच्या {budget} बजेटनुसार प्रीमियम प्रॉपर्टीचा शोध सुरू करूया.",
+                "चला, {location} मधील तुमच्यासाठी निवडक आणि उत्तम पत्ते पाहूया.",
+                "तुमचा पुढचा पत्ता खास असायला हवा. {location} मध्ये शोध सुरू आहे.",
+                "{location} मध्ये तुमच्या पसंतीनुसार प्रॉपर्टी पर्याय शोधत आहोत.",
+            ],
+            "found": [
+                "तुमच्यासाठी निवडक पर्याय तयार आहेत. {location} मध्ये {count} प्रॉपर्टीज मिळाल्या.",
+                "तुमची शॉर्टलिस्ट तयार आहे. {location} मध्ये {count} जुळणारे पर्याय मिळाले.",
+                "उत्तम सुरुवात. {location} मधील {count} पर्याय पाहण्यासाठी तयार आहेत.",
+                "तुमचा पुढचा खास पत्ता कदाचित {location} मधील या {count} पर्यायांमध्ये असेल.",
+            ],
+            "empty": [
+                "या फिल्टर्सनुसार {location} मध्ये अचूक पर्याय मिळाले नाहीत. तुमच्या पसंतीनुसार फिल्टर्स बदलूया.",
+                "{location} मध्ये अचूक लिस्टिंग मिळाली नाही. बजेट किंवा प्रॉपर्टी फिल्टर्स बदला.",
+                "{location} मध्ये अजून योग्य पर्याय मिळाला नाही. शोधाचे निकष थोडे वाढवूया.",
+                "{location} मध्ये अचूक लोकेशनचे पर्याय नाहीत. दुसरे शहर तुमच्या शोधात मिसळणार नाही.",
+            ],
+        },
+    },
+    "royal_judge": {
+        "en-IN": {
+            "search": [
+                "Order in the property court! We shall examine {location} within {budget}.",
+                "The court is now in session. Searching {location}; the budget shall be respected.",
+                "Your Honour, the next case is {location}. Let the property evidence arrive.",
+                "The bench has approved this search. Find a worthy address in {location}.",
+            ],
+            "found": [
+                "The court has reviewed the evidence: {count} properties found in {location}. Shortlist approved.",
+                "Order! {count} options in {location} meet the search. The final verdict is yours.",
+                "The property court records {count} matches in {location}. Proceed to inspect the evidence.",
+                "Verdict: {count} options found in {location}. Choose wisely; the court is watching.",
+            ],
+            "empty": [
+                "The court finds no exact matches in {location}. No nearby-city substitutions shall be permitted.",
+                "No listing has satisfied the court in {location}. Amend the filters and submit again.",
+                "The evidence is insufficient: zero exact matches in {location}. The case remains open.",
+                "Order! No exact property in {location}. The court recommends revising the budget or filters.",
+            ],
+        },
+        "hi-IN": {
+            "search": [
+                "प्रॉपर्टी अदालत में खामोशी! {location} में {budget} के अंदर तलाश शुरू की जाती है।",
+                "अदालत की कार्यवाही शुरू! {location} की खोज होगी और बजट का सम्मान किया जाएगा।",
+                "माननीय अदालत, अगला मामला {location} का है। प्रॉपर्टी के सबूत पेश किए जाएँ!",
+                "पीठ ने इस खोज को मंज़ूरी दी है। {location} में एक योग्य पता तलाशिए।",
+            ],
+            "found": [
+                "अदालत ने सबूत देख लिए हैं: {location} में {count} प्रॉपर्टी मिलीं। शॉर्टलिस्ट मंज़ूर!",
+                "खामोश! {location} में {count} विकल्प मिले हैं। अंतिम फैसला अब आपका है।",
+                "प्रॉपर्टी अदालत में {location} के {count} विकल्प दर्ज किए जाते हैं। जाँच शुरू करें।",
+                "फैसला: {location} में {count} विकल्प मिले। सोच-समझकर चुनिए, अदालत की नज़र है!",
+            ],
+            "empty": [
+                "अदालत को {location} में सटीक विकल्प नहीं मिले। पास के शहर की प्रॉपर्टी दिखाने की अनुमति नहीं है।",
+                "{location} में कोई लिस्टिंग अदालत को संतुष्ट नहीं कर पाई। फ़िल्टर बदलकर दोबारा पेश हों।",
+                "सबूत कम हैं: {location} में सटीक विकल्प शून्य। मामला अभी खुला है।",
+                "अदालत का आदेश! {location} में सटीक प्रॉपर्टी नहीं मिली। बजट या फ़िल्टर में संशोधन करें।",
+            ],
+        },
+        "mr-IN": {
+            "search": [
+                "प्रॉपर्टी दरबारात शांतता! {location} मध्ये {budget} च्या आत शोध सुरू करीत आहोत.",
+                "दरबाराची सुनावणी सुरू! {location} चा शोध घेऊ आणि बजेटचा मान राखू.",
+                "माननीय न्यायालय, पुढील प्रकरण {location} चे आहे. प्रॉपर्टीचे पुरावे सादर करा!",
+                "न्यायपीठाने या शोधाला मंजुरी दिली आहे. {location} मध्ये योग्य पत्ता शोधा.",
+            ],
+            "found": [
+                "न्यायालयाने पुरावे तपासले: {location} मध्ये {count} प्रॉपर्टीज मिळाल्या. शॉर्टलिस्ट मंजूर!",
+                "शांतता! {location} मध्ये {count} पर्याय मिळाले. अंतिम निर्णय आता तुमचा.",
+                "प्रॉपर्टी दरबारात {location} चे {count} पर्याय नोंदवले आहेत. तपासणी सुरू करा.",
+                "निकाल: {location} मध्ये {count} पर्याय मिळाले. विचारपूर्वक निवडा, दरबार लक्ष ठेवून आहे!",
+            ],
+            "empty": [
+                "{location} मध्ये अचूक पर्याय मिळाले नाहीत. जवळच्या शहरातील प्रॉपर्टी दाखवण्याची परवानगी नाही.",
+                "{location} मधील कोणतीही लिस्टिंग न्यायालयाला मान्य झाली नाही. फिल्टर्स बदलून पुन्हा या.",
+                "पुरावे अपुरे आहेत: {location} मध्ये अचूक पर्याय शून्य. प्रकरण अजून सुरू आहे.",
+                "न्यायालयाचा आदेश! {location} मध्ये अचूक प्रॉपर्टी नाही. बजेट किंवा फिल्टर्स बदला.",
+            ],
+        },
+    },
+}
+
+def _dynamic_voice_dialogue(personality, language, situation, **values):
+    """Choose a varied, localized dialogue for the active voice pack."""
+    pack = str(personality or "luxury_agent")
+    lang = str(language or "en-IN")
+    if pack not in VOICE_DIALOGUES:
+        pack = "luxury_agent"
+    if lang not in ("en-IN", "hi-IN", "mr-IN"):
+        lang = "en-IN"
+    situation = situation if situation in ("search", "found", "empty") else "found"
+    templates = VOICE_DIALOGUES[pack][lang][situation]
+    key = f"_voice_dialogue_last_{pack}_{lang}_{situation}"
+    previous = st.session_state.get(key)
+    choices = [i for i in range(len(templates)) if i != previous]
+    # Stable round-robin-like rotation; no random dependency or immediate repeats.
+    counter_key = key + "_counter"
+    counter = int(st.session_state.get(counter_key, 0))
+    index = choices[counter % len(choices)] if choices else 0
+    st.session_state[counter_key] = counter + 1
+    st.session_state[key] = index
+    defaults = {
+        "location": "your selected area",
+        "budget": "your selected budget",
+        "count": 0,
+    }
+    defaults.update(values)
+    try:
+        return templates[index].format(**defaults)
+    except Exception:
+        return templates[index].format(location=defaults["location"], budget=defaults["budget"], count=defaults["count"])
+
+
 def _voice_personality_text(text, personality, language="en-IN"):
     """Add a light, original character flavour without impersonating a real person."""
     text = str(text or "").strip()
@@ -3408,13 +3759,10 @@ with st.container(border=True):
                 else:
                     _voice_budget_text = "आपके बताए बजट में" if _search_language == "hi-IN" else ("तुमच्या सांगितलेल्या बजेटमध्ये" if _search_language == "mr-IN" else "your requested budget")
                 _personality = str(voice_search_event.get("personality") or "luxury_agent")
-                if _search_language == "hi-IN":
-                    _voice_reply = f"बिल्कुल! मैं {_voice_city} में { _voice_budget_text } प्रॉपर्टी खोज रहा हूँ। फ़िल्टर अपडेट हो गए हैं, अब नतीजे देखते हैं।"
-                elif _search_language == "mr-IN":
-                    _voice_reply = f"नक्की! मी {_voice_city} मध्ये { _voice_budget_text } प्रॉपर्टी शोधत आहे. फिल्टर्स अपडेट केले आहेत; आता निकाल पाहूया."
-                else:
-                    _voice_reply = f"Absolutely! I’m searching in {_voice_city} with {_voice_budget_text}. Your filters are updated, and the results are on their way."
-                _voice_reply = _voice_personality_text(_voice_reply, _personality, _search_language)
+                _voice_reply = _dynamic_voice_dialogue(
+                    _personality, _search_language, "search",
+                    location=_voice_city, budget=_voice_budget_text
+                )
                 st.session_state["_voice_search_notice"] = _voice_reply
                 # Run the actual property search on the next Streamlit pass.
                 st.session_state["_voice_auto_search"] = True
@@ -3648,25 +3996,21 @@ with st.container(border=True):
                         f"for {display_location}. Showing up to {len(live_rows)}."
                     )
                     if _voice_triggered_search:
-                        _spoken_listings = st.session_state.get("voice_last_results", [])[:3]
-                        _spoken_details = " ".join(
-                            f"Option {i}: {item.get('title', 'Property listing')}, "
-                            f"{item.get('place', display_location)}, priced at "
-                            f"{item.get('price', 'price not supplied')}."
-                            for i, item in enumerate(_spoken_listings, start=1)
-                        )
                         _result_language = st.session_state.get("_voice_search_language", "en-IN")
-                        if _result_language == "hi-IN":
-                            _results_reply = (f"बहुत बढ़िया! {display_location} में {len(live_rows)} प्रॉपर्टी विकल्प मिले हैं। आपके विकल्प तैयार हैं। " + (_spoken_details if _spoken_details else "आप स्क्रीन पर प्रॉपर्टी कार्ड देख सकते हैं।"))
-                        elif _result_language == "mr-IN":
-                            _results_reply = (f"छान! {display_location} मध्ये {len(live_rows)} प्रॉपर्टी पर्याय मिळाले आहेत. तुमचे पर्याय तयार आहेत. " + (_spoken_details if _spoken_details else "तुम्ही स्क्रीनवर प्रॉपर्टी कार्ड पाहू शकता."))
-                        else:
-                            _results_reply = (f"Great news! I found {len(live_rows)} matching properties in {display_location}. Your property options are ready. " + (_spoken_details if _spoken_details else "You can review the property cards on your screen."))
-                        _results_reply = _voice_personality_text(
-                            _results_reply,
-                            st.session_state.get("_voice_search_personality", "luxury_agent"),
-                            _result_language
+                        _result_pack = st.session_state.get("_voice_search_personality", "luxury_agent")
+                        _results_reply = _dynamic_voice_dialogue(
+                            _result_pack, _result_language, "found",
+                            location=display_location, count=len(live_rows)
                         )
+                        _spoken_listings = st.session_state.get("voice_last_results", [])[:2]
+                        _spoken_details = " ".join(
+                            f"{item.get('title', 'Property listing')}, "
+                            f"{item.get('place', display_location)}, "
+                            f"{item.get('price', 'price not supplied')}."
+                            for item in _spoken_listings
+                        )
+                        if _spoken_details:
+                            _results_reply += " " + _spoken_details
                         try:
                             _results_audio = _make_natural_voice_audio(
                                 _results_reply,
@@ -3905,26 +4249,10 @@ with st.container(border=True):
                         )
                     if _voice_triggered_search:
                         _result_language = st.session_state.get("_voice_search_language", "en-IN")
-                        if _result_language == "hi-IN":
-                            _no_results_reply = (
-                                f"{display_location} में इन फ़िल्टर के साथ सही लोकेशन की प्रॉपर्टी नहीं मिली। "
-                                "मैं किसी दूसरी पास की सिटी की प्रॉपर्टी नहीं दिखाऊँगा। आप उसी इलाके का दूसरा नाम या शहर आज़मा सकते हैं।"
-                            )
-                        elif _result_language == "mr-IN":
-                            _no_results_reply = (
-                                f"{display_location} मध्ये या फिल्टर्सनुसार अचूक लोकेशनच्या प्रॉपर्टी सापडल्या नाहीत. "
-                                "मी दुसऱ्या जवळच्या शहरातील प्रॉपर्टी दाखवणार नाही. त्याच भागाचे दुसरे नाव किंवा शहर वापरून पाहा."
-                            )
-                        else:
-                            _no_results_reply = (
-                                f"I couldn't find exact-location property listings in {display_location} "
-                                "with those filters. I won't substitute listings from a different nearby city. "
-                                "Try another name for the same area or a specific city within that region."
-                            )
-                        _no_results_reply = _voice_personality_text(
-                            _no_results_reply,
-                            st.session_state.get("_voice_search_personality", "luxury_agent"),
-                            _result_language
+                        _result_pack = st.session_state.get("_voice_search_personality", "luxury_agent")
+                        _no_results_reply = _dynamic_voice_dialogue(
+                            _result_pack, _result_language, "empty",
+                            location=display_location
                         )
                         try:
                             _no_results_audio = _make_natural_voice_audio(
