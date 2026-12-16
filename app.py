@@ -4046,13 +4046,9 @@ with st.container(border=True):
                                     area_value = _first_value(item, "areaSqft", "areaText", "area")
                                     bedrooms_value = _first_value(item, "bhk", "bedrooms")
                                     image_candidates = _listing_image_urls(item)
-                                    listing_id = _first_value(item, "id", "propertyId", "propertyid")
-                                    if not image_candidates and listing_id:
-                                        try:
-                                            detail_payload = squareyards_listing_details(listing_id)
-                                            image_candidates = _listing_image_urls(detail_payload)
-                                        except Exception:
-                                            image_candidates = []
+                                    # Keep the first results render fast: do not make a
+                                    # second network request for every listing just to find a photo.
+                                    # The listing's own image URL is used when supplied.
                                     listing_url = _first_value(item, "url", "link", "propertyUrl", "detailUrl")
                                     map_location = _first_value(item, "address", "locality", "location") or place or display_location
                                     map_country = "India"
@@ -4072,15 +4068,10 @@ with st.container(border=True):
                                         price_display = "Price not supplied"
                                     area_value = _first_value(item, "area_sqm", "areaSqm", "size_sqm", "area")
                                     bedrooms_value = _first_value(item, "bedrooms", "beds")
-                                    listing_id = _first_value(item, "id", "listing_id", "listingId")
                                     image_candidates = _listing_image_urls(item)
 
-                                    # Search results normally include images. If a result has
-                                    # no photo URL, try the listing detail endpoint once.
-                                    if not image_candidates and listing_id:
-                                        detail_payload = untera_listing_details(listing_id)
-                                        image_candidates = _listing_image_urls(detail_payload)
-
+                                    # Do not call the detail endpoint per card during the
+                                    # initial search render; it serializes network waits.
                                     listing_url = _first_value(item, "url", "listing_url", "source_url", "sourceUrl", "listingUrl")
                                     map_location = _first_value(item, "address", "location", "city") or display_location
                                     map_country = live_country
@@ -4090,93 +4081,30 @@ with st.container(border=True):
                                         except (TypeError, ValueError):
                                             area_value = str(area_value)
 
-                                # Load provider photos as bytes. This is more reliable than
-                                # passing a remote URL directly to st.image (some CDNs block
-                                # Streamlit's image proxy or require a browser-like request).
-                                # Never reuse a photo URL across different listing cards.
-                                image_url = None
-                                photo_bytes = None
-                                openverse_image = None
-                                openverse_match_type = None
-
-                                # 1) Prefer a genuine image URL supplied by the listing provider.
-                                for candidate_url in image_candidates[:5]:
-                                    if candidate_url in seen_photo_urls:
-                                        continue
-                                    candidate_bytes = _download_listing_photo(candidate_url)
-                                    if candidate_bytes:
-                                        image_url = candidate_url
-                                        photo_bytes = candidate_bytes
-                                        seen_photo_urls.add(candidate_url)
-                                        break
-
-                                # 2) If the listing provider has no usable image, search
-                                # openly licensed photos using the actual building/locality.
-                                # These are references, not claims about the exact unit.
-                                if not photo_bytes:
-                                    reference_candidates, openverse_match_type = _openverse_photo_candidates(
-                                        title, place, display_location, map_country
-                                    )
-                                    for candidate in reference_candidates:
-                                        candidate_url = candidate.get("thumbnail") or candidate.get("url")
-                                        if not isinstance(candidate_url, str) or not candidate_url.startswith(("https://", "http://")):
-                                            continue
-                                        if candidate_url in seen_photo_urls:
-                                            continue
-                                        candidate_bytes = _download_listing_photo(candidate_url)
-                                        if candidate_bytes:
-                                            photo_bytes = candidate_bytes
-                                            image_url = candidate_url
-                                            openverse_image = candidate
-                                            seen_photo_urls.add(candidate_url)
-                                            break
-
-                                # 3) Last free fallback: Wikimedia Commons. It is used only
-                                # when its title/description matches both the locality and
-                                # property/architecture context; credits remain visible.
-                                if not photo_bytes:
-                                    commons_candidates = _wikimedia_photo_candidates(
-                                        title, place, display_location, map_country
-                                    )
-                                    for candidate in commons_candidates:
-                                        candidate_url = candidate.get("thumbnail") or candidate.get("url")
-                                        if not isinstance(candidate_url, str) or not candidate_url.startswith("https://"):
-                                            continue
-                                        if candidate_url in seen_photo_urls:
-                                            continue
-                                        candidate_bytes = _download_listing_photo(candidate_url)
-                                        if candidate_bytes:
-                                            photo_bytes = candidate_bytes
-                                            image_url = candidate_url
-                                            openverse_image = candidate
-                                            openverse_match_type = "locality_reference"
-                                            seen_photo_urls.add(candidate_url)
-                                            break
-
-                                if photo_bytes and not openverse_image:
-                                    st.image(photo_bytes, use_container_width=True)
-                                    st.caption(f"Actual listing photo supplied by {provider_name}")
-                                elif photo_bytes and openverse_image:
-                                    st.image(photo_bytes, use_container_width=True)
-                                    if openverse_image.get("source") == "Wikimedia Commons":
-                                        st.caption("Wikimedia Commons locality/building reference — not a verified photo of this exact listing.")
-                                    elif openverse_match_type == "locality_reference":
-                                        st.caption("Locality reference photo — not verified as this exact property.")
-                                    else:
-                                        st.caption("Openly licensed image matched to the building/locality terms — exact listing identity is not verified.")
-                                    creator = str(openverse_image.get("creator") or "Creator not listed")
-                                    license_name = str(openverse_image.get("license") or "Licence not listed").upper()
-                                    source_url = openverse_image.get("foreign_landing_url") or openverse_image.get("detail_url")
-                                    st.caption(f"Photo credit: {creator} · Licence: {license_name}")
-                                    if isinstance(source_url, str) and source_url.startswith(("https://", "http://")):
-                                        st.markdown(f"[View image source and licence]({source_url})")
+                                # FAST IMAGE RENDERING:
+                                # Use provider image URLs directly in the browser instead of
+                                # downloading bytes and searching external photo indexes in
+                                # Python for every card. Those serial requests delayed results.
+                                image_url = next(
+                                    (
+                                        candidate for candidate in image_candidates[:3]
+                                        if isinstance(candidate, str)
+                                        and candidate.startswith(("https://", "http://"))
+                                        and candidate not in seen_photo_urls
+                                    ),
+                                    None
+                                )
+                                if image_url:
+                                    seen_photo_urls.add(image_url)
+                                    st.image(image_url, use_container_width=True)
+                                    st.caption(f"Listing image supplied by {provider_name}")
                                 else:
                                     st.markdown(
-                                        "<div style='height:210px;display:flex;align-items:center;justify-content:center;"
+                                        "<div style='height:170px;display:flex;align-items:center;justify-content:center;"
                                         "border:1px dashed rgba(90,120,160,.45);border-radius:18px;"
-                                        "background:rgba(255,255,255,.30);color:#60748d;text-align:center;padding:18px;'>"
-                                        "<div><div style='font-size:34px;'>🏡</div>"
-                                        "<b>Verified photo unavailable</b><br><small>The listing source and free photo index did not return a sufficiently relevant image. We won't display a random or misleading photo.</small></div></div>",
+                                        "background:rgba(255,255,255,.12);color:#9aa8b8;text-align:center;padding:18px;'>"
+                                        "<div><div style='font-size:30px;'>🏡</div>"
+                                        "<b>Property photo unavailable</b></div></div>",
                                         unsafe_allow_html=True
                                     )
 
