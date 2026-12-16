@@ -3924,8 +3924,62 @@ with st.container(border=True):
                     args["maxPrice"] = max_price
                 args = {key: value for key, value in args.items() if value is not None}
 
-                with st.spinner(f"Resolving {display_location} and searching Square Yards..."):
+                # Custom liquid-glass loader: animate in the browser while the
+                # provider request runs. No extra network calls are made here.
+                search_loader = st.empty()
+                search_loader.markdown(
+                    """
+                    <style>
+                    @keyframes sp-loader-orbit { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+                    @keyframes sp-loader-pulse { 0%,100% { transform: scale(.94); opacity:.72; } 50% { transform: scale(1.06); opacity:1; } }
+                    @keyframes sp-loader-sweep { 0% { transform:translateX(-130%); } 100% { transform:translateX(260%); } }
+                    @keyframes sp-loader-dot { 0%,80%,100% { transform:translateY(0); opacity:.42; } 40% { transform:translateY(-5px); opacity:1; } }
+                    .sp-search-loader {
+                      position:relative; overflow:hidden; isolation:isolate;
+                      display:flex; align-items:center; gap:18px;
+                      margin:8px 0 18px; padding:20px 22px; min-height:112px;
+                      border:1px solid rgba(255,255,255,.88); border-radius:24px;
+                      background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(225,239,255,.22));
+                      box-shadow:0 16px 42px rgba(39,67,105,.10),inset 0 1px 1px rgba(255,255,255,.98);
+                      backdrop-filter:blur(28px) saturate(175%); -webkit-backdrop-filter:blur(28px) saturate(175%);
+                    }
+                    .sp-search-loader:after { content:""; position:absolute; z-index:-1; top:-20%; bottom:-20%; left:-35%; width:25%;
+                      background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);
+                      transform:skewX(-18deg); animation:sp-loader-sweep 3.2s ease-in-out infinite; }
+                    .sp-loader-orb { position:relative; flex:0 0 66px; width:66px; height:66px; display:grid; place-items:center; }
+                    .sp-loader-ring { position:absolute; inset:2px; border:2px solid rgba(91,145,204,.18); border-top-color:rgba(63,126,194,.95);
+                      border-right-color:rgba(255,255,255,.95); border-radius:50%; animation:sp-loader-orbit 2.1s linear infinite; }
+                    .sp-loader-core { width:43px; height:43px; display:grid; place-items:center; border-radius:15px;
+                      color:#315f91; font-size:23px; background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(202,224,248,.72));
+                      border:1px solid rgba(255,255,255,.98); box-shadow:0 7px 18px rgba(52,91,139,.16),inset 0 1px 2px #fff;
+                      animation:sp-loader-pulse 2.4s ease-in-out infinite; }
+                    .sp-loader-copy { min-width:0; flex:1; }
+                    .sp-loader-title { color:#203b5b; font-size:16px; font-weight:780; letter-spacing:-.02em; }
+                    .sp-loader-sub { margin-top:5px; color:#657b95; font-size:12px; }
+                    .sp-loader-dots { display:inline-flex; gap:5px; margin-left:4px; vertical-align:middle; }
+                    .sp-loader-dots i { width:5px; height:5px; border-radius:50%; background:#5f91c2; animation:sp-loader-dot 1.15s ease-in-out infinite; }
+                    .sp-loader-dots i:nth-child(2) { animation-delay:.15s; } .sp-loader-dots i:nth-child(3) { animation-delay:.3s; }
+                    .sp-loader-track { height:4px; margin-top:13px; overflow:hidden; border-radius:99px; background:rgba(93,135,180,.13); }
+                    .sp-loader-track span { display:block; width:34%; height:100%; border-radius:99px;
+                      background:linear-gradient(90deg,rgba(113,167,219,.35),#6d9fd0,rgba(255,255,255,.9));
+                      animation:sp-loader-sweep 2.1s ease-in-out infinite; }
+                    @media(prefers-reduced-motion:reduce) { .sp-loader-ring,.sp-loader-core,.sp-loader-dots i,.sp-loader-track span,.sp-search-loader:after { animation-duration:8s !important; } }
+                    </style>
+                    <div class="sp-search-loader" role="status" aria-live="polite">
+                      <div class="sp-loader-orb"><div class="sp-loader-ring"></div><div class="sp-loader-core">⌂</div></div>
+                      <div class="sp-loader-copy">
+                        <div class="sp-loader-title">Finding the right properties<span class="sp-loader-dots"><i></i><i></i><i></i></span></div>
+                        <div class="sp-loader-sub">Resolving the location, checking live listings and preparing your results.</div>
+                        <div class="sp-loader-track"><span></span></div>
+                      </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
+                try:
                     live_payload = squareyards_search(tool_name, json.dumps(args, sort_keys=True))
+                finally:
+                    search_loader.empty()
                 live_rows = _extract_squareyards_rows(live_payload, ["listings", "results"])
                 provider_name = "Square Yards"
                 currency_code = "INR"
@@ -4136,9 +4190,15 @@ with st.container(border=True):
                                 if listing_url and str(listing_url).startswith(("https://", "http://")):
                                     st.link_button("View original listing", str(listing_url), use_container_width=True)
 
+                                # Each card needs its own stable key. Some provider
+                                # records omit an ID, so fall back to row index + title.
+                                listing_id = _first_value(
+                                    item, "id", "listing_id", "listingId", "propertyId", "propertyid"
+                                )
+                                listing_key = str(listing_id or f"{row_start}_{str(title)[:30]}")
                                 if st.button(
                                     "Use this listing for AI dashboard",
-                                    key=f"use_global_listing_{provider_name}_{listing_id or row_start}_{str(title)[:30]}",
+                                    key=f"use_global_listing_{provider_name}_{listing_key}",
                                     use_container_width=True
                                 ):
                                     selected_live = dict(item)
