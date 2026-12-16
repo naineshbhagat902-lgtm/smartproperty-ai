@@ -3927,91 +3927,59 @@ with st.container(border=True):
                 # Animated liquid-glass loader. The HTML component runs its own
                 # lightweight CSS/JS animation while the provider request is in flight.
                 # It makes no network calls and is shared by typed + voice searches.
+                # Use native Streamlit Markdown rather than an iframe component.
+                # Components are mounted after the Python run yields, so a blocking
+                # API call can finish before the iframe ever becomes visible.
+                # Native Markdown deltas render immediately and stay in place while
+                # the synchronous provider request is running.
                 search_loader = st.empty()
-                with search_loader.container():
-                    st.components.v1.html(
-                        """
-                        <div class="sp-hunt-loader" role="status" aria-live="polite">
-                          <div class="sp-scene">
-                            <div class="sp-halo"></div>
-                            <div class="sp-orbit sp-orbit-a"></div>
-                            <div class="sp-orbit sp-orbit-b"></div>
-                            <div class="sp-house">
-                              <div class="sp-roof"></div>
-                              <div class="sp-home-body">
-                                <div class="sp-window"></div><div class="sp-door"></div>
-                              </div>
-                              <div class="sp-house-key">🔑</div>
-                            </div>
-                            <span class="sp-spark sp-s1">✦</span><span class="sp-spark sp-s2">✧</span>
-                            <span class="sp-spark sp-s3">✦</span>
-                          </div>
-                          <div class="sp-loader-copy">
-                            <div class="sp-loader-kicker">SMARTPROPERTY AI · LIVE SEARCH</div>
-                            <div class="sp-loader-heading">The house hunt is on<span class="sp-loader-ellipsis">...</span></div>
-                            <div class="sp-loader-message" id="sp-loader-message">Checking homes… hopefully one has a perfect balcony.</div>
-                            <div class="sp-loader-progress"><span></span></div>
-                            <div class="sp-loader-foot"><span class="sp-live-dot"></span> Searching listings for your location</div>
-                          </div>
+                search_loader.markdown(
+                    """
+                    <style>
+                    @keyframes sp-house-bob { 0%,100%{transform:translateY(1px) rotate(-2deg)} 50%{transform:translateY(-8px) rotate(2deg)} }
+                    @keyframes sp-orbit-turn { to{transform:rotate(360deg)} }
+                    @keyframes sp-glass-shine { 0%,15%{transform:translateX(-130%)} 70%,100%{transform:translateX(130%)} }
+                    @keyframes sp-dot-pulse { 0%,100%{opacity:.45;transform:scale(.82)} 50%{opacity:1;transform:scale(1.15)} }
+                    @keyframes sp-msg-cycle { 0%,18%{opacity:1} 22%,100%{opacity:0} }
+                    .sp-live-loader{position:relative;display:flex;align-items:center;gap:20px;min-height:150px;padding:17px 22px;overflow:hidden;border:1px solid rgba(255,255,255,.9);border-radius:25px;background:linear-gradient(135deg,rgba(255,255,255,.68),rgba(224,238,253,.34) 55%,rgba(255,255,255,.45));box-shadow:0 15px 38px rgba(35,66,105,.12),inset 0 1px 1px rgba(255,255,255,.98);backdrop-filter:blur(25px) saturate(175%);-webkit-backdrop-filter:blur(25px) saturate(175%);color:#203b5b}
+                    .sp-live-loader:before{content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.52) 48%,transparent 68%);transform:translateX(-130%);animation:sp-glass-shine 3.6s ease-in-out infinite}
+                    .sp-live-scene{position:relative;flex:0 0 112px;width:112px;height:112px;display:grid;place-items:center}
+                    .sp-live-orbit{position:absolute;width:96px;height:43px;border:1.5px solid rgba(89,143,199,.6);border-radius:50%;box-shadow:0 0 13px rgba(113,171,225,.2);animation:sp-orbit-turn 5s linear infinite}
+                    .sp-live-orbit.two{transform:rotate(60deg);border-color:rgba(255,255,255,.95);animation-direction:reverse}
+                    .sp-live-home{position:relative;z-index:2;font-size:54px;filter:drop-shadow(0 8px 8px rgba(52,91,139,.2));animation:sp-house-bob 2.1s ease-in-out infinite}
+                    .sp-live-key{position:absolute;right:4px;top:15px;font-size:20px;animation:sp-house-bob 1.7s ease-in-out infinite reverse}
+                    .sp-live-copy{position:relative;z-index:1;flex:1;min-width:0}
+                    .sp-live-kicker{color:#6684a4;font-size:9px;font-weight:800;letter-spacing:.17em}
+                    .sp-live-title{margin-top:4px;color:#203b5b;font-size:18px;font-weight:800;letter-spacing:-.035em}
+                    .sp-live-msgs{position:relative;min-height:21px;margin-top:6px;color:#617992;font-size:12px;font-weight:550}
+                    .sp-live-msgs span{position:absolute;left:0;top:0;opacity:0;animation:sp-msg-cycle 12s infinite}
+                    .sp-live-msgs span:nth-child(1){animation-delay:0s}.sp-live-msgs span:nth-child(2){animation-delay:2.4s}.sp-live-msgs span:nth-child(3){animation-delay:4.8s}.sp-live-msgs span:nth-child(4){animation-delay:7.2s}.sp-live-msgs span:nth-child(5){animation-delay:9.6s}
+                    .sp-live-track{height:5px;margin-top:11px;overflow:hidden;border-radius:99px;background:rgba(99,145,190,.17)}
+                    .sp-live-track:after{content:'';display:block;width:32%;height:100%;border-radius:99px;background:linear-gradient(90deg,#91b9df,#5f91c2,#dceeff);box-shadow:0 0 10px rgba(96,151,207,.4);animation:sp-glass-shine 2.1s ease-in-out infinite}
+                    .sp-live-foot{display:flex;align-items:center;gap:7px;margin-top:9px;color:#8294a8;font-size:10px}
+                    .sp-live-dot{width:6px;height:6px;border-radius:50%;background:#72ae8c;box-shadow:0 0 0 4px rgba(114,174,140,.13);animation:sp-dot-pulse 1.4s ease-in-out infinite}
+                    @media(max-width:520px){.sp-live-loader{gap:8px;padding:12px;min-height:126px}.sp-live-scene{flex-basis:82px;width:82px;height:90px}.sp-live-home{font-size:43px}.sp-live-orbit{width:76px}.sp-live-title{font-size:15px}.sp-live-msgs{font-size:10px}}
+                    @media(prefers-reduced-motion:reduce){.sp-live-loader *,.sp-live-loader:before{animation-duration:8s!important}}
+                    </style>
+                    <div class="sp-live-loader" role="status" aria-live="polite">
+                      <div class="sp-live-scene"><div class="sp-live-orbit"></div><div class="sp-live-orbit two"></div><div class="sp-live-home">🏡</div><div class="sp-live-key">🔑</div></div>
+                      <div class="sp-live-copy">
+                        <div class="sp-live-kicker">SMARTPROPERTY AI · LIVE SEARCH</div>
+                        <div class="sp-live-title">The house hunt is on…</div>
+                        <div class="sp-live-msgs">
+                          <span>Checking homes… hopefully one has a perfect balcony.</span>
+                          <span>House-hunting mode ON. Sofa-testing mode soon. 🛋️</span>
+                          <span>Looking for your dream home. Our tiny house is doing cardio.</span>
+                          <span>Checking listings… no, we cannot keep the swimming pool. 😄</span>
+                          <span>Almost there. The keys are playing hide-and-seek. 🔑</span>
                         </div>
-                        <style>
-                          * { box-sizing:border-box; }
-                          body { margin:0; background:transparent; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; }
-                          .sp-hunt-loader { position:relative; display:flex; align-items:center; gap:20px; min-height:154px; padding:17px 22px; overflow:hidden; border:1px solid rgba(255,255,255,.9); border-radius:25px; background:linear-gradient(135deg,rgba(255,255,255,.66),rgba(224,238,253,.31) 55%,rgba(255,255,255,.42)); box-shadow:0 15px 38px rgba(35,66,105,.11),inset 0 1px 1px rgba(255,255,255,.98); backdrop-filter:blur(25px) saturate(175%); -webkit-backdrop-filter:blur(25px) saturate(175%); color:#203b5b; }
-                          .sp-hunt-loader:before { content:''; position:absolute; inset:0; pointer-events:none; background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.46) 48%,transparent 68%); transform:translateX(-110%); animation:sp-loader-shine 3.6s ease-in-out infinite; }
-                          .sp-scene { position:relative; flex:0 0 112px; width:112px; height:112px; display:grid; place-items:center; }
-                          .sp-halo { position:absolute; width:96px; height:96px; border-radius:50%; background:radial-gradient(circle,rgba(133,184,232,.34),rgba(255,255,255,.12) 58%,transparent 72%); animation:sp-halo-breathe 2.7s ease-in-out infinite; }
-                          .sp-orbit { position:absolute; width:98px; height:42px; border:1.5px solid rgba(89,143,199,.56); border-radius:50%; box-shadow:0 0 12px rgba(113,171,225,.18); }
-                          .sp-orbit-a { transform:rotate(54deg); animation:sp-orbit-spin 4.4s linear infinite; }
-                          .sp-orbit-b { transform:rotate(-54deg); border-color:rgba(255,255,255,.96); animation:sp-orbit-spin 5.8s linear infinite reverse; }
-                          .sp-house { position:relative; z-index:2; width:57px; height:58px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; filter:drop-shadow(0 8px 8px rgba(52,91,139,.19)); animation:sp-house-bounce 2.2s ease-in-out infinite; }
-                          .sp-roof { width:0; height:0; border-left:34px solid transparent; border-right:34px solid transparent; border-bottom:28px solid #729bc4; filter:drop-shadow(0 2px 1px rgba(255,255,255,.8)); }
-                          .sp-home-body { position:relative; width:49px; height:32px; border:1px solid rgba(255,255,255,.98); border-radius:3px 3px 8px 8px; background:linear-gradient(145deg,#fff,#dceafa); box-shadow:inset 0 2px 3px #fff; }
-                          .sp-window { position:absolute; left:7px; top:7px; width:12px; height:11px; border:2px solid #8fb6dc; border-radius:2px; background:#c8e4f8; }
-                          .sp-door { position:absolute; right:7px; bottom:0; width:11px; height:19px; border:1px solid #91afd0; border-bottom:0; border-radius:5px 5px 0 0; background:#9bb8d8; }
-                          .sp-house-key { position:absolute; right:-13px; top:1px; font-size:19px; animation:sp-key-float 2s ease-in-out infinite; transform-origin:bottom left; }
-                          .sp-spark { position:absolute; color:#6e9bc8; text-shadow:0 0 9px rgba(255,255,255,.95); animation:sp-sparkle 1.8s ease-in-out infinite; }
-                          .sp-s1 { left:7px; top:18px; font-size:16px; } .sp-s2 { right:6px; top:24px; font-size:19px; animation-delay:.5s; } .sp-s3 { right:17px; bottom:8px; font-size:12px; animation-delay:1s; }
-                          .sp-loader-copy { position:relative; z-index:1; flex:1; min-width:0; }
-                          .sp-loader-kicker { color:#6684a4; font-size:9px; font-weight:800; letter-spacing:.17em; }
-                          .sp-loader-heading { margin-top:4px; color:#203b5b; font-size:18px; font-weight:800; letter-spacing:-.035em; }
-                          .sp-loader-ellipsis { display:inline-block; width:20px; overflow:hidden; vertical-align:bottom; animation:sp-ellipsis 1.3s steps(4,end) infinite; }
-                          .sp-loader-message { min-height:19px; margin-top:5px; color:#617992; font-size:12px; font-weight:550; }
-                          .sp-loader-progress { height:5px; margin-top:12px; overflow:hidden; border-radius:99px; background:rgba(99,145,190,.16); box-shadow:inset 0 1px 2px rgba(52,84,121,.08); }
-                          .sp-loader-progress span { display:block; width:32%; height:100%; border-radius:99px; background:linear-gradient(90deg,#91b9df,#5f91c2,#dceeff); box-shadow:0 0 10px rgba(96,151,207,.38); animation:sp-progress-glide 2s cubic-bezier(.4,0,.2,1) infinite; }
-                          .sp-loader-foot { display:flex; align-items:center; gap:7px; margin-top:9px; color:#8294a8; font-size:10px; }
-                          .sp-live-dot { width:6px; height:6px; border-radius:50%; background:#72ae8c; box-shadow:0 0 0 4px rgba(114,174,140,.13); animation:sp-live-pulse 1.5s ease-in-out infinite; }
-                          @keyframes sp-house-bounce { 0%,100%{transform:translateY(1px) rotate(-2deg)} 50%{transform:translateY(-7px) rotate(2deg)} }
-                          @keyframes sp-key-float { 0%,100%{transform:translate(0,0) rotate(-12deg)} 50%{transform:translate(3px,-5px) rotate(12deg)} }
-                          @keyframes sp-orbit-spin { to{transform:rotate(414deg)} }
-                          @keyframes sp-halo-breathe { 0%,100%{transform:scale(.86);opacity:.65} 50%{transform:scale(1.12);opacity:1} }
-                          @keyframes sp-sparkle { 0%,100%{transform:scale(.65) rotate(0);opacity:.35} 50%{transform:scale(1.25) rotate(35deg);opacity:1} }
-                          @keyframes sp-loader-shine { 0%,15%{transform:translateX(-110%)} 70%,100%{transform:translateX(130%)} }
-                          @keyframes sp-progress-glide { 0%{transform:translateX(-120%)} 100%{transform:translateX(390%)} }
-                          @keyframes sp-live-pulse { 0%,100%{opacity:.55;transform:scale(.85)} 50%{opacity:1;transform:scale(1.15)} }
-                          @keyframes sp-ellipsis { 0%{width:0} 100%{width:20px} }
-                          @media(max-width:520px) { .sp-hunt-loader{gap:10px;padding:13px 12px;min-height:132px;border-radius:20px} .sp-scene{flex-basis:88px;width:88px;height:88px;transform:scale(.82);margin-left:-6px;margin-right:-6px} .sp-loader-heading{font-size:15px} .sp-loader-message{font-size:11px} }
-                          @media(prefers-reduced-motion:reduce) { .sp-hunt-loader *,.sp-hunt-loader:before{animation-duration:8s!important} }
-                        </style>
-                        <script>
-                          const lines = [
-                            'Checking homes… hopefully one has a perfect balcony.',
-                            'House-hunting mode: ON. Sofa-testing mode: almost ready.',
-                            'Looking for your dream home. The tiny house is doing cardio.',
-                            'Checking the listings… no, we cannot keep the swimming pool.',
-                            'Almost there. The keys are playing hide-and-seek. 🔑'
-                          ];
-                          let lineIndex = 0;
-                          const message = document.getElementById('sp-loader-message');
-                          if (message) setInterval(() => {
-                            message.style.opacity = '0';
-                            setTimeout(() => { lineIndex = (lineIndex + 1) % lines.length; message.textContent = lines[lineIndex]; message.style.opacity = '1'; }, 220);
-                          }, 2300);
-                        </script>
-                        """,
-                        height=174,
-                        scrolling=False
-                    )
+                        <div class="sp-live-track"></div>
+                        <div class="sp-live-foot"><i class="sp-live-dot"></i> Searching listings for your location</div>
+                      </div>
+                    </div>
+                    """,
+                    unsafe_allow_html=True
+                )
                 try:
                     live_payload = squareyards_search(tool_name, json.dumps(args, sort_keys=True))
                 finally:
