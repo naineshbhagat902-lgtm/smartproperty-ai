@@ -32,78 +32,54 @@
 @media(prefers-reduced-motion:reduce){.sp-landing,.sp-landing-copy,.sp-house,.sp-orbit{animation:none!important}.st-key-sp_enter_home button{transition:none!important}}
 
 
-/* Dashboard only â€” the landing hero above is unchanged.
-   Scope all dashboard overrides away from the welcome screen. */
+
+/* Dashboard: blue-silver glass, matching the landing hero. */
 .stApp:not(:has(.sp-landing)) {
-  --sp-ink:#19334e;
-  --sp-muted:#49647c;
-  --sp-edge:rgba(193,220,240,.72);
-  --sp-surface:linear-gradient(145deg,rgba(244,251,255,.92),rgba(181,211,230,.78));
-  background:radial-gradient(ellipse at 82% 12%,#94c5ce 0%,transparent 40%),
-    radial-gradient(ellipse at 8% 80%,#a8c7e4 0%,transparent 43%),
-    linear-gradient(145deg,#dcebf5,#c5dbe9 55%,#e2f1f3)!important;
-  color:var(--sp-ink)!important;
+ --sp-text:#f1f7ff; --sp-muted:#c1d3e5; --sp-line:rgba(190,221,246,.32);
+ --sp-panel:linear-gradient(145deg,rgba(48,76,101,.94),rgba(19,36,53,.96));
+ background:radial-gradient(ellipse at 82% 12%,#355975 0%,transparent 42%),
+ radial-gradient(ellipse at 8% 75%,#253f55 0%,transparent 45%),
+ linear-gradient(145deg,#101d2c,#1b3044 58%,#263f56)!important;
+ color:var(--sp-text)!important;
 }
 .stApp:not(:has(.sp-landing)) :is([data-testid="stMain"],[data-testid="stAppViewContainer"],.block-container) {
-  background:transparent!important;
+ background:transparent!important;
 }
-.stApp:not(:has(.sp-landing)) :is(h1,h2,h3,h4) {
-  color:#19334e!important; letter-spacing:-.035em!important;
-}
-.stApp:not(:has(.sp-landing)) :is([data-testid="stMarkdownContainer"] p,[data-testid="stCaptionContainer"]) {
-  color:#36546d!important;
-}
-.stApp:not(:has(.sp-landing)) section[data-testid="stSidebar"] {
-  background:linear-gradient(160deg,#e3f1f8ed,#aecadded)!important;
-  border-right:1px solid #d6e9f5!important;
-  box-shadow:10px 0 35px #294d6b20!important;
-  backdrop-filter:blur(20px)!important;
-}
-.stApp:not(:has(.sp-landing)) section[data-testid="stSidebar"] :is(p,span,label,h1,h2,h3) {
-  color:#19334e!important;
-}
-.stApp:not(:has(.sp-landing)) :is([data-testid="stVerticalBlockBorderWrapper"],[data-testid="stForm"],[data-testid="stExpander"],[data-testid="stMetric"]) {
-  background:var(--sp-surface)!important;
-  border:1px solid var(--sp-edge)!important;
-  border-radius:22px!important;
-  box-shadow:0 12px 30px #294d6b20,inset 0 1px 0 #ffffffc9!important;
-  backdrop-filter:blur(18px) saturate(125%)!important;
-  transition:box-shadow .3s ease,border-color .3s ease!important;
-}
-.stApp:not(:has(.sp-landing)) :is([data-testid="stMetricValue"],[data-testid="stMetricValue"] *) {
-  color:#193b58!important;
-}
-.stApp:not(:has(.sp-landing)) :is(button[kind="primary"],[data-testid="stBaseButton-primary"]) {
-  background:linear-gradient(135deg,#f1faff,#a9cbe2)!important;
-  color:#19334e!important; border:1px solid #e5f5ff!important;
-  border-radius:16px!important;
-  box-shadow:0 7px 18px #294d6b30,inset 0 1px 0 white!important;
-  transition:box-shadow .25s ease,transform .25s ease!important;
-}
-.stApp:not(:has(.sp-landing)) :is(button[kind="primary"],[data-testid="stBaseButton-primary"]) * {
-  color:#19334e!important;
-}
-.stApp:not(:has(.sp-landing)) :is(button[kind="primary"],[data-testid="stBaseButton-primary"]):hover {
-  transform:translateY(-2px)!important;
-  box-shadow:0 10px 22px #294d6b40!important;
-}
-.stApp:not(:has(.sp-landing)) [data-testid="stTabs"] [role="tab"][aria-selected="true"] {
-  color:#245779!important; border-bottom-color:#528fb4!important;
-}
-.stApp:not(:has(.sp-landing)) :is([data-testid="stDataFrame"],[data-testid="stPlotlyChart"]) {
-  border:1px solid #c7dce9!important; border-radius:18px!important;
-  box-shadow:0 8px 24px #294d6b1a!important; overflow:hidden;
+.stApp:not(:has(.sp-landing))::before,
+.stApp:not(:has(.sp-landing))::after {opacity:0!important;pointer-events:none!important}
+.stApp:not(:has(.sp-landing)) :is(h1,h2,h3,h4,p,label,[data-testid="stCaptionContainer"]) {
+ color:var(--sp-text)!important;
 }
 .stApp:not(:has(.sp-landing)) [data-testid="stHeader"] {
-  background:rgba(215,233,244,.8)!important; backdrop-filter:blur(14px)!important;
+ background:rgba(19,34,49,.88)!important;backdrop-filter:blur(18px);
 }
-@keyframes sp-dash-appear {
-  from {opacity:.35; transform:translateY(8px)}
-  to {opacity:1; transform:translateY(0)}
+.stApp:not(:has(.sp-landing)) section[data-testid="stSidebar"] {
+ background:var(--sp-panel)!important;border-right:1px solid var(--sp-line)!important;
+ box-shadow:8px 0 28px #07152255!important;
 }
-.stApp:not(:has(.sp-landing)) [data-baseweb="tab-panel"] {
-  animation:sp-dash-appear .4s ease both;
+.stApp:not(:has(.sp-landing)) :is([data-testid="stVerticalBlockBorderWrapper"],[data-testid="stForm"],[data-testid="stExpander"],[data-testid="stMetric"],[data-testid="stPlotlyChart"],[data-testid="stDataFrame"]) {
+ background:var(--sp-panel)!important;border:1px solid var(--sp-line)!important;
+ border-radius:20px!important;box-shadow:0 10px 26px #07152245,inset 0 1px 0 #d9edff38!important;
 }
-@media(prefers-reduced-motion:reduce) {
-  .stApp:not(:has(.sp-landing)) [data-baseweb="tab-panel"] {animation:none!important}
+.stApp:not(:has(.sp-landing)) :is([data-testid="stMetricValue"],[data-testid="stMetricValue"] *) {color:#c4e3ff!important}
+.stApp:not(:has(.sp-landing)) :is(button[kind="primary"],[data-testid="stBaseButton-primary"],[data-testid="stBaseButton-secondary"]) {
+ background:linear-gradient(145deg,#e7f4ff,#9fbfd9)!important;color:#142d43!important;
+ border:1px solid #d6edff!important;border-radius:15px!important;
+ box-shadow:0 6px 15px #07152255,inset 0 1px 1px white!important;
+ transition:transform .22s ease,box-shadow .22s ease!important;
 }
+.stApp:not(:has(.sp-landing)) :is([data-testid="stBaseButton-primary"],[data-testid="stBaseButton-secondary"]) * {color:#142d43!important}
+.stApp:not(:has(.sp-landing)) :is([data-testid="stBaseButton-primary"],[data-testid="stBaseButton-secondary"]):hover {
+ transform:translateY(-2px);box-shadow:0 9px 22px #8ac9ff55!important;
+}
+.stApp:not(:has(.sp-landing)) :is([data-baseweb="select"]>div,[data-baseweb="input"],[data-baseweb="textarea"],textarea) {
+ background:#263e54!important;color:#f1f7ff!important;border-color:#7294af!important;border-radius:12px!important;
+}
+.stApp:not(:has(.sp-landing)) :is(input,textarea,[data-baseweb="select"] span) {color:#f1f7ff!important}
+.stApp:not(:has(.sp-landing)) [data-testid="stTabs"] [role="tab"] {color:#c1d3e5!important}
+.stApp:not(:has(.sp-landing)) [data-testid="stTabs"] [role="tab"][aria-selected="true"] {
+ color:#e6f4ff!important;border-bottom-color:#a7d7ff!important;
+}
+@keyframes sp-dashboard-enter {from{opacity:.65;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.stApp:not(:has(.sp-landing)) [data-baseweb="tab-panel"] {animation:sp-dashboard-enter .4s ease both}
+@media(prefers-reduced-motion:reduce){.stApp:not(:has(.sp-landing)) [data-baseweb="tab-panel"]{animation:none!important}}
