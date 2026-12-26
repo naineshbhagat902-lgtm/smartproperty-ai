@@ -1642,63 +1642,49 @@ if not st.session_state.get("smartproperty_landing_entered", False):
     _landing_css = Path(__file__).with_name("landing-blue.css")
     if _landing_css.is_file():
         st.markdown("<style>" + _landing_css.read_text(encoding="utf-8") + "</style>", unsafe_allow_html=True)
-_sp_hero_markup = r"""
-<section class="sp-landing" aria-label="SmartProperty AI welcome">
-  <div class="sp-orbit sp-orbit-one"></div><div class="sp-orbit sp-orbit-two"></div>
-  <div class="sp-landing-copy">
-    <div class="sp-kicker">◆ &nbsp; SMARTPROPERTY AI</div>
-    <h1>Find your place<br><span>to call home.</span></h1>
-    <p>Discover properties, explore AI insights and make smarter real estate decisions.</p>
-    <div class="sp-tags"><span>AI powered</span><span>Property discovery</span></div>
-  </div>
-  <div class="sp-house" aria-hidden="true">
-    <svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="wall" x2=".8" y2="1"><stop stop-color="#f7fbff"/><stop offset=".5" stop-color="#b5c7d8"/><stop offset="1" stop-color="#627d98"/></linearGradient>
-        <linearGradient id="roof" x2="1" y2="1"><stop stop-color="#f5fbff"/><stop offset=".4" stop-color="#9cb4cb"/><stop offset="1" stop-color="#425c77"/></linearGradient>
-        <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#e6f8ff"/><stop offset=".35" stop-color="#83b7d7"/><stop offset=".65" stop-color="#3c6487"/><stop offset="1" stop-color="#a6c9df"/></linearGradient>
-        <radialGradient id="halo"><stop stop-color="#9bdcff" stop-opacity=".65"/><stop offset="1" stop-color="#8bc5ff" stop-opacity="0"/></radialGradient>
-        <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
-      </defs>
-      <ellipse cx="290" cy="202" rx="250" ry="190" fill="url(#halo)"/>
-      <ellipse cx="282" cy="343" rx="207" ry="25" fill="#142c47" opacity=".35" filter="url(#shadow)"/>
-      <path d="M66 300 282 222 502 291 289 374Z" fill="#a6c1d6" opacity=".65"/>
-      <path d="M66 300 289 374 502 291 502 303 289 387 66 313Z" fill="#68849e"/>
-      <path d="M125 184 290 230 290 326 125 277Z" fill="url(#wall)"/>
-      <path d="M290 230 439 173 439 271 290 326Z" fill="#91a9bd"/>
-      <path d="M113 178 269 105 454 165 292 237Z" fill="url(#roof)" stroke="#e4f3ff" stroke-width="2"/>
-      <path d="M113 178 292 237 454 165 454 176 292 249 113 190Z" fill="#68849e"/>
-      <path d="M191 124 292 155 292 213 191 181Z" fill="url(#wall)"/>
-      <path d="M292 155 386 115 386 173 292 213Z" fill="#91a9bd"/>
-      <path d="M178 120 280 74 400 109 294 160Z" fill="url(#roof)" stroke="#eff9ff" stroke-width="2"/>
-      <path d="M178 120 294 160 400 109 400 118 294 169 178 130Z" fill="#718ca6"/>
-      <g fill="url(#glass)" stroke="#e1f0fb" stroke-width="4">
-        <path d="M143 205 184 217 184 275 143 262Z"/><path d="M197 222 239 234 239 291 197 278Z"/>
-        <path d="M308 245 353 228 353 287 308 305Z"/><path d="M365 223 420 202 420 259 365 281Z"/>
-        <path d="M207 142 245 154 245 187 207 175Z"/><path d="M307 169 369 143 369 176 307 201Z"/>
-      </g>
-      <g stroke="#e5f4ff" stroke-width="2" opacity=".85"><path d="M164 211v57M218 228v57M331 237v59M392 213v57M338 156v33"/></g>
-      <path d="M248 239 279 248 279 318 248 309Z" fill="#526e88" stroke="#e3f0fa" stroke-width="3"/>
-      <path d="M241 311 281 323 303 315 263 303Z" fill="#e0edf5"/>
-      <path d="M85 284 95 244 106 285Z M452 273 465 220 478 273Z" fill="#70949c"/>
-    </svg>
-  </div>
-</section>
-"""
-
-_sp_dashboard_hero_markup = _sp_hero_markup.replace(
-    "</section>",
-    """<nav class="sp-hero-nav" aria-label="SmartProperty dashboard shortcuts">
-      <a href="#live-properties">⌂ &nbsp; Property Search</a>
-      <a href="#ai-insights">✦ &nbsp; AI Insights</a>
-      <a href="#affordability">▦ &nbsp; Affordability</a>
-      <a href="#investment-analysis">↗ &nbsp; Risk &amp; Investment</a>
-      <a href="#live-properties">◉ &nbsp; Voice Search</a>
-    </nav></section>"""
-)
-
-if not st.session_state.get("smartproperty_landing_entered", False):
-    st.markdown(_sp_hero_markup, unsafe_allow_html=True)
+    st.markdown("""
+    <section class="sp-landing" aria-label="SmartProperty AI welcome">
+      <div class="sp-orbit sp-orbit-one"></div><div class="sp-orbit sp-orbit-two"></div>
+      <div class="sp-landing-copy">
+        <div class="sp-kicker">◆ &nbsp; SMARTPROPERTY AI</div>
+        <h1>Find your place<br><span>to call home.</span></h1>
+        <p>Discover properties, explore AI insights and make smarter real estate decisions.</p>
+        <div class="sp-tags"><span>AI powered</span><span>Property discovery</span></div>
+      </div>
+      <div class="sp-house" aria-hidden="true">
+        <svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="wall" x2=".8" y2="1"><stop stop-color="#f7fbff"/><stop offset=".5" stop-color="#b5c7d8"/><stop offset="1" stop-color="#627d98"/></linearGradient>
+            <linearGradient id="roof" x2="1" y2="1"><stop stop-color="#f5fbff"/><stop offset=".4" stop-color="#9cb4cb"/><stop offset="1" stop-color="#425c77"/></linearGradient>
+            <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#e6f8ff"/><stop offset=".35" stop-color="#83b7d7"/><stop offset=".65" stop-color="#3c6487"/><stop offset="1" stop-color="#a6c9df"/></linearGradient>
+            <radialGradient id="halo"><stop stop-color="#9bdcff" stop-opacity=".65"/><stop offset="1" stop-color="#8bc5ff" stop-opacity="0"/></radialGradient>
+            <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+          </defs>
+          <ellipse cx="290" cy="202" rx="250" ry="190" fill="url(#halo)"/>
+          <ellipse cx="282" cy="343" rx="207" ry="25" fill="#142c47" opacity=".35" filter="url(#shadow)"/>
+          <path d="M66 300 282 222 502 291 289 374Z" fill="#a6c1d6" opacity=".65"/>
+          <path d="M66 300 289 374 502 291 502 303 289 387 66 313Z" fill="#68849e"/>
+          <path d="M125 184 290 230 290 326 125 277Z" fill="url(#wall)"/>
+          <path d="M290 230 439 173 439 271 290 326Z" fill="#91a9bd"/>
+          <path d="M113 178 269 105 454 165 292 237Z" fill="url(#roof)" stroke="#e4f3ff" stroke-width="2"/>
+          <path d="M113 178 292 237 454 165 454 176 292 249 113 190Z" fill="#68849e"/>
+          <path d="M191 124 292 155 292 213 191 181Z" fill="url(#wall)"/>
+          <path d="M292 155 386 115 386 173 292 213Z" fill="#91a9bd"/>
+          <path d="M178 120 280 74 400 109 294 160Z" fill="url(#roof)" stroke="#eff9ff" stroke-width="2"/>
+          <path d="M178 120 294 160 400 109 400 118 294 169 178 130Z" fill="#718ca6"/>
+          <g fill="url(#glass)" stroke="#e1f0fb" stroke-width="4">
+            <path d="M143 205 184 217 184 275 143 262Z"/><path d="M197 222 239 234 239 291 197 278Z"/>
+            <path d="M308 245 353 228 353 287 308 305Z"/><path d="M365 223 420 202 420 259 365 281Z"/>
+            <path d="M207 142 245 154 245 187 207 175Z"/><path d="M307 169 369 143 369 176 307 201Z"/>
+          </g>
+          <g stroke="#e5f4ff" stroke-width="2" opacity=".85"><path d="M164 211v57M218 228v57M331 237v59M392 213v57M338 156v33"/></g>
+          <path d="M248 239 279 248 279 318 248 309Z" fill="#526e88" stroke="#e3f0fa" stroke-width="3"/>
+          <path d="M241 311 281 323 303 315 263 303Z" fill="#e0edf5"/>
+          <path d="M85 284 95 244 106 285Z M452 273 465 220 478 273Z" fill="#70949c"/>
+        </svg>
+      </div>
+    </section>
+    """, unsafe_allow_html=True)
     if st.button("Explore SmartProperty AI  →", key="sp_enter_home", use_container_width=True):
         st.session_state["smartproperty_landing_entered"] = True
         st.session_state["_sp_initial_tab"] = 0
@@ -3396,7 +3382,110 @@ def _listing_matches_requested_location(record, requested_location):
 
 
 
-# Dashboard hero now reuses the same native navy/ice-blue glass hero as the welcome screen.
+# ============================================================
+# SMARTPROPERTY AI | REFERENCE-MATCHED HERO
+# ============================================================
+# The supplied reference artwork is embedded below as a PNG.
+# This preserves the original forest, house, glass navigation,
+# headline, and visual proportions without external image URLs.
+#
+# EDITING GUIDE
+# - The image is a visual layer, not a collection of HTML widgets.
+# - The transparent links below are positioned in percentages.
+# - left/top locate a link; width/height define its hit area.
+# - Keep the link coordinates aligned with the reference image.
+# - The target IDs correspond to sections further down this file.
+# - Voice Search currently opens the property-search section.
+# - Account settings and notifications are not implemented here.
+# - Text and statistics inside the artwork are not live values.
+# ============================================================
+_sp_hero_html = r"""<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;padding:0;background:transparent;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#f4f8ff}
+.hero{position:relative;isolation:isolate;overflow:hidden;width:100%;aspect-ratio:16/9;min-height:520px;border:1px solid rgba(220,239,255,.32);border-radius:28px;background:radial-gradient(ellipse at 73% 46%,rgba(112,183,235,.35),transparent 36%),radial-gradient(ellipse at 12% 100%,rgba(74,145,204,.22),transparent 42%),linear-gradient(135deg,#0d1b2c 0%,#18334b 52%,#10253a 100%);box-shadow:0 28px 80px rgba(8,27,48,.28),inset 0 1px 0 rgba(255,255,255,.24)}
+.hero:before,.hero:after{content:"";position:absolute;z-index:-1;border:1px solid rgba(190,224,255,.12);border-radius:50%;pointer-events:none}.hero:before{width:70%;aspect-ratio:1;right:-14%;top:-44%;box-shadow:0 0 90px rgba(132,195,239,.16),inset 0 0 70px rgba(132,195,239,.08);animation:orbit 28s linear infinite}.hero:after{width:54%;aspect-ratio:1;left:34%;bottom:-66%;box-shadow:0 0 80px rgba(132,195,239,.12);animation:orbit 36s linear infinite reverse}
+.topbar{position:absolute;left:4%;right:4%;top:5%;height:58px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;border:1px solid rgba(230,244,255,.22);border-radius:22px;background:linear-gradient(120deg,rgba(255,255,255,.16),rgba(255,255,255,.055));backdrop-filter:blur(22px) saturate(150%);box-shadow:0 10px 35px rgba(0,0,0,.15),inset 0 1px 0 rgba(255,255,255,.16)}
+.brand{font-weight:750;letter-spacing:.01em;font-size:15px;display:flex;align-items:center;gap:10px}.brand-mark{display:grid;place-items:center;width:30px;height:30px;border-radius:10px;background:linear-gradient(145deg,#c6e8ff,#6aa9d7);color:#102c45;box-shadow:0 5px 18px rgba(117,184,231,.25)}
+.nav{display:flex;gap:8px;align-items:center}.nav a{color:#eaf5ff;text-decoration:none;font-size:12px;padding:10px 14px;border-radius:13px;border:1px solid transparent;transition:.25s}.nav a:hover,.nav a.active{background:linear-gradient(130deg,rgba(198,231,255,.22),rgba(255,255,255,.07));border-color:rgba(210,237,255,.26);box-shadow:0 0 24px rgba(145,203,243,.16);transform:translateY(-1px)}
+.copy{position:absolute;left:5.5%;top:27%;width:42%;z-index:2}.eyebrow{display:inline-flex;align-items:center;gap:9px;padding:9px 14px;border-radius:999px;border:1px solid rgba(208,235,255,.24);background:rgba(205,231,255,.10);font-size:10px;font-weight:750;letter-spacing:.18em;color:#c7e5ff}.dot{width:7px;height:7px;border-radius:50%;background:#9ed8ff;box-shadow:0 0 14px #8bcaff}.copy h1{margin:24px 0 16px;font-size:clamp(36px,5.2vw,72px);line-height:.99;letter-spacing:-.065em;font-weight:760;color:#f5f9ff}.copy h1 span{display:block;color:#a9d6f7;text-shadow:0 8px 35px rgba(115,184,231,.22)}.copy p{max-width:440px;color:#c4d9ea;font-size:clamp(13px,1.35vw,17px);line-height:1.65;margin:0 0 22px}.chips{display:flex;gap:9px;flex-wrap:wrap}.chips span{padding:9px 13px;border-radius:999px;background:rgba(220,239,255,.09);border:1px solid rgba(220,239,255,.18);color:#d9ecfb;font-size:11px}
+.house-wrap{position:absolute;right:3.5%;top:20%;width:51%;height:70%;display:grid;place-items:center;perspective:1100px;animation:float 6s ease-in-out infinite}.house{width:100%;max-width:620px;filter:drop-shadow(0 28px 30px rgba(0,0,0,.34));transform:rotateY(-9deg) rotateX(3deg);transform-origin:center;animation:houseGlow 5s ease-in-out infinite alternate}.house .glass{fill:url(#glass);stroke:#e2f3ff;stroke-width:4}.house .wall{fill:url(#wall);stroke:#d6ecff;stroke-width:3}.house .roof{fill:url(#roof);stroke:#eff8ff;stroke-width:4}.house .window{fill:url(#window);stroke:#e8f6ff;stroke-width:7}.house .base{fill:#779ab8;stroke:#b8d8f2;stroke-width:3}.house .line{stroke:#e8f6ff;stroke-width:3;opacity:.7;fill:none}
+.float-card{position:absolute;right:4.5%;top:29%;width:19%;min-width:150px;padding:15px 14px;border-radius:22px;border:1px solid rgba(224,242,255,.26);background:linear-gradient(145deg,rgba(229,244,255,.20),rgba(207,231,251,.07));backdrop-filter:blur(22px) saturate(150%);box-shadow:0 18px 45px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.2);animation:float 7s ease-in-out infinite reverse}.float-card b{display:block;font-size:12px;margin-bottom:12px;color:#f4f9ff}.float-card a{display:flex;align-items:center;gap:8px;padding:10px 8px;border-radius:12px;text-decoration:none;color:#d9eaf8;font-size:11px;transition:.22s}.float-card a:hover{background:rgba(210,237,255,.18);transform:translateX(3px)}.float-card a:first-of-type{background:rgba(186,225,255,.19);border:1px solid rgba(222,242,255,.24)}
+.stats{position:absolute;left:5.5%;right:5.5%;bottom:7%;display:grid;grid-template-columns:repeat(4,1fr);padding:14px 10px;border:1px solid rgba(220,239,255,.24);border-radius:20px;background:linear-gradient(120deg,rgba(255,255,255,.15),rgba(255,255,255,.055));backdrop-filter:blur(20px);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}.stat{text-align:center;border-right:1px solid rgba(225,241,255,.2)}.stat:last-child{border:0}.stat strong{display:block;font-size:clamp(16px,2vw,24px);color:#f4f9ff}.stat small{font-size:10px;color:#c4d9ea}
+.hot{position:absolute;display:block;z-index:5;border-radius:12px;outline-offset:3px}.hot:focus-visible{outline:3px solid #c4e6ff}.hot:hover{background:rgba(210,238,255,.06)}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}@keyframes orbit{to{transform:rotate(360deg)}}@keyframes houseGlow{from{filter:drop-shadow(0 22px 25px rgba(0,0,0,.30))}to{filter:drop-shadow(0 28px 36px rgba(123,192,238,.22))}}
+@media(max-width:760px){.hero{min-height:700px;aspect-ratio:auto;border-radius:20px}.topbar{height:auto;min-height:54px;left:3%;right:3%;padding:9px 12px}.nav a{font-size:10px;padding:8px}.nav a:nth-child(3){display:none}.copy{left:7%;top:17%;width:86%}.copy h1{font-size:clamp(38px,10vw,58px);margin:17px 0 10px}.copy p{max-width:95%;font-size:13px}.house-wrap{top:43%;right:2%;width:88%;height:38%}.float-card{display:none}.stats{left:4%;right:4%;bottom:4%;grid-template-columns:repeat(2,1fr);gap:10px;padding:12px}.stat:nth-child(2){border:0}.stat strong{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.hero:before,.hero:after,.house-wrap,.house{animation:none!important}}
+</style></head><body><section class="hero" aria-label="SmartProperty AI — blue glass property discovery">
+<header class="topbar"><div class="brand"><span class="brand-mark">⌂</span> SmartProperty AI</div><nav class="nav"><a class="active" href="#live-properties" target="_parent">Properties</a><a href="#ai-insights" target="_parent">AI Insights</a><a href="#affordability" target="_parent">Affordability</a><a href="#investment-analysis" target="_parent">Investment</a></nav></header>
+<div class="copy"><div class="eyebrow"><i class="dot"></i> DISCOVER · ANALYSE · INVEST</div><h1>Find your place <span>to call home.</span></h1><p>Discover properties, explore AI insights and make smarter real estate decisions across India.</p><div class="chips"><span>AI powered</span><span>Property discovery</span><span>Smart investment</span></div></div>
+<div class="house-wrap"><svg class="house" viewBox="0 0 720 560" role="img" aria-label="Isometric modern blue glass house"><defs><linearGradient id="roof" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e5f3ff"/><stop offset="1" stop-color="#668eaf"/></linearGradient><linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c5e2f8"/><stop offset="1" stop-color="#527b9d"/></linearGradient><linearGradient id="glass" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#d9f0ff"/><stop offset="1" stop-color="#527fa4"/></linearGradient><linearGradient id="window" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#e8f8ff"/><stop offset=".4" stop-color="#7ec1ed"/><stop offset="1" stop-color="#285777"/></linearGradient></defs><ellipse cx="370" cy="485" rx="270" ry="35" fill="#081b2c" opacity=".35"/><path class="base" d="M75 395 360 270 660 385 365 520Z"/><path class="wall" d="M180 255 365 170 555 250 365 335Z"/><path class="wall" d="M180 255 365 335 365 455 180 375Z"/><path class="glass" d="M365 335 555 250 555 370 365 455Z"/><path class="roof" d="M145 245 365 145 590 240 365 345Z"/><path class="roof" d="M240 145 365 82 500 137 365 205Z"/><path class="wall" d="M240 145 365 205 365 275 240 220Z"/><path class="glass" d="M365 205 500 137 500 210 365 275Z"/><path class="window" d="M210 280 275 309 275 385 210 356Z"/><path class="window" d="M292 318 345 342 345 420 292 397Z"/><path class="window" d="M395 350 445 328 445 415 395 438Z"/><path class="window" d="M463 320 525 292 525 376 463 405Z"/><path class="window" d="M270 157 315 178 315 220 270 199Z"/><path class="window" d="M405 185 465 155 465 198 405 229Z"/><path d="M350 352 385 337 385 450 350 465Z" fill="#183b57" stroke="#dcefff" stroke-width="4"/><path class="line" d="M180 255 365 335 555 250M145 245 365 145 590 240M240 145 365 82 500 137"/></svg></div>
+<aside class="float-card"><b>Explore SmartProperty</b><a href="#live-properties" target="_parent">⌂　Property Search　›</a><a href="#ai-insights" target="_parent">✦　AI Insights　›</a><a href="#investment-analysis" target="_parent">▥　Sales Analytics　›</a><a href="#affordability" target="_parent">▦　Affordability　›</a></aside>
+<div class="stats"><div class="stat"><strong>10K+</strong><small>Properties</small></div><div class="stat"><strong>500+</strong><small>Indian Cities</small></div><div class="stat"><strong>98%</strong><small>User Satisfaction</small></div><div class="stat"><strong>100%</strong><small>Trusted Platform</small></div></div>
+<a class="hot" href="#live-properties" target="_parent" aria-label="Explore properties" style="left:4%;top:74%;width:36%;height:12%"></a>
+</section></body></html>"""
+# Scale the iframe to the artwork at desktop widths; extra space on narrower screens.
+# Hero is rendered in the dashboard page below.
+
+
+
+@st.cache_data
+def load_data():
+    df = pd.read_csv(DATA_FILE)
+
+    required = [
+        "property_name", "location", "property_type",
+        "price_lakh", "area_sqft", "monthly_rent",
+        "building_age"
+    ]
+
+    missing = [col for col in required if col not in df.columns]
+    if missing:
+        raise ValueError(f"Missing CSV columns: {', '.join(missing)}")
+
+    df = df.dropna(subset=required).copy()
+    df = df[df["area_sqft"] > 0].copy()
+
+    # Detect common Indian cities from the locality/address text.
+    # If no city is recognised, retain the supplied location instead of
+    # incorrectly grouping every other Indian city under "Other".
+    city_names = [
+        "Mumbai", "Navi Mumbai", "Thane", "Panvel", "Pune", "Bengaluru",
+        "Bangalore", "Hyderabad", "Chennai", "Delhi", "New Delhi", "Noida",
+        "Greater Noida", "Gurugram", "Gurgaon", "Faridabad", "Ghaziabad",
+        "Kolkata", "Ahmedabad", "Surat", "Vadodara", "Rajkot", "Jaipur",
+        "Jodhpur", "Udaipur", "Indore", "Bhopal", "Nagpur", "Nashik",
+        "Aurangabad", "Chhatrapati Sambhajinagar", "Lucknow", "Kanpur",
+        "Varanasi", "Prayagraj", "Agra", "Meerut", "Chandigarh", "Mohali",
+        "Panchkula", "Ludhiana", "Amritsar", "Jalandhar", "Dehradun",
+        "Haridwar", "Kochi", "Cochin", "Thiruvananthapuram", "Trivandrum",
+        "Kozhikode", "Coimbatore", "Madurai", "Mysuru", "Mysore", "Mangaluru",
+        "Mangalore", "Visakhapatnam", "Vizag", "Vijayawada", "Guntur",
+        "Bhubaneswar", "Cuttack", "Patna", "Ranchi", "Jamshedpur", "Raipur",
+        "Guwahati", "Shillong", "Imphal", "Siliguri", "Panaji", "Goa",
+        "Vasai", "Virar", "Kalyan", "Dombivli", "Ulhasnagar", "Amravati",
+        "Kolhapur", "Solapur", "Satara", "Nanded", "Jalgaon", "Akola"
+    ]
+    def detect_city(value):
+        text = str(value).strip()
+        lower = text.lower()
+        # Prefer longer names first (e.g. Navi Mumbai before Mumbai).
+        for city_name in sorted(city_names, key=len, reverse=True):
+            if city_name.lower() in lower:
+                if city_name == "Bangalore": return "Bengaluru"
+                if city_name == "Gurgaon": return "Gurugram"
+                if city_name == "Cochin": return "Kochi"
+                if city_name == "Trivandrum": return "Thiruvananthapuram"
+                if city_name == "Mysore": return "Mysuru"
+                if city_name == "Mangalore": return "Mangaluru"
+                if city_name == "Vizag": return "Visakhapatnam"
+                return city_name
+        return text if text else "Other"
+
+    df["city"] = df["location"].apply(detect_city)
+    return df
+
+
 
 @st.cache_resource
 def train_model(data):
@@ -3658,7 +3747,7 @@ if _sp_target is not None:
     </script>
     """.replace("NUM", str(_sp_target)), height=0, scrolling=False)
 with _sp_dashboard:
-    st.markdown(_sp_dashboard_hero_markup, unsafe_allow_html=True)
+    st.components.v1.html(_sp_hero_html, height=690, scrolling=False)
     # Dashboard heading
     st.markdown("## Property Dashboard")
 
@@ -5868,8 +5957,53 @@ html,body{margin:0;background:transparent;font-family:-apple-system,BlinkMacSyst
 
 
 
+    # DRIFT-inspired forest-glass visual skin — UI-only override.
+    st.markdown(r"""<style>
+:root{--sp-bg:#070b08;--sp-panel:rgba(18,29,19,.68);--sp-panel-strong:rgba(21,35,22,.84);--sp-border:rgba(205,255,174,.19);--sp-lime:#c8ff83;--sp-lime-soft:#a9d979;--sp-text:#edf4e9;--sp-muted:#aab9a2}
+.stApp{background:radial-gradient(ellipse at 78% 10%,rgba(102,151,63,.17),transparent 34%),radial-gradient(ellipse at 12% 38%,rgba(73,119,58,.13),transparent 36%),linear-gradient(135deg,#060906 0%,#0b120c 48%,#080d09 100%)!important;color:var(--sp-text)!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+.stApp [data-testid="stAppViewContainer"],.stApp [data-testid="stMain"],.stApp [data-testid="stMainBlockContainer"],.stApp .block-container{background:transparent!important}
+.stApp .block-container{max-width:1500px;padding-top:1.4rem;padding-bottom:4rem}
+.stApp h1,.stApp h2,.stApp h3,.stApp h4,.stApp h5,.stApp h6,.stApp [data-testid="stMarkdownContainer"] h1,.stApp [data-testid="stMarkdownContainer"] h2,.stApp [data-testid="stMarkdownContainer"] h3{color:#f0f6eb!important;letter-spacing:-.035em!important}
+.stApp p,.stApp li,.stApp label,.stApp [data-testid="stCaptionContainer"],.stApp [data-testid="stMarkdownContainer"]{color:#c0cdb9}
+.stApp [data-testid="stCaptionContainer"]{color:#9eaf96!important}
+.stApp a{color:#c8ff83!important}
+section[data-testid="stSidebar"]{background:rgba(9,16,10,.88)!important;border-right:1px solid rgba(205,255,174,.15)!important;backdrop-filter:blur(30px) saturate(145%)!important;-webkit-backdrop-filter:blur(30px) saturate(145%)!important;box-shadow:12px 0 45px rgba(0,0,0,.22)!important}
+section[data-testid="stSidebar"]>div{background:transparent!important}
+section[data-testid="stSidebar"] h1,section[data-testid="stSidebar"] h2,section[data-testid="stSidebar"] h3,section[data-testid="stSidebar"] p,section[data-testid="stSidebar"] label,section[data-testid="stSidebar"] .stCaption{color:#e8f1e2!important}
+.stApp [data-testid="stVerticalBlockBorderWrapper"],.stApp [data-testid="stExpander"],.stApp [data-testid="stForm"],.stApp [data-testid="stPopover"]>div{background:linear-gradient(145deg,rgba(255,255,255,.075),rgba(255,255,255,.025))!important;border:1px solid var(--sp-border)!important;border-radius:22px!important;backdrop-filter:blur(24px) saturate(145%)!important;-webkit-backdrop-filter:blur(24px) saturate(145%)!important;box-shadow:0 18px 48px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.08)!important}
+.stApp [data-testid="stMetric"]{background:linear-gradient(145deg,rgba(255,255,255,.09),rgba(255,255,255,.025))!important;border:1px solid rgba(205,255,174,.20)!important;border-radius:20px!important;backdrop-filter:blur(24px)!important;box-shadow:0 15px 38px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.10)!important}
+.stApp [data-testid="stMetricLabel"],.stApp [data-testid="stMetricLabel"] *{color:#aebda5!important}.stApp [data-testid="stMetricValue"],.stApp [data-testid="stMetricValue"] *{color:#eaffdf!important}
+.stApp input,.stApp textarea,.stApp [data-baseweb="input"]>div,.stApp [data-baseweb="textarea"]>div,.stApp [data-baseweb="select"]>div,.stApp [data-testid="stDateInput"] input,.stApp [data-testid="stTimeInput"] input{background:rgba(7,14,8,.72)!important;color:#edf5e9!important;border:1px solid rgba(205,255,174,.22)!important;border-radius:13px!important;box-shadow:inset 0 1px 4px rgba(0,0,0,.22)!important}
+.stApp input::placeholder,.stApp textarea::placeholder{color:#81917a!important}
+.stApp [data-baseweb="select"] span,.stApp [data-baseweb="select"] input{color:#edf5e9!important}
+.stApp [data-baseweb="popover"],.stApp [role="listbox"],.stApp [data-baseweb="menu"]{background:#101a11!important;border:1px solid rgba(205,255,174,.2)!important;color:#edf5e9!important}
+.stApp [role="option"]{color:#edf5e9!important}.stApp [role="option"]:hover{background:rgba(200,255,131,.12)!important}
+.stApp button[kind="primary"],.stApp [data-testid="stBaseButton-primary"]{background:linear-gradient(135deg,#d8ffad,#a9e46b)!important;color:#15210f!important;border:1px solid rgba(229,255,207,.7)!important;border-radius:999px!important;font-weight:750!important;box-shadow:0 8px 24px rgba(159,220,96,.16)!important;transition:transform .22s ease,box-shadow .22s ease!important}
+.stApp button[kind="primary"] *, .stApp [data-testid="stBaseButton-primary"] *{color:#15210f!important}
+.stApp button[kind="primary"]:hover,.stApp [data-testid="stBaseButton-primary"]:hover{transform:translateY(-2px)!important;box-shadow:0 13px 30px rgba(159,220,96,.25)!important}
+.stApp button[kind="secondary"],.stApp [data-testid="stBaseButton-secondary"]{background:rgba(255,255,255,.055)!important;color:#e6f0df!important;border:1px solid rgba(205,255,174,.22)!important;border-radius:999px!important}
+.stApp button[kind="secondary"] *, .stApp [data-testid="stBaseButton-secondary"] *{color:#e6f0df!important}
+.stApp [data-testid="stTabs"] [role="tab"]{color:#9eaf96!important}.stApp [data-testid="stTabs"] [role="tab"][aria-selected="true"]{color:#d7ffad!important;border-bottom-color:#c8ff83!important}
+.stApp [data-testid="stDataFrame"],.stApp [data-testid="stTable"],.stApp [data-testid="stPlotlyChart"],.stApp [data-testid="stVegaLiteChart"]{border:1px solid rgba(205,255,174,.15)!important;border-radius:18px!important;overflow:hidden!important}
+.stApp [data-testid="stAlert"]{background:rgba(200,255,131,.07)!important;border:1px solid rgba(200,255,131,.20)!important;border-radius:16px!important;color:#e8f4df!important}
+.stApp hr{border-color:rgba(205,255,174,.15)!important;background:linear-gradient(90deg,transparent,rgba(200,255,131,.55),rgba(255,255,255,.18),transparent)!important;opacity:.8!important}
+.stApp [data-testid="stProgressBar"]>div>div{background:#c8ff83!important}
+.stApp [data-testid="stSlider"] [role="slider"]{background:#c8ff83!important;border-color:#e7ffd2!important}
+.stApp [data-testid="stCheckbox"] label,.stApp [data-testid="stRadio"] label{color:#dce8d5!important}
+.stApp [data-testid="stDownloadButton"] button,.stApp [data-testid="stLinkButton"] a{border-radius:999px!important}
+.stApp [data-testid="stHeader"]{background:rgba(7,11,8,.35)!important}
+.stApp [data-testid="stToolbar"]{background:rgba(7,11,8,.35)!important}
+@media(max-width:768px){.stApp .block-container{padding-left:1rem;padding-right:1rem;padding-top:1rem}.stApp [data-testid="stMetric"]{padding:14px!important}}
+@media(prefers-reduced-motion:reduce){.stApp *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
+</style>""",unsafe_allow_html=True)
+
+    # DRIFT-style pointer-responsive glass motion (UI only; no model/backend changes)
+    st.markdown('\n<style>\n/* DRIFT-inspired dark glass UI — visual-only override */\n:root{\n --sp-bg:#070b08; --sp-panel:rgba(17,28,18,.60);\n --sp-border:rgba(206,255,177,.20); --sp-lime:#c4ff69;\n --sp-ink:#edf4e7; --sp-muted:#aab5a2;\n}\n.stApp{\n background:\n  radial-gradient(ellipse at 50% calc(18% + var(--sp-pointer-y,0px)*.08),rgba(108,159,55,.20),transparent 48%),\n  radial-gradient(ellipse at calc(12% + var(--sp-pointer-x,0px)*.06) 78%,rgba(51,100,57,.16),transparent 40%),\n  linear-gradient(145deg,#070b08,#101910 52%,#070b08)!important;\n color:var(--sp-ink)!important;\n}\n.stApp, .stApp p, .stApp label, .stApp span, .stApp div{ color:inherit; }\n.block-container{position:relative;z-index:1;max-width:1440px!important;padding-top:2rem!important}\nh1,h2,h3,h4,[data-testid="stMarkdownContainer"] h1,[data-testid="stMarkdownContainer"] h2{\n color:#eff5e9!important; letter-spacing:-.045em!important; font-weight:400!important;\n}\np,.stCaption{color:var(--sp-muted)!important}\nsection[data-testid="stSidebar"]{\n background:rgba(9,16,11,.76)!important;\n border-right:1px solid var(--sp-border)!important;\n backdrop-filter:blur(28px) saturate(145%)!important;\n}\nsection[data-testid="stSidebar"] *{color:#e6eddf!important}\n.stApp [data-testid="stVerticalBlockBorderWrapper"],\n.stApp [data-testid="stExpander"],\n.stApp [data-testid="stDataFrame"],\n.stApp [data-testid="stTable"],\n.stApp [data-testid="stMetric"],\n.stApp [data-testid="stForm"]{\n background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;\n border:1px solid var(--sp-border)!important;\n border-radius:20px!important;\n backdrop-filter:blur(22px) saturate(145%)!important;\n box-shadow:0 18px 60px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07)!important;\n}\n.stApp [data-testid="stVerticalBlockBorderWrapper"]{\n transform:perspective(1100px) rotateX(calc(var(--sp-tilt-y,0deg)*.18)) rotateY(calc(var(--sp-tilt-x,0deg)*.18));\n transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s,background .3s;\n}\n.stApp [data-testid="stVerticalBlockBorderWrapper"]:hover{\n border-color:rgba(196,255,105,.42)!important;\n}\n.stApp [data-testid="stMetricValue"]{color:var(--sp-lime)!important}\n.stApp button[kind="primary"],.stApp button[kind="secondary"]{\n border-radius:999px!important; transition:transform .22s,box-shadow .22s,background .22s!important;\n}\n.stApp button[kind="primary"]{\n background:var(--sp-lime)!important;color:#17210e!important;border:1px solid rgba(225,255,196,.8)!important;\n box-shadow:0 8px 28px rgba(160,230,83,.16)!important;\n}\n.stApp button:hover{transform:translateY(-2px)!important;box-shadow:0 10px 30px rgba(169,230,110,.15)!important}\n.stApp input,.stApp textarea,[data-baseweb="select"]>div{\n background:rgba(255,255,255,.055)!important;color:#f0f5eb!important;\n border:1px solid rgba(205,245,183,.22)!important;border-radius:13px!important;\n}\n.stApp [data-baseweb="select"] *{color:#eef4e8!important}\n.stApp hr{border-color:rgba(210,245,190,.15)!important}\n.stApp a{color:var(--sp-lime)!important}\n.stApp [data-testid="stAppViewContainer"]{overflow-x:hidden}\n@media(hover:hover) and (pointer:fine){\n .stApp [data-testid="stVerticalBlockBorderWrapper"]:hover{\n  transform:perspective(1100px) rotateX(var(--sp-tilt-y,0deg)) rotateY(var(--sp-tilt-x,0deg)) translateY(-3px);\n }\n}\n@media(prefers-reduced-motion:reduce){\n .stApp *, .stApp *::before,.stApp *::after{transition:none!important;animation:none!important;transform:none!important}\n}\n</style>\n', unsafe_allow_html=True)
+    st.components.v1.html("\n<script>\n(function(){\n try{\n  const d=window.parent.document, w=window.parent;\n  if(w.__smartPropertyDriftMotionInstalled) return;\n  w.__smartPropertyDriftMotionInstalled=true;\n  const root=d.documentElement;\n  let raf=0, px=0, py=0;\n  function move(e){\n    const x=(e.clientX/w.innerWidth-.5), y=(e.clientY/w.innerHeight-.5);\n    px=x; py=y;\n    if(raf) return;\n    raf=w.requestAnimationFrame(()=>{\n      root.style.setProperty('--sp-pointer-x',(px*100).toFixed(1)+'px');\n      root.style.setProperty('--sp-pointer-y',(py*100).toFixed(1)+'px');\n      root.style.setProperty('--sp-tilt-x',(px*5).toFixed(2)+'deg');\n      root.style.setProperty('--sp-tilt-y',(-py*5).toFixed(2)+'deg');\n      raf=0;\n    });\n  }\n  d.addEventListener('pointermove',move,{passive:true});\n  d.addEventListener('pointerleave',()=> {\n    root.style.setProperty('--sp-tilt-x','0deg');\n    root.style.setProperty('--sp-tilt-y','0deg');\n  },{passive:true});\n  // Touch drag creates a subtle parallax response on mobile too.\n  d.addEventListener('touchmove',e=>{\n    if(!e.touches || !e.touches[0]) return;\n    move({clientX:e.touches[0].clientX,clientY:e.touches[0].clientY});\n  },{passive:true});\n }catch(e){}\n})();\n</script>\n", height=0, scrolling=False)
+
+
 # Final full-site blue-silver skin. This intentionally loads last so the
-# Final blue-silver skin is re-applied after all dashboard sections render.
+# old forest/emerald overrides above cannot recolor any dashboard component.
 _sp_skin = Path(__file__).with_name("landing-blue.css")
 if _sp_skin.is_file():
     st.markdown("<style>" + _sp_skin.read_text(encoding="utf-8") + "</style>", unsafe_allow_html=True)
