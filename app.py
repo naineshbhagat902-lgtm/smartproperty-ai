@@ -1632,38 +1632,42 @@ st.markdown(r"""<style>
 </style>""", unsafe_allow_html=True)
 
 
-# Landing page replaces the scrolling announcement ticker only.
-# The existing application remains unchanged behind the entry button.
+# Four-page landing screen
 if not st.session_state.get("smartproperty_landing_entered", False):
     st.markdown("""
     <style>
-    .sp-landing {
-        min-height: 58vh; display:flex; flex-direction:column;
-        justify-content:center; padding:clamp(24px,6vw,88px);
-        border:1px solid rgba(218,230,245,.22); border-radius:28px;
-        background:radial-gradient(ellipse at 85% 15%,rgba(169,194,224,.23),transparent 43%),
-        linear-gradient(135deg,#172332,#0a1019 70%,#202e40);
-        box-shadow:0 22px 60px rgba(0,0,0,.22);
-        color:#f2f6fc;
-    }
-    .sp-landing .sp-kicker {color:#b9cce1!important;letter-spacing:.18em;font-size:12px;font-weight:700}
-    .sp-landing h1 {color:#f2f6fc!important;font-size:clamp(38px,6vw,82px)!important;line-height:1.06;letter-spacing:-.05em!important;margin:18px 0}
-    .sp-landing p {color:#d0dceb!important;font-size:clamp(15px,2vw,21px);max-width:650px;line-height:1.55}
-    .sp-landing .sp-features {display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
-    .sp-landing .sp-features span {border:1px solid rgba(211,228,247,.3);border-radius:30px;padding:8px 15px;color:#e1ebf7;background:rgba(255,255,255,.06)}
+    @keyframes spRise {from{opacity:0;transform:perspective(1000px) translateY(20px) rotateX(8deg)}to{opacity:1;transform:none}}
+    .sp-home {padding:clamp(22px,4vw,54px);border:1px solid #8496ac55;border-radius:28px;
+      background:radial-gradient(ellipse at 85% 10%,#657a9555,transparent 48%),linear-gradient(135deg,#172332,#0a1019 75%,#28384a);
+      color:#f3f7fc;animation:spRise .7s ease both;}
+    .sp-home h1 {color:#f3f7fc!important;font-size:clamp(34px,5vw,68px)!important;line-height:1.1;margin:12px 0}
+    .sp-home p {color:#c6d5e6!important;margin:0}
+    .sp-home small {color:#b8cce4;letter-spacing:.18em}
+    .sp-tile {padding:20px 14px;border-radius:20px;border:1px solid #8a9db566;
+      background:linear-gradient(145deg,#8193aa30,#18253730);min-height:130px;
+      animation:spRise .7s ease both;transition:transform .35s ease,box-shadow .35s ease}
+    .sp-tile:hover {transform:perspective(700px) translateY(-6px) rotateX(4deg);box-shadow:0 14px 28px #657b9933}
+    .sp-tile b {font-size:20px} .sp-tile p {font-size:14px;opacity:.8}
+    @media(prefers-reduced-motion:reduce){.sp-home,.sp-tile{animation:none;transition:none}}
     </style>
-    <section class="sp-landing">
-      <div class="sp-kicker">SMARTPROPERTY AI · REAL ESTATE</div>
-      <h1>Find a place to call home.</h1>
-      <p>Explore properties across India with AI-powered insights, budget matching and voice-enabled search.</p>
-      <div class="sp-features"><span>Property discovery</span><span>AI insights</span><span>Voice search</span></div>
-    </section>
+    <section class="sp-home"><small>SMARTPROPERTY AI · REAL ESTATE</small>
+    <h1>Find a place to call home.</h1><p>Explore your property workspace. Choose a page to begin.</p></section>
     """, unsafe_allow_html=True)
-    if st.button("Explore SmartProperty AI →", key="enter_smartproperty", type="primary", use_container_width=True):
-        st.session_state["smartproperty_landing_entered"] = True
-        st.rerun()
+    _home_pages = [
+        ("🏘️", "Properties", "Explore listings and voice search"),
+        ("🧠", "AI Insights", "Property analysis and recommendations"),
+        ("🏡", "Affordability", "Home loan and cost calculator"),
+        ("📊", "Risk & Investment", "Investment and risk analysis"),
+    ]
+    _home_cols = st.columns(4)
+    for _i, (_icon, _name, _desc) in enumerate(_home_pages):
+        with _home_cols[_i]:
+            st.markdown(f'<div class="sp-tile"><b>{_icon} {_name}</b><p>{_desc}</p></div>', unsafe_allow_html=True)
+            if st.button("Open " + _name + " →", key=f"sp_home_{_i}", use_container_width=True):
+                st.session_state["smartproperty_landing_entered"] = True
+                st.session_state["_sp_initial_tab"] = _i
+                st.rerun()
     st.stop()
-
 
 BASE_DIR = Path(__file__).parent
 
@@ -3719,6 +3723,27 @@ st.components.v1.html("""
 _sp_dashboard, _sp_insights, _sp_affordability, _sp_risk = st.tabs([
     "🏘️ Properties", "🧠 AI Insights", "🏡 Affordability", "📊 Risk & Investment"
 ])
+# Select the requested tab once on entry; preserve native tab state thereafter.
+_sp_target = st.session_state.pop("_sp_initial_tab", None)
+if _sp_target is not None:
+    st.components.v1.html("""
+    <script>
+    (function(){
+      try {
+        const w=window.parent, d=w.document;
+        let tries=0;
+        function selectPage(){
+          const tabs=d.querySelectorAll('[role="tab"]');
+          const names=['Properties','AI Insights','Affordability','Risk & Investment'];
+          const tab=Array.from(tabs).find(t=>t.textContent.includes(names[NUM]));
+          if(tab){ if(tab.getAttribute('aria-selected')!=='true') tab.click(); return; }
+          if(++tries<60) w.setTimeout(selectPage,100);
+        }
+        selectPage();
+      } catch(e) {}
+    })();
+    </script>
+    """.replace("NUM", str(_sp_target)), height=0, scrolling=False)
 with _sp_dashboard:
     st.components.v1.html(_sp_hero_html, height=690, scrolling=False)
     # Dashboard heading
