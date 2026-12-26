@@ -1632,41 +1632,58 @@ st.markdown(r"""<style>
 </style>""", unsafe_allow_html=True)
 
 
-# Four-page landing screen
+# Landing screen — visual layer only; dashboard logic remains below.
 if not st.session_state.get("smartproperty_landing_entered", False):
+    _landing_css = Path(__file__).with_name("landing.css")
+    if _landing_css.is_file():
+        st.markdown("<style>" + _landing_css.read_text(encoding="utf-8") + "</style>", unsafe_allow_html=True)
     st.markdown("""
-    <style>
-    @keyframes spRise {from{opacity:0;transform:perspective(1000px) translateY(20px) rotateX(8deg)}to{opacity:1;transform:none}}
-    .sp-home {padding:clamp(22px,4vw,54px);border:1px solid #8496ac55;border-radius:28px;
-      background:radial-gradient(ellipse at 85% 10%,#657a9555,transparent 48%),linear-gradient(135deg,#172332,#0a1019 75%,#28384a);
-      color:#f3f7fc;animation:spRise .7s ease both;}
-    .sp-home h1 {color:#f3f7fc!important;font-size:clamp(34px,5vw,68px)!important;line-height:1.1;margin:12px 0}
-    .sp-home p {color:#c6d5e6!important;margin:0}
-    .sp-home small {color:#b8cce4;letter-spacing:.18em}
-    .sp-tile {padding:20px 14px;border-radius:20px;border:1px solid #8a9db566;
-      background:linear-gradient(145deg,#8193aa30,#18253730);min-height:130px;
-      animation:spRise .7s ease both;transition:transform .35s ease,box-shadow .35s ease}
-    .sp-tile:hover {transform:perspective(700px) translateY(-6px) rotateX(4deg);box-shadow:0 14px 28px #657b9933}
-    .sp-tile b {font-size:20px} .sp-tile p {font-size:14px;opacity:.8}
-    @media(prefers-reduced-motion:reduce){.sp-home,.sp-tile{animation:none;transition:none}}
-    </style>
-    <section class="sp-home"><small>SMARTPROPERTY AI · REAL ESTATE</small>
-    <h1>Find a place to call home.</h1><p>Explore your property workspace. Choose a page to begin.</p></section>
+    <section class="sp-landing" aria-label="SmartProperty AI welcome">
+      <div class="sp-orbit sp-orbit-one"></div><div class="sp-orbit sp-orbit-two"></div>
+      <div class="sp-landing-copy">
+        <div class="sp-kicker">◆ &nbsp; SMARTPROPERTY AI</div>
+        <h1>Find your place<br><span>to call home.</span></h1>
+        <p>Discover properties, explore AI insights and make smarter real estate decisions.</p>
+        <div class="sp-tags"><span>AI powered</span><span>Property discovery</span></div>
+      </div>
+      <div class="sp-house" aria-hidden="true">
+        <svg viewBox="0 0 560 400" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="wall" x2=".8" y2="1"><stop stop-color="#f7fbff"/><stop offset=".5" stop-color="#b5c7d8"/><stop offset="1" stop-color="#627d98"/></linearGradient>
+            <linearGradient id="roof" x2="1" y2="1"><stop stop-color="#f5fbff"/><stop offset=".4" stop-color="#9cb4cb"/><stop offset="1" stop-color="#425c77"/></linearGradient>
+            <linearGradient id="glass" x2="1" y2="1"><stop stop-color="#e6f8ff"/><stop offset=".35" stop-color="#83b7d7"/><stop offset=".65" stop-color="#3c6487"/><stop offset="1" stop-color="#a6c9df"/></linearGradient>
+            <radialGradient id="halo"><stop stop-color="#9bdcff" stop-opacity=".65"/><stop offset="1" stop-color="#8bc5ff" stop-opacity="0"/></radialGradient>
+            <filter id="shadow"><feGaussianBlur stdDeviation="12"/></filter>
+          </defs>
+          <ellipse cx="290" cy="202" rx="250" ry="190" fill="url(#halo)"/>
+          <ellipse cx="282" cy="343" rx="207" ry="25" fill="#142c47" opacity=".35" filter="url(#shadow)"/>
+          <path d="M66 300 282 222 502 291 289 374Z" fill="#a6c1d6" opacity=".65"/>
+          <path d="M66 300 289 374 502 291 502 303 289 387 66 313Z" fill="#68849e"/>
+          <path d="M125 184 290 230 290 326 125 277Z" fill="url(#wall)"/>
+          <path d="M290 230 439 173 439 271 290 326Z" fill="#91a9bd"/>
+          <path d="M113 178 269 105 454 165 292 237Z" fill="url(#roof)" stroke="#e4f3ff" stroke-width="2"/>
+          <path d="M113 178 292 237 454 165 454 176 292 249 113 190Z" fill="#68849e"/>
+          <path d="M191 124 292 155 292 213 191 181Z" fill="url(#wall)"/>
+          <path d="M292 155 386 115 386 173 292 213Z" fill="#91a9bd"/>
+          <path d="M178 120 280 74 400 109 294 160Z" fill="url(#roof)" stroke="#eff9ff" stroke-width="2"/>
+          <path d="M178 120 294 160 400 109 400 118 294 169 178 130Z" fill="#718ca6"/>
+          <g fill="url(#glass)" stroke="#e1f0fb" stroke-width="4">
+            <path d="M143 205 184 217 184 275 143 262Z"/><path d="M197 222 239 234 239 291 197 278Z"/>
+            <path d="M308 245 353 228 353 287 308 305Z"/><path d="M365 223 420 202 420 259 365 281Z"/>
+            <path d="M207 142 245 154 245 187 207 175Z"/><path d="M307 169 369 143 369 176 307 201Z"/>
+          </g>
+          <g stroke="#e5f4ff" stroke-width="2" opacity=".85"><path d="M164 211v57M218 228v57M331 237v59M392 213v57M338 156v33"/></g>
+          <path d="M248 239 279 248 279 318 248 309Z" fill="#526e88" stroke="#e3f0fa" stroke-width="3"/>
+          <path d="M241 311 281 323 303 315 263 303Z" fill="#e0edf5"/>
+          <path d="M85 284 95 244 106 285Z M452 273 465 220 478 273Z" fill="#70949c"/>
+        </svg>
+      </div>
+    </section>
     """, unsafe_allow_html=True)
-    _home_pages = [
-        ("🏘️", "Properties", "Explore listings and voice search"),
-        ("🧠", "AI Insights", "Property analysis and recommendations"),
-        ("🏡", "Affordability", "Home loan and cost calculator"),
-        ("📊", "Risk & Investment", "Investment and risk analysis"),
-    ]
-    _home_cols = st.columns(4)
-    for _i, (_icon, _name, _desc) in enumerate(_home_pages):
-        with _home_cols[_i]:
-            st.markdown(f'<div class="sp-tile"><b>{_icon} {_name}</b><p>{_desc}</p></div>', unsafe_allow_html=True)
-            if st.button("Open " + _name + " →", key=f"sp_home_{_i}", use_container_width=True):
-                st.session_state["smartproperty_landing_entered"] = True
-                st.session_state["_sp_initial_tab"] = _i
-                st.rerun()
+    if st.button("Explore SmartProperty AI  →", key="sp_enter_home", use_container_width=True):
+        st.session_state["smartproperty_landing_entered"] = True
+        st.session_state["_sp_initial_tab"] = 0
+        st.rerun()
     st.stop()
 
 BASE_DIR = Path(__file__).parent
