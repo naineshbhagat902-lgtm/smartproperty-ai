@@ -30,3 +30,80 @@
 @keyframes sp-drift{to{transform:translate(22px,18px) scale(1.15)}}
 @media(max-width:700px){.sp-landing{flex-direction:column;align-items:flex-start;padding:24px;min-height:0}.sp-landing-copy{width:100%}.sp-house{position:relative;top:auto;right:auto;width:100%;max-width:380px;align-self:center;transform:none;animation:none}.sp-landing h1{font-size:40px!important}.sp-tags{margin-top:12px}}
 @media(prefers-reduced-motion:reduce){.sp-landing,.sp-landing-copy,.sp-house,.sp-orbit{animation:none!important}.st-key-sp_enter_home button{transition:none!important}}
+
+
+/* Dashboard only â€” the landing hero above is unchanged.
+   Scope all dashboard overrides away from the welcome screen. */
+.stApp:not(:has(.sp-landing)) {
+  --sp-ink:#19334e;
+  --sp-muted:#49647c;
+  --sp-edge:rgba(193,220,240,.72);
+  --sp-surface:linear-gradient(145deg,rgba(244,251,255,.92),rgba(181,211,230,.78));
+  background:radial-gradient(ellipse at 82% 12%,#94c5ce 0%,transparent 40%),
+    radial-gradient(ellipse at 8% 80%,#a8c7e4 0%,transparent 43%),
+    linear-gradient(145deg,#dcebf5,#c5dbe9 55%,#e2f1f3)!important;
+  color:var(--sp-ink)!important;
+}
+.stApp:not(:has(.sp-landing)) :is([data-testid="stMain"],[data-testid="stAppViewContainer"],.block-container) {
+  background:transparent!important;
+}
+.stApp:not(:has(.sp-landing)) :is(h1,h2,h3,h4) {
+  color:#19334e!important; letter-spacing:-.035em!important;
+}
+.stApp:not(:has(.sp-landing)) :is([data-testid="stMarkdownContainer"] p,[data-testid="stCaptionContainer"]) {
+  color:#36546d!important;
+}
+.stApp:not(:has(.sp-landing)) section[data-testid="stSidebar"] {
+  background:linear-gradient(160deg,#e3f1f8ed,#aecadded)!important;
+  border-right:1px solid #d6e9f5!important;
+  box-shadow:10px 0 35px #294d6b20!important;
+  backdrop-filter:blur(20px)!important;
+}
+.stApp:not(:has(.sp-landing)) section[data-testid="stSidebar"] :is(p,span,label,h1,h2,h3) {
+  color:#19334e!important;
+}
+.stApp:not(:has(.sp-landing)) :is([data-testid="stVerticalBlockBorderWrapper"],[data-testid="stForm"],[data-testid="stExpander"],[data-testid="stMetric"]) {
+  background:var(--sp-surface)!important;
+  border:1px solid var(--sp-edge)!important;
+  border-radius:22px!important;
+  box-shadow:0 12px 30px #294d6b20,inset 0 1px 0 #ffffffc9!important;
+  backdrop-filter:blur(18px) saturate(125%)!important;
+  transition:box-shadow .3s ease,border-color .3s ease!important;
+}
+.stApp:not(:has(.sp-landing)) :is([data-testid="stMetricValue"],[data-testid="stMetricValue"] *) {
+  color:#193b58!important;
+}
+.stApp:not(:has(.sp-landing)) :is(button[kind="primary"],[data-testid="stBaseButton-primary"]) {
+  background:linear-gradient(135deg,#f1faff,#a9cbe2)!important;
+  color:#19334e!important; border:1px solid #e5f5ff!important;
+  border-radius:16px!important;
+  box-shadow:0 7px 18px #294d6b30,inset 0 1px 0 white!important;
+  transition:box-shadow .25s ease,transform .25s ease!important;
+}
+.stApp:not(:has(.sp-landing)) :is(button[kind="primary"],[data-testid="stBaseButton-primary"]) * {
+  color:#19334e!important;
+}
+.stApp:not(:has(.sp-landing)) :is(button[kind="primary"],[data-testid="stBaseButton-primary"]):hover {
+  transform:translateY(-2px)!important;
+  box-shadow:0 10px 22px #294d6b40!important;
+}
+.stApp:not(:has(.sp-landing)) [data-testid="stTabs"] [role="tab"][aria-selected="true"] {
+  color:#245779!important; border-bottom-color:#528fb4!important;
+}
+.stApp:not(:has(.sp-landing)) :is([data-testid="stDataFrame"],[data-testid="stPlotlyChart"]) {
+  border:1px solid #c7dce9!important; border-radius:18px!important;
+  box-shadow:0 8px 24px #294d6b1a!important; overflow:hidden;
+}
+.stApp:not(:has(.sp-landing)) [data-testid="stHeader"] {
+  background:rgba(215,233,244,.8)!important; backdrop-filter:blur(14px)!important;
+}
+@keyframes sp-dash-appear {
+  from {opacity:.35; transform:translateY(8px)}
+  to {opacity:1; transform:translateY(0)}
+}
+.stApp:not(:has(.sp-landing)) [data-baseweb="tab-panel"] {
+  animation:sp-dash-appear .4s ease both;
+}
+@media(prefers-reduced-motion:reduce) {
+  .stApp:not(:has(.sp-landing)) [data-baseweb="tab-panel"] {animation:none!important}
+}
