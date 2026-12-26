@@ -1632,27 +1632,37 @@ st.markdown(r"""<style>
 </style>""", unsafe_allow_html=True)
 
 
-# Smooth, seamless announcement ticker inspired by the reference header.
-st.markdown("""
-<div class="sp-announcement-bar" role="region" aria-label="SmartProperty AI announcements">
-  <div class="sp-announcement-track">
-    <div class="sp-announcement-group">
-      <span class="sp-announcement-item">AI-POWERED PROPERTY DISCOVERY <b class="sp-announcement-dot">•</b></span>
-      <span class="sp-announcement-item">SMART BUDGET MATCHING <b class="sp-announcement-dot">•</b></span>
-      <span class="sp-announcement-item">VOICE-ENABLED PROPERTY SEARCH <b class="sp-announcement-dot">•</b></span>
-      <span class="sp-announcement-item">EXPLORE HOMES WITH SMARTPROPERTY AI <b class="sp-announcement-dot">•</b></span>
-      <span class="sp-announcement-item">YOUR NEXT PROPERTY STARTS HERE <b class="sp-announcement-dot">•</b></span>
-    </div>
-    <div class="sp-announcement-group" aria-hidden="true">
-      <span class="sp-announcement-item">AI-POWERED PROPERTY DISCOVERY <b class="sp-announcement-dot">•</b></span>
-      <span class="sp-announcement-item">SMART BUDGET MATCHING <b class="sp-announcement-dot">•</b></span>
-      <span class="sp-announcement-item">VOICE-ENABLED PROPERTY SEARCH <b class="sp-announcement-dot">•</b></span>
-      <span class="sp-announcement-item">EXPLORE HOMES WITH SMARTPROPERTY AI <b class="sp-announcement-dot">•</b></span>
-      <span class="sp-announcement-item">YOUR NEXT PROPERTY STARTS HERE <b class="sp-announcement-dot">•</b></span>
-    </div>
-  </div>
-</div>
-""", unsafe_allow_html=True)
+# Landing page replaces the scrolling announcement ticker only.
+# The existing application remains unchanged behind the entry button.
+if not st.session_state.get("smartproperty_landing_entered", False):
+    st.markdown("""
+    <style>
+    .sp-landing {
+        min-height: 58vh; display:flex; flex-direction:column;
+        justify-content:center; padding:clamp(24px,6vw,88px);
+        border:1px solid rgba(218,230,245,.22); border-radius:28px;
+        background:radial-gradient(ellipse at 85% 15%,rgba(169,194,224,.23),transparent 43%),
+        linear-gradient(135deg,#172332,#0a1019 70%,#202e40);
+        box-shadow:0 22px 60px rgba(0,0,0,.22);
+        color:#f2f6fc;
+    }
+    .sp-landing .sp-kicker {color:#b9cce1!important;letter-spacing:.18em;font-size:12px;font-weight:700}
+    .sp-landing h1 {color:#f2f6fc!important;font-size:clamp(38px,6vw,82px)!important;line-height:1.06;letter-spacing:-.05em!important;margin:18px 0}
+    .sp-landing p {color:#d0dceb!important;font-size:clamp(15px,2vw,21px);max-width:650px;line-height:1.55}
+    .sp-landing .sp-features {display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+    .sp-landing .sp-features span {border:1px solid rgba(211,228,247,.3);border-radius:30px;padding:8px 15px;color:#e1ebf7;background:rgba(255,255,255,.06)}
+    </style>
+    <section class="sp-landing">
+      <div class="sp-kicker">SMARTPROPERTY AI · REAL ESTATE</div>
+      <h1>Find a place to call home.</h1>
+      <p>Explore properties across India with AI-powered insights, budget matching and voice-enabled search.</p>
+      <div class="sp-features"><span>Property discovery</span><span>AI insights</span><span>Voice search</span></div>
+    </section>
+    """, unsafe_allow_html=True)
+    if st.button("Explore SmartProperty AI →", key="enter_smartproperty", type="primary", use_container_width=True):
+        st.session_state["smartproperty_landing_entered"] = True
+        st.rerun()
+    st.stop()
 
 
 BASE_DIR = Path(__file__).parent
