@@ -3665,6 +3665,57 @@ st.markdown("""
 }
 </style>
 """, unsafe_allow_html=True)
+# Video-inspired 3D page transitions (visual layer only).
+# Native Streamlit tabs retain all existing widgets and calculations.
+st.markdown("""
+<style>
+@keyframes sp-book-open {
+  from { opacity:0; transform:perspective(1400px) translate3d(34px,0,0) rotateY(-7deg) scale(.985); filter:blur(3px); }
+  to { opacity:1; transform:perspective(1400px) translate3d(0,0,0) rotateY(0) scale(1); filter:blur(0); }
+}
+.stApp [data-baseweb="tab-panel"] {
+  transform-origin:left center;
+  backface-visibility:hidden;
+}
+.stApp [data-baseweb="tab-panel"].sp-page-enter {
+  animation:sp-book-open .72s cubic-bezier(.16,1,.3,1) both !important;
+}
+.stApp [data-baseweb="tab"] {
+  transition:transform .3s ease, background .3s ease, box-shadow .3s ease !important;
+}
+.stApp [data-baseweb="tab"]:hover {
+  transform:translateY(-2px);
+}
+@media(prefers-reduced-motion:reduce) {
+  .stApp [data-baseweb="tab-panel"].sp-page-enter { animation:none!important; }
+}
+</style>
+""", unsafe_allow_html=True)
+st.components.v1.html("""
+<script>
+(function(){
+ try {
+  const w=window.parent, d=w.document;
+  if(w.__spBookMotionInstalled) return;
+  w.__spBookMotionInstalled=true;
+  d.addEventListener('click', function(e){
+    const tab=e.target.closest && e.target.closest('[role="tab"]');
+    if(!tab) return;
+    const id=tab.getAttribute('aria-controls');
+    if(!id) return;
+    w.requestAnimationFrame(()=>w.requestAnimationFrame(()=>{
+      const panel=d.getElementById(id);
+      if(!panel) return;
+      panel.classList.remove('sp-page-enter');
+      void panel.offsetWidth;
+      panel.classList.add('sp-page-enter');
+    }));
+  },true);
+ } catch(e) {}
+})();
+</script>
+""", height=0, scrolling=False)
+
 _sp_dashboard, _sp_insights, _sp_affordability, _sp_risk = st.tabs([
     "🏘️ Properties", "🧠 AI Insights", "🏡 Affordability", "📊 Risk & Investment"
 ])
