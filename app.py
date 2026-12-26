@@ -3426,7 +3426,7 @@ _sp_hero_html = r"""<!doctype html>
 })();
 </script></body></html>"""
 # Scale the iframe to the artwork at desktop widths; extra space on narrower screens.
-st.components.v1.html(_sp_hero_html, height=690, scrolling=True)
+# Hero is rendered in the dashboard page below.
 
 
 
@@ -3642,287 +3642,315 @@ difference_percent = (
 
 # The standalone blue/white signature banner was removed; the new woodland glass hero is the single opening hero.
 
-# Dashboard heading
-st.markdown("## Property Dashboard")
 
-if _selected_is_international:
-    st.warning("International listing analytics require currency-aware market data and are not calculated by the INR dashboard.")
-    st.info(
-        "Selected international listing: "
-        + str(_selected_listing_display.get("title") or "Property listing")
-        + " · "
-        + str(_selected_listing_display.get("_display_price") or "Price not supplied")
-        + " · "
-        + str(_selected_listing_display.get("_display_location") or _selected_listing_display.get("city") or "")
+# PAGE NAVIGATION — native tabs, no scrolling announcement ticker.
+# All pages execute so existing calculations and shared state remain available.
+if st.button("← Back to landing", key="sp_back_landing"):
+    st.session_state["smartproperty_landing_entered"] = False
+    st.rerun()
+
+st.markdown("""
+<style>
+@keyframes sp-page-slide {
+  from { opacity:0; transform:perspective(1100px) translate3d(24px,0,0) rotateY(-3deg); }
+  to { opacity:1; transform:perspective(1100px) translate3d(0,0,0) rotateY(0); }
+}
+.stApp [data-baseweb="tab-panel"] {
+  animation:sp-page-slide .65s cubic-bezier(.18,.75,.2,1) both;
+  transform-origin:left center;
+}
+.stApp .stTabs [data-baseweb="tab"] { transition:background .25s, transform .25s; }
+@media(prefers-reduced-motion:reduce) {
+  .stApp [data-baseweb="tab-panel"] { animation:none !important; }
+}
+</style>
+""", unsafe_allow_html=True)
+_sp_dashboard, _sp_insights, _sp_affordability, _sp_risk = st.tabs([
+    "🏘️ Properties", "🧠 AI Insights", "🏡 Affordability", "📊 Risk & Investment"
+])
+with _sp_dashboard:
+    st.components.v1.html(_sp_hero_html, height=690, scrolling=False)
+    # Dashboard heading
+    st.markdown("## Property Dashboard")
+
+    if _selected_is_international:
+        st.warning("International listing analytics require currency-aware market data and are not calculated by the INR dashboard.")
+        st.info(
+            "Selected international listing: "
+            + str(_selected_listing_display.get("title") or "Property listing")
+            + " · "
+            + str(_selected_listing_display.get("_display_price") or "Price not supplied")
+            + " · "
+            + str(_selected_listing_display.get("_display_location") or _selected_listing_display.get("city") or "")
+        )
+    else:
+        st.caption("Search live properties below. The first API result will automatically power the dashboard; you can choose another listing from its property card.")
+
+    st.caption(
+        "Your intelligent real estate dashboard powered by "
+        "machine learning and property data analytics."
     )
-else:
-    st.caption("Search live properties below. The first API result will automatically power the dashboard; you can choose another listing from its property card.")
 
-st.caption(
-    "Your intelligent real estate dashboard powered by "
-    "machine learning and property data analytics."
-)
+    # INDIA-ONLY LIVE PROPERTY SEARCH
+    st.divider()
+    st.markdown('<div id="live-properties"></div>', unsafe_allow_html=True)
+    st.markdown("## 🇮🇳 Explore Properties Across India")
+    st.caption("Search Indian property listings by city, locality, district or state. This platform is focused exclusively on India.")
+    live_country = "India"
+    is_india_search = True
 
-# INDIA-ONLY LIVE PROPERTY SEARCH
-st.divider()
-st.markdown('<div id="live-properties"></div>', unsafe_allow_html=True)
-st.markdown("## 🇮🇳 Explore Properties Across India")
-st.caption("Search Indian property listings by city, locality, district or state. This platform is focused exclusively on India.")
-live_country = "India"
-is_india_search = True
+    # Reset old international currency values once during migration.
+    if st.session_state.get("_india_only_search_version") != "v2":
+        st.session_state["global_search_min_budget"] = 0
+        st.session_state["global_search_max_budget"] = 0
+        st.session_state["_india_only_search_version"] = "v2"
 
-# Reset old international currency values once during migration.
-if st.session_state.get("_india_only_search_version") != "v2":
-    st.session_state["global_search_min_budget"] = 0
-    st.session_state["global_search_max_budget"] = 0
-    st.session_state["_india_only_search_version"] = "v2"
+    with st.container(border=True):
+        voice_search_event = _smartproperty_voice(
+            mode="search",
+            key="smartproperty_voice_search_v2",
+            assistant_answer=st.session_state.get("voice_assistant_answer", ""),
+            selected_pack=st.session_state.get("active_voice_pack", "luxury_agent"),
+            default=None,
+            height=310
+        )
 
-with st.container(border=True):
-    voice_search_event = _smartproperty_voice(
-        mode="search",
-        key="smartproperty_voice_search_v2",
-        assistant_answer=st.session_state.get("voice_assistant_answer", ""),
-        selected_pack=st.session_state.get("active_voice_pack", "luxury_agent"),
-        default=None,
-        height=310
-    )
-
-    # Equip events are independent from searches, just like selecting a game voice pack.
-    if (isinstance(voice_search_event, dict)
-            and voice_search_event.get("type") == "voice_pack_equipped"):
-        _pack_event_id = str(voice_search_event.get("event_id") or "")
-        if _pack_event_id and _pack_event_id != st.session_state.get("_voice_pack_event_id"):
-            _allowed_packs = {"bollywood", "comedy", "cricket", "luxury_agent", "royal_judge"}
-            _new_pack = str(voice_search_event.get("personality") or "luxury_agent")
-            if _new_pack in _allowed_packs:
-                st.session_state["active_voice_pack"] = _new_pack
-                st.session_state["_voice_pack_event_id"] = _pack_event_id
-                st.session_state["_voice_pack_notice"] = _new_pack.replace("_", " ").title()
-                st.rerun()
-    if isinstance(voice_search_event, dict) and voice_search_event.get("type", "voice_search") == "voice_search":
-        event_id = str(voice_search_event.get("event_id") or "")
-        if event_id and event_id != st.session_state.get("_voice_search_event_id"):
-            st.session_state["_voice_search_event_id"] = event_id
-            transcript = str(voice_search_event.get("transcript") or "").strip()
-            _browser_parsed = voice_search_event.get("parsed")
-            parsed_voice = _browser_parsed if isinstance(_browser_parsed, dict) else _parse_voice_property_search(transcript)
-            # Validate browser-provided fields before applying them to Streamlit state.
-            if isinstance(parsed_voice, dict):
-                _clean_parsed = {}
-                _city_value = str(parsed_voice.get("city") or "").strip()
-                if _city_value and len(_city_value) <= 90:
-                    _clean_parsed["city"] = normalize_squareyards_location(_city_value)
-                for _budget_key in ("min_budget", "max_budget"):
-                    _budget_value = parsed_voice.get(_budget_key)
-                    if _budget_value is not None:
-                        try:
-                            _budget_value = int(float(_budget_value))
-                            if 0 <= _budget_value <= 100000:
-                                _clean_parsed[_budget_key] = _budget_value
-                        except (TypeError, ValueError):
-                            pass
-                _bedroom_value = str(parsed_voice.get("bedrooms") or "").strip()
-                if _bedroom_value in {"1", "2", "3", "4", "5"}:
-                    _clean_parsed["bedrooms"] = _bedroom_value
-                _transaction_value = str(parsed_voice.get("transaction") or "").strip()
-                if _transaction_value in {"For sale", "For rent"}:
-                    _clean_parsed["transaction"] = _transaction_value
-                parsed_voice = _clean_parsed
-            if parsed_voice.get("city"):
-                st.session_state["global_search_location"] = parsed_voice["city"]
-            if parsed_voice.get("bedrooms"):
-                st.session_state["global_search_bedrooms"] = parsed_voice["bedrooms"]
-            if parsed_voice.get("transaction"):
-                st.session_state["global_search_transaction"] = parsed_voice["transaction"]
-            if parsed_voice.get("min_budget") is not None:
-                st.session_state["global_search_min_budget"] = max(0, parsed_voice["min_budget"])
-            if parsed_voice.get("max_budget") is not None:
-                st.session_state["global_search_max_budget"] = max(0, parsed_voice["max_budget"])
-            if parsed_voice.get("city"):
-                _voice_city = parsed_voice["city"]
-                _voice_budget = parsed_voice.get("max_budget")
-                _search_language = str(voice_search_event.get("language") or "en-IN")
-                if _voice_budget is not None:
-                    _voice_budget_text = f"₹{int(_voice_budget)} लाख के बजट में" if _search_language == "hi-IN" else (f"₹{int(_voice_budget)} लाखांपर्यंत" if _search_language == "mr-IN" else f"a budget of around {int(_voice_budget)} lakh rupees")
+        # Equip events are independent from searches, just like selecting a game voice pack.
+        if (isinstance(voice_search_event, dict)
+                and voice_search_event.get("type") == "voice_pack_equipped"):
+            _pack_event_id = str(voice_search_event.get("event_id") or "")
+            if _pack_event_id and _pack_event_id != st.session_state.get("_voice_pack_event_id"):
+                _allowed_packs = {"bollywood", "comedy", "cricket", "luxury_agent", "royal_judge"}
+                _new_pack = str(voice_search_event.get("personality") or "luxury_agent")
+                if _new_pack in _allowed_packs:
+                    st.session_state["active_voice_pack"] = _new_pack
+                    st.session_state["_voice_pack_event_id"] = _pack_event_id
+                    st.session_state["_voice_pack_notice"] = _new_pack.replace("_", " ").title()
+                    st.rerun()
+        if isinstance(voice_search_event, dict) and voice_search_event.get("type", "voice_search") == "voice_search":
+            event_id = str(voice_search_event.get("event_id") or "")
+            if event_id and event_id != st.session_state.get("_voice_search_event_id"):
+                st.session_state["_voice_search_event_id"] = event_id
+                transcript = str(voice_search_event.get("transcript") or "").strip()
+                _browser_parsed = voice_search_event.get("parsed")
+                parsed_voice = _browser_parsed if isinstance(_browser_parsed, dict) else _parse_voice_property_search(transcript)
+                # Validate browser-provided fields before applying them to Streamlit state.
+                if isinstance(parsed_voice, dict):
+                    _clean_parsed = {}
+                    _city_value = str(parsed_voice.get("city") or "").strip()
+                    if _city_value and len(_city_value) <= 90:
+                        _clean_parsed["city"] = normalize_squareyards_location(_city_value)
+                    for _budget_key in ("min_budget", "max_budget"):
+                        _budget_value = parsed_voice.get(_budget_key)
+                        if _budget_value is not None:
+                            try:
+                                _budget_value = int(float(_budget_value))
+                                if 0 <= _budget_value <= 100000:
+                                    _clean_parsed[_budget_key] = _budget_value
+                            except (TypeError, ValueError):
+                                pass
+                    _bedroom_value = str(parsed_voice.get("bedrooms") or "").strip()
+                    if _bedroom_value in {"1", "2", "3", "4", "5"}:
+                        _clean_parsed["bedrooms"] = _bedroom_value
+                    _transaction_value = str(parsed_voice.get("transaction") or "").strip()
+                    if _transaction_value in {"For sale", "For rent"}:
+                        _clean_parsed["transaction"] = _transaction_value
+                    parsed_voice = _clean_parsed
+                if parsed_voice.get("city"):
+                    st.session_state["global_search_location"] = parsed_voice["city"]
+                if parsed_voice.get("bedrooms"):
+                    st.session_state["global_search_bedrooms"] = parsed_voice["bedrooms"]
+                if parsed_voice.get("transaction"):
+                    st.session_state["global_search_transaction"] = parsed_voice["transaction"]
+                if parsed_voice.get("min_budget") is not None:
+                    st.session_state["global_search_min_budget"] = max(0, parsed_voice["min_budget"])
+                if parsed_voice.get("max_budget") is not None:
+                    st.session_state["global_search_max_budget"] = max(0, parsed_voice["max_budget"])
+                if parsed_voice.get("city"):
+                    _voice_city = parsed_voice["city"]
+                    _voice_budget = parsed_voice.get("max_budget")
+                    _search_language = str(voice_search_event.get("language") or "en-IN")
+                    if _voice_budget is not None:
+                        _voice_budget_text = f"₹{int(_voice_budget)} लाख के बजट में" if _search_language == "hi-IN" else (f"₹{int(_voice_budget)} लाखांपर्यंत" if _search_language == "mr-IN" else f"a budget of around {int(_voice_budget)} lakh rupees")
+                    else:
+                        _voice_budget_text = "आपके बताए बजट में" if _search_language == "hi-IN" else ("तुमच्या सांगितलेल्या बजेटमध्ये" if _search_language == "mr-IN" else "your requested budget")
+                    _personality = str(voice_search_event.get("personality") or "luxury_agent")
+                    _voice_reply = _dynamic_voice_dialogue(
+                        _personality, _search_language, "search",
+                        location=_voice_city, budget=_voice_budget_text
+                    )
+                    st.session_state["_voice_search_notice"] = _voice_reply
+                    # Run the actual property search on the next Streamlit pass.
+                    st.session_state["_voice_auto_search"] = True
+                    _requested_gender = str(voice_search_event.get("gender") or "auto")
+                    _search_voice, _search_gender = _resolve_voice_pack(
+                        _search_language, _requested_gender, _personality
+                    )
+                    st.session_state["_voice_search_voice_name"] = _search_voice
+                    st.session_state["_voice_search_personality"] = _personality
+                    st.session_state["_voice_search_language"] = _search_language
+                    # Speak once, after the matching property results are ready.
+                    st.session_state["_voice_search_gender"] = _search_gender
                 else:
-                    _voice_budget_text = "आपके बताए बजट में" if _search_language == "hi-IN" else ("तुमच्या सांगितलेल्या बजेटमध्ये" if _search_language == "mr-IN" else "your requested budget")
-                _personality = str(voice_search_event.get("personality") or "luxury_agent")
-                _voice_reply = _dynamic_voice_dialogue(
-                    _personality, _search_language, "search",
-                    location=_voice_city, budget=_voice_budget_text
-                )
-                st.session_state["_voice_search_notice"] = _voice_reply
-                # Run the actual property search on the next Streamlit pass.
-                st.session_state["_voice_auto_search"] = True
-                _requested_gender = str(voice_search_event.get("gender") or "auto")
-                _search_voice, _search_gender = _resolve_voice_pack(
-                    _search_language, _requested_gender, _personality
-                )
-                st.session_state["_voice_search_voice_name"] = _search_voice
-                st.session_state["_voice_search_personality"] = _personality
-                st.session_state["_voice_search_language"] = _search_language
-                # Speak once, after the matching property results are ready.
-                st.session_state["_voice_search_gender"] = _search_gender
-            else:
-                _voice_reply = (
-                    "I heard your request, but I couldn't identify the city. "
-                    "Please say the Indian city or locality, and I'll search for you."
-                )
-                _search_language = str(voice_search_event.get("language") or "en-IN")
-                _voice_reply = _voice_personality_text(_voice_reply, voice_search_event.get("personality"), _search_language)
-                st.session_state["_voice_search_notice"] = _voice_reply
-                _gender_requested = str(voice_search_event.get("gender") or "auto")
-                _voice_name, _gender = _resolve_voice_pack(
-                    _search_language, _gender_requested,
-                    voice_search_event.get("personality", "luxury_agent")
-                )
-                try:
-                    _clarification_audio = _make_natural_voice_audio(
-                        _voice_reply, _voice_name,
+                    _voice_reply = (
+                        "I heard your request, but I couldn't identify the city. "
+                        "Please say the Indian city or locality, and I'll search for you."
+                    )
+                    _search_language = str(voice_search_event.get("language") or "en-IN")
+                    _voice_reply = _voice_personality_text(_voice_reply, voice_search_event.get("personality"), _search_language)
+                    st.session_state["_voice_search_notice"] = _voice_reply
+                    _gender_requested = str(voice_search_event.get("gender") or "auto")
+                    _voice_name, _gender = _resolve_voice_pack(
+                        _search_language, _gender_requested,
                         voice_search_event.get("personality", "luxury_agent")
                     )
-                    _play_voice_audio(
-                        _clarification_audio, _voice_reply, _search_language,
-                        _gender, voice_search_event.get("personality", "luxury_agent")
-                    )
-                except Exception as _voice_error:
-                    st.warning(
-                        "Voice service is temporarily unavailable after automatic retries. "
-                        f"Please try again. Details: {str(_voice_error)[:220]}"
-                    )
-            st.rerun()
+                    try:
+                        _clarification_audio = _make_natural_voice_audio(
+                            _voice_reply, _voice_name,
+                            voice_search_event.get("personality", "luxury_agent")
+                        )
+                        _play_voice_audio(
+                            _clarification_audio, _voice_reply, _search_language,
+                            _gender, voice_search_event.get("personality", "luxury_agent")
+                        )
+                    except Exception as _voice_error:
+                        st.warning(
+                            "Voice service is temporarily unavailable after automatic retries. "
+                            f"Please try again. Details: {str(_voice_error)[:220]}"
+                        )
+                st.rerun()
 
-    # Conversational follow-ups live beside the main property search.
-    if (isinstance(voice_search_event, dict)
-            and voice_search_event.get("type") == "assistant_question"
-            and str(voice_search_event.get("event_id") or "") != st.session_state.get("_voice_assistant_event_id")):
-        _question = str(voice_search_event.get("question") or "").strip()
-        _lang = str(voice_search_event.get("language") or "en-IN")
-        _style = str(voice_search_event.get("personality") or "luxury_agent")
-        if _question:
-            _q = _question.casefold()
-            if any(term in _q for term in ("cheaper", "less expensive", "lower budget", "reduce budget", "सस्ता", "कम बजट", "स्वस्त", "कमी बजेट")):
-                _current_cap = int(st.session_state.get("global_search_max_budget", 200) or 200)
-                st.session_state["global_search_max_budget"] = max(1, int(_current_cap * 0.85))
-                st.session_state["_voice_auto_search"] = True
-                _answer = f"Got it. I’ve tightened the maximum budget to about ₹{st.session_state['global_search_max_budget']} lakh. Let’s see more affordable options."
-            elif any(term in _q for term in ("navi mumbai", "navimumbai")):
-                st.session_state["global_search_location"] = "Navi Mumbai"
-                st.session_state["_voice_auto_search"] = True
-                _answer = "Switching the search to Navi Mumbai. Let’s check the available options there."
-            else:
-                _answer = _build_voice_assistant_answer(_question)
-            _answer = _voice_personality_text(_answer, _style, _lang)
-            st.session_state["voice_assistant_answer"] = _answer
-            st.session_state["_voice_search_notice"] = _answer
-            _gender_requested = str(voice_search_event.get("gender") or "auto")
-            _voice_name, _gender = _resolve_voice_pack(_lang, _gender_requested, _style)
-            st.session_state["_voice_search_gender"] = _gender
-            st.session_state["_voice_search_language"] = _lang
-            st.session_state["_voice_search_personality"] = _style
-            try:
-                st.session_state["voice_natural_audio"] = _make_natural_voice_audio(_answer, _voice_name, _style)
-                st.session_state["voice_natural_audio_label"] = "SmartProperty AI — " + _style.replace("_", " ").title()
-                st.session_state["voice_natural_audio_autoplay"] = True
-            except Exception as _err:
-                st.session_state["voice_natural_audio_error"] = str(_err)[:220]
-            st.session_state["_voice_assistant_event_id"] = str(voice_search_event.get("event_id") or "")
-            st.rerun()
-
-    # Automatically play a follow-up response without showing an audio player.
-    if st.session_state.get("voice_natural_audio"):
-        _queued_audio = st.session_state.pop("voice_natural_audio")
-        _queued_text = st.session_state.pop("voice_assistant_answer", "")
-        _queued_lang = st.session_state.get("_voice_search_language", "en-IN")
-        _queued_gender = st.session_state.get("_voice_search_gender", "female")
-        _queued_style = st.session_state.get("_voice_search_personality", "luxury_agent")
-        _play_voice_audio(
-            _queued_audio, _queued_text, _queued_lang,
-            _queued_gender, _queued_style
-        )
-        st.session_state.pop("voice_natural_audio_label", None)
-        st.session_state.pop("voice_natural_audio_autoplay", None)
-    if st.session_state.get("voice_natural_audio_error"):
-        st.caption("Voice response could not be prepared after automatic retries. Please try again in a moment.")
-        st.session_state.pop("voice_natural_audio_error", None)
-
-    search_col1, search_col2 = st.columns([1.5, 1])
-    with search_col1:
-        live_city = st.text_input(
-            "Indian city, locality, district or state",
-            value="",
-            placeholder="e.g. Mumbai, Pune, Thane, Panvel, Maharashtra",
-            key="global_search_location"
-        ).strip()
-    with search_col2:
-        live_search_type = st.selectbox(
-            "Listing purpose", ["For sale", "For rent"],
-            key="global_search_transaction"
-        )
-
-    filter_col1, filter_col2, filter_col3, filter_col4 = st.columns(4)
-    currency_label = "₹ lakh"
-    default_max_budget = 0
-    st.caption("Enter budgets in ₹ lakh (50 = ₹50 lakh; 100 = ₹1 crore). Set Maximum budget to 0 for no upper price limit. Choose Bedrooms = Any to broaden your search.")
-    with filter_col1:
-        live_min_budget = st.number_input("Minimum budget (₹ lakh)", min_value=0, value=0, step=5, key="global_search_min_budget")
-    with filter_col2:
-        live_max_budget = st.number_input("Maximum budget (₹ lakh)", min_value=0, value=default_max_budget, step=5, key="global_search_max_budget")
-    with filter_col3:
-        live_bhk = st.selectbox("Bedrooms", ["Any", "1", "2", "3", "4", "5"], key="global_search_bedrooms")
-    with filter_col4:
-        live_result_count = st.selectbox("Results to show", [5, 10, 20, 30, 50], index=1, key="global_search_result_count")
-    _voice_triggered_search = st.session_state.pop("_voice_auto_search", False)
-    run_live_search = st.button(
-        "🔎 Search Properties",
-        type="primary",
-        use_container_width=True,
-        key="run_unified_property_search"
-    ) or _voice_triggered_search
-
-    if run_live_search:
-        if not live_city:
-            st.warning("Enter a city, locality, state or region before searching.")
-        elif live_max_budget and live_min_budget > live_max_budget:
-            st.warning("Minimum budget cannot be greater than maximum budget.")
-        else:
-            try:
-                # India-only provider: resolve the exact place first, then search listings.
-                normalized_city, exact_location_scope, display_location = _squareyards_resolve_location(live_city)
-                min_price = int(live_min_budget * 100000) if live_min_budget else None
-                max_price = int(live_max_budget * 100000) if live_max_budget else None
-                bhk_value = live_bhk if live_bhk != "Any" else None
-                tool_name = "search_properties"
-                args = {
-                    "listingType": "Sale" if live_search_type == "For sale" else "Rent",
-                    "page": 1,
-                    "size": int(live_result_count),
-                }
-                if exact_location_scope:
-                    # Square Yards documents these forProperties IDs as the precise
-                    # alternative to a fuzzy free-text location lookup.
-                    args.update(exact_location_scope)
+        # Conversational follow-ups live beside the main property search.
+        if (isinstance(voice_search_event, dict)
+                and voice_search_event.get("type") == "assistant_question"
+                and str(voice_search_event.get("event_id") or "") != st.session_state.get("_voice_assistant_event_id")):
+            _question = str(voice_search_event.get("question") or "").strip()
+            _lang = str(voice_search_event.get("language") or "en-IN")
+            _style = str(voice_search_event.get("personality") or "luxury_agent")
+            if _question:
+                _q = _question.casefold()
+                if any(term in _q for term in ("cheaper", "less expensive", "lower budget", "reduce budget", "सस्ता", "कम बजट", "स्वस्त", "कमी बजेट")):
+                    _current_cap = int(st.session_state.get("global_search_max_budget", 200) or 200)
+                    st.session_state["global_search_max_budget"] = max(1, int(_current_cap * 0.85))
+                    st.session_state["_voice_auto_search"] = True
+                    _answer = f"Got it. I’ve tightened the maximum budget to about ₹{st.session_state['global_search_max_budget']} lakh. Let’s see more affordable options."
+                elif any(term in _q for term in ("navi mumbai", "navimumbai")):
+                    st.session_state["global_search_location"] = "Navi Mumbai"
+                    st.session_state["_voice_auto_search"] = True
+                    _answer = "Switching the search to Navi Mumbai. Let’s check the available options there."
                 else:
-                    args["location"] = normalized_city
-                if bhk_value:
-                    args["bedrooms"] = f"{bhk_value} BHK"
-                if min_price is not None:
-                    args["minPrice"] = min_price
-                if max_price is not None:
-                    args["maxPrice"] = max_price
-                args = {key: value for key, value in args.items() if value is not None}
+                    _answer = _build_voice_assistant_answer(_question)
+                _answer = _voice_personality_text(_answer, _style, _lang)
+                st.session_state["voice_assistant_answer"] = _answer
+                st.session_state["_voice_search_notice"] = _answer
+                _gender_requested = str(voice_search_event.get("gender") or "auto")
+                _voice_name, _gender = _resolve_voice_pack(_lang, _gender_requested, _style)
+                st.session_state["_voice_search_gender"] = _gender
+                st.session_state["_voice_search_language"] = _lang
+                st.session_state["_voice_search_personality"] = _style
+                try:
+                    st.session_state["voice_natural_audio"] = _make_natural_voice_audio(_answer, _voice_name, _style)
+                    st.session_state["voice_natural_audio_label"] = "SmartProperty AI — " + _style.replace("_", " ").title()
+                    st.session_state["voice_natural_audio_autoplay"] = True
+                except Exception as _err:
+                    st.session_state["voice_natural_audio_error"] = str(_err)[:220]
+                st.session_state["_voice_assistant_event_id"] = str(voice_search_event.get("event_id") or "")
+                st.rerun()
 
-                # Animated liquid-glass loader. The HTML component runs its own
-                # lightweight CSS/JS animation while the provider request is in flight.
-                # It makes no network calls and is shared by typed + voice searches.
-                # Use native Streamlit Markdown rather than an iframe component.
-                # Components are mounted after the Python run yields, so a blocking
-                # API call can finish before the iframe ever becomes visible.
-                # Native Markdown deltas render immediately and stay in place while
-                # the synchronous provider request is running.
-                search_loader = st.empty()
-                search_loader.markdown(
-                    """
+        # Automatically play a follow-up response without showing an audio player.
+        if st.session_state.get("voice_natural_audio"):
+            _queued_audio = st.session_state.pop("voice_natural_audio")
+            _queued_text = st.session_state.pop("voice_assistant_answer", "")
+            _queued_lang = st.session_state.get("_voice_search_language", "en-IN")
+            _queued_gender = st.session_state.get("_voice_search_gender", "female")
+            _queued_style = st.session_state.get("_voice_search_personality", "luxury_agent")
+            _play_voice_audio(
+                _queued_audio, _queued_text, _queued_lang,
+                _queued_gender, _queued_style
+            )
+            st.session_state.pop("voice_natural_audio_label", None)
+            st.session_state.pop("voice_natural_audio_autoplay", None)
+        if st.session_state.get("voice_natural_audio_error"):
+            st.caption("Voice response could not be prepared after automatic retries. Please try again in a moment.")
+            st.session_state.pop("voice_natural_audio_error", None)
+
+        search_col1, search_col2 = st.columns([1.5, 1])
+        with search_col1:
+            live_city = st.text_input(
+                "Indian city, locality, district or state",
+                value="",
+                placeholder="e.g. Mumbai, Pune, Thane, Panvel, Maharashtra",
+                key="global_search_location"
+            ).strip()
+        with search_col2:
+            live_search_type = st.selectbox(
+                "Listing purpose", ["For sale", "For rent"],
+                key="global_search_transaction"
+            )
+
+        filter_col1, filter_col2, filter_col3, filter_col4 = st.columns(4)
+        currency_label = "₹ lakh"
+        default_max_budget = 0
+        st.caption("Enter budgets in ₹ lakh (50 = ₹50 lakh; 100 = ₹1 crore). Set Maximum budget to 0 for no upper price limit. Choose Bedrooms = Any to broaden your search.")
+        with filter_col1:
+            live_min_budget = st.number_input("Minimum budget (₹ lakh)", min_value=0, value=0, step=5, key="global_search_min_budget")
+        with filter_col2:
+            live_max_budget = st.number_input("Maximum budget (₹ lakh)", min_value=0, value=default_max_budget, step=5, key="global_search_max_budget")
+        with filter_col3:
+            live_bhk = st.selectbox("Bedrooms", ["Any", "1", "2", "3", "4", "5"], key="global_search_bedrooms")
+        with filter_col4:
+            live_result_count = st.selectbox("Results to show", [5, 10, 20, 30, 50], index=1, key="global_search_result_count")
+        _voice_triggered_search = st.session_state.pop("_voice_auto_search", False)
+        run_live_search = st.button(
+            "🔎 Search Properties",
+            type="primary",
+            use_container_width=True,
+            key="run_unified_property_search"
+        ) or _voice_triggered_search
+
+        if run_live_search:
+            if not live_city:
+                st.warning("Enter a city, locality, state or region before searching.")
+            elif live_max_budget and live_min_budget > live_max_budget:
+                st.warning("Minimum budget cannot be greater than maximum budget.")
+            else:
+                try:
+                    # India-only provider: resolve the exact place first, then search listings.
+                    normalized_city, exact_location_scope, display_location = _squareyards_resolve_location(live_city)
+                    min_price = int(live_min_budget * 100000) if live_min_budget else None
+                    max_price = int(live_max_budget * 100000) if live_max_budget else None
+                    bhk_value = live_bhk if live_bhk != "Any" else None
+                    tool_name = "search_properties"
+                    args = {
+                        "listingType": "Sale" if live_search_type == "For sale" else "Rent",
+                        "page": 1,
+                        "size": int(live_result_count),
+                    }
+                    if exact_location_scope:
+                        # Square Yards documents these forProperties IDs as the precise
+                        # alternative to a fuzzy free-text location lookup.
+                        args.update(exact_location_scope)
+                    else:
+                        args["location"] = normalized_city
+                    if bhk_value:
+                        args["bedrooms"] = f"{bhk_value} BHK"
+                    if min_price is not None:
+                        args["minPrice"] = min_price
+                    if max_price is not None:
+                        args["maxPrice"] = max_price
+                    args = {key: value for key, value in args.items() if value is not None}
+
+                    # Animated liquid-glass loader. The HTML component runs its own
+                    # lightweight CSS/JS animation while the provider request is in flight.
+                    # It makes no network calls and is shared by typed + voice searches.
+                    # Use native Streamlit Markdown rather than an iframe component.
+                    # Components are mounted after the Python run yields, so a blocking
+                    # API call can finish before the iframe ever becomes visible.
+                    # Native Markdown deltas render immediately and stay in place while
+                    # the synchronous provider request is running.
+                    search_loader = st.empty()
+                    search_loader.markdown(
+                        """
                     <style>
                     @keyframes sp-house-bob { 0%,100%{transform:translateY(1px) rotate(-2deg)} 50%{transform:translateY(-8px) rotate(2deg)} }
                     @keyframes sp-orbit-turn { to{transform:rotate(360deg)} }
@@ -3966,1315 +3994,1319 @@ with st.container(border=True):
                       </div>
                     </div>
                     """,
-                    unsafe_allow_html=True
-                )
-                try:
-                    live_payload = squareyards_search(tool_name, json.dumps(args, sort_keys=True))
-                finally:
-                    search_loader.empty()
-                live_rows = _extract_squareyards_rows(live_payload, ["listings", "results"])
-                provider_name = "Square Yards"
-                currency_code = "INR"
-                # When the provider had no exact entity ID, verify its free-text
-                # results before showing them. This prevents a nearby city being
-                # presented as if it were the requested location.
-                if live_rows and not exact_location_scope:
-                    matching_rows = [
-                        row for row in live_rows
-                        if isinstance(row, dict) and _listing_matches_requested_location(row, normalized_city)
-                    ]
-                    rejected_nearby_rows = len(live_rows) - len(matching_rows)
-                    live_rows = matching_rows
-                else:
-                    rejected_nearby_rows = 0
-                if live_rows:
-                    # Remove duplicate listing records before rendering cards.
-                    unique_rows = []
-                    seen_listing_keys = set()
-                    for candidate in live_rows:
-                        if not isinstance(candidate, dict):
-                            continue
-                        candidate_id = _first_value(candidate, "id", "listing_id", "listingId", "propertyId", "propertyid")
-                        candidate_title = str(_first_value(candidate, "title", "name") or "").strip().casefold()
-                        candidate_place = str(_first_value(candidate, "address", "locality", "location", "city") or "").strip().casefold()
-                        dedupe_key = (str(candidate_id).strip() if candidate_id else f"{candidate_title}|{candidate_place}")
-                        if dedupe_key and dedupe_key not in seen_listing_keys:
-                            seen_listing_keys.add(dedupe_key)
-                            unique_rows.append(candidate)
-                    live_rows = unique_rows
-                    # The live API response becomes the single source for the dashboard,
-                    # charts and comparable listings. CSV remains only the ML training reference.
-                    st.session_state["live_api_results"] = live_rows
-                    st.session_state["live_api_search_meta"] = {
-                        "location": display_location,
-                        "transaction": live_search_type,
-                        "provider": provider_name,
-                        "country": live_country,
-                    }
+                        unsafe_allow_html=True
+                    )
+                    try:
+                        live_payload = squareyards_search(tool_name, json.dumps(args, sort_keys=True))
+                    finally:
+                        search_loader.empty()
+                    live_rows = _extract_squareyards_rows(live_payload, ["listings", "results"])
+                    provider_name = "Square Yards"
+                    currency_code = "INR"
+                    # When the provider had no exact entity ID, verify its free-text
+                    # results before showing them. This prevents a nearby city being
+                    # presented as if it were the requested location.
+                    if live_rows and not exact_location_scope:
+                        matching_rows = [
+                            row for row in live_rows
+                            if isinstance(row, dict) and _listing_matches_requested_location(row, normalized_city)
+                        ]
+                        rejected_nearby_rows = len(live_rows) - len(matching_rows)
+                        live_rows = matching_rows
+                    else:
+                        rejected_nearby_rows = 0
                     if live_rows:
-                        _first_live = dict(live_rows[0])
-                        _first_live["_provider"] = provider_name
-                        _first_live["_country_code"] = currency_code
-                        _first_live["_country_name"] = live_country
-                        _first_live["_is_international"] = False
-                        _first_live.setdefault("city", _first_live.get("city") or _first_live.get("locality") or display_location)
-                        _first_live.setdefault("listingType", "Rent" if live_search_type == "For rent" else "Sale")
-                        st.session_state["selected_live_property"] = _first_live
-                        _first_norm = _normalise_live_listing(_first_live, display_location)
-                        if _first_norm.get("price_lakh") is not None:
-                            st.session_state["new_property_price"] = max(1.0, float(_first_norm["price_lakh"]))
-                        if _first_norm.get("monthly_rent") is not None:
-                            st.session_state["new_monthly_rent"] = max(0, int(_first_norm["monthly_rent"]))
-                    else:
-                        st.session_state.pop("selected_live_property", None)
-                    st.session_state["voice_last_results"] = [
-                        {
-                            "title": str(_first_value(item, "title", "name") or "Property listing"),
-                            "place": str(_first_value(item, "address", "locality", "city") or display_location),
-                            "price": str(_first_value(item, "priceText", "price") or "Price not supplied"),
-                            "bedrooms": str(_first_value(item, "bhk", "bedrooms") or "Not supplied"),
-                        }
-                        for item in live_rows[:10] if isinstance(item, dict)
-                    ]
-                    seen_photo_urls = set()
-                    st.success(
-                        f"Found {len(live_rows)} unique {live_search_type.lower()} result(s) "
-                        f"for {display_location}. Showing up to {len(live_rows)}."
-                    )
-                    if _voice_triggered_search:
-                        _result_language = st.session_state.get("_voice_search_language", "en-IN")
-                        _result_pack = st.session_state.get("_voice_search_personality", "luxury_agent")
-                        _results_reply = _dynamic_voice_dialogue(
-                            _result_pack, _result_language, "found",
-                            location=display_location, count=len(live_rows)
-                        )
-                        _spoken_listings = st.session_state.get("voice_last_results", [])[:2]
-                        _spoken_details = " ".join(
-                            f"{item.get('title', 'Property listing')}, "
-                            f"{item.get('place', display_location)}, "
-                            f"{item.get('price', 'price not supplied')}."
-                            for item in _spoken_listings
-                        )
-                        if _spoken_details:
-                            _results_reply += " " + _spoken_details
-                        try:
-                            _results_audio = _make_natural_voice_audio(
-                                _results_reply,
-                                st.session_state.get("_voice_search_voice_name", "en-IN-NeerjaNeural"),
-                                st.session_state.get("_voice_search_personality", "luxury_agent")
-                            )
-                            _play_voice_audio(
-                                _results_audio, _results_reply, _result_language,
-                                st.session_state.get("_voice_search_gender", "female"),
-                                st.session_state.get("_voice_search_personality", "luxury_agent")
-                            )
-                        except Exception as _voice_error:
-                            st.warning(
-                                "Voice service is temporarily unavailable after automatic retries. "
-                                f"Your property results are ready; please try voice again. Details: {str(_voice_error)[:220]}"
-                            )
-                    for row_start in range(0, len(live_rows), 2):
-                        card_cols = st.columns(2)
-                        for card_col, item in zip(card_cols, live_rows[row_start:row_start + 2]):
-                            if not isinstance(item, dict):
+                        # Remove duplicate listing records before rendering cards.
+                        unique_rows = []
+                        seen_listing_keys = set()
+                        for candidate in live_rows:
+                            if not isinstance(candidate, dict):
                                 continue
-                            with card_col:
-                                if is_india_search:
-                                    title = _first_value(item, "title", "name") or "Property listing"
-                                    place = ", ".join(str(x) for x in [
-                                        item.get("locality"), item.get("city")
-                                    ] if x)
-                                    price_value = _first_value(item, "priceText", "price")
-                                    if isinstance(price_value, (int, float)):
-                                        price_display = f"₹{price_value:,.0f}"
-                                    else:
-                                        price_display = str(price_value) if price_value is not None else "Price not supplied"
-                                    area_value = _first_value(item, "areaSqft", "areaText", "area")
-                                    bedrooms_value = _first_value(item, "bhk", "bedrooms")
-                                    image_candidates = _listing_image_urls(item)
-                                    # Keep the first results render fast: do not make a
-                                    # second network request for every listing just to find a photo.
-                                    # The listing's own image URL is used when supplied.
-                                    listing_url = _first_value(item, "url", "link", "propertyUrl", "detailUrl")
-                                    map_location = _first_value(item, "address", "locality", "location") or place or display_location
-                                    map_country = "India"
-                                else:
-                                    title = _first_value(item, "title", "name") or "International property listing"
-                                    place = ", ".join(str(x) for x in [
-                                        item.get("address"), item.get("city"), item.get("countryName") or item.get("country")
-                                    ] if x)
-                                    usd_price = _first_value(item, "price_usd", "priceUsd")
-                                    original_price = _first_value(item, "original_price", "originalPrice")
-                                    original_currency = _first_value(item, "original_currency", "originalCurrency")
-                                    if original_price is not None and original_currency:
-                                        price_display = f"{original_currency} {original_price:,.0f}" if isinstance(original_price, (int, float)) else f"{original_currency} {original_price}"
-                                    elif usd_price is not None:
-                                        price_display = f"US$ {float(usd_price):,.0f}"
-                                    else:
-                                        price_display = "Price not supplied"
-                                    area_value = _first_value(item, "area_sqm", "areaSqm", "size_sqm", "area")
-                                    bedrooms_value = _first_value(item, "bedrooms", "beds")
-                                    image_candidates = _listing_image_urls(item)
-
-                                    # Do not call the detail endpoint per card during the
-                                    # initial search render; it serializes network waits.
-                                    listing_url = _first_value(item, "url", "listing_url", "source_url", "sourceUrl", "listingUrl")
-                                    map_location = _first_value(item, "address", "location", "city") or display_location
-                                    map_country = live_country
-                                    if area_value is not None:
-                                        try:
-                                            area_value = f"{float(area_value):,.0f} m²"
-                                        except (TypeError, ValueError):
-                                            area_value = str(area_value)
-
-                                # FAST IMAGE RENDERING:
-                                # Use provider image URLs directly in the browser instead of
-                                # downloading bytes and searching external photo indexes in
-                                # Python for every card. Those serial requests delayed results.
-                                image_url = next(
-                                    (
-                                        candidate for candidate in image_candidates[:3]
-                                        if isinstance(candidate, str)
-                                        and candidate.startswith(("https://", "http://"))
-                                        and candidate not in seen_photo_urls
-                                    ),
-                                    None
-                                )
-                                if image_url:
-                                    seen_photo_urls.add(image_url)
-                                    st.image(image_url, use_container_width=True)
-                                    st.caption(f"Listing image supplied by {provider_name}")
-                                else:
-                                    st.markdown(
-                                        "<div style='height:170px;display:flex;align-items:center;justify-content:center;"
-                                        "border:1px dashed rgba(90,120,160,.45);border-radius:18px;"
-                                        "background:rgba(255,255,255,.12);color:#9aa8b8;text-align:center;padding:18px;'>"
-                                        "<div><div style='font-size:30px;'>🏡</div>"
-                                        "<b>Property photo unavailable</b></div></div>",
-                                        unsafe_allow_html=True
-                                    )
-
-                                st.markdown(f"**{title}**")
-                                if place:
-                                    st.caption(f"📍 {place}")
-                                st.markdown(f"### {price_display}")
-
-                                detail_parts = []
-                                if bedrooms_value:
-                                    detail_parts.append(f"{bedrooms_value} bedrooms")
-                                if area_value:
-                                    detail_parts.append(str(area_value))
-                                prop_type = _first_value(item, "type", "property_type", "propertyType")
-                                if prop_type:
-                                    detail_parts.append(str(prop_type))
-                                if detail_parts:
-                                    st.write(" · ".join(detail_parts))
-
-                                if is_india_search and item.get("isVerified") is True:
-                                    st.caption("✓ Square Yards verified listing")
-
-                                map_query = urllib.parse.quote(f"{title}, {map_location}, {map_country}")
-                                st.link_button(
-                                    "🗺️ View this property on Google Maps",
-                                    f"https://www.google.com/maps/search/?api=1&query={map_query}",
-                                    use_container_width=True
-                                )
-                                if listing_url and str(listing_url).startswith(("https://", "http://")):
-                                    st.link_button("View original listing", str(listing_url), use_container_width=True)
-
-                                # Each card needs its own stable key. Some provider
-                                # records omit an ID, so fall back to row index + title.
-                                listing_id = _first_value(
-                                    item, "id", "listing_id", "listingId", "propertyId", "propertyid"
-                                )
-                                listing_key = str(
-                                    listing_id if listing_id not in (None, "")
-                                    else f"{row_start}_{str(title)[:30]}"
-                                )
-                                if st.button(
-                                    "Use this listing for AI dashboard",
-                                    key=f"use_global_listing_{provider_name}_{listing_key}",
-                                    use_container_width=True
-                                ):
-                                    selected_live = dict(item)
-                                    selected_live["_provider"] = provider_name
-                                    selected_live["_country_code"] = currency_code
-                                    selected_live["_country_name"] = live_country
-                                    selected_live["_is_international"] = not is_india_search
-                                    selected_live.setdefault("city", item.get("city") or display_location)
-                                    selected_live.setdefault(
-                                        "listingType",
-                                        "Rent" if live_search_type == "For rent" else "Sale"
-                                    )
-                                    if not is_india_search:
-                                        selected_live["_display_price"] = price_display
-                                        selected_live["_display_location"] = display_location
-                                    st.session_state["selected_live_property"] = selected_live
-                                    _chosen_norm = _normalise_live_listing(selected_live, display_location)
-                                    if _chosen_norm.get("price_lakh") is not None:
-                                        st.session_state["new_property_price"] = max(1.0, float(_chosen_norm["price_lakh"]))
-                                    if _chosen_norm.get("monthly_rent") is not None:
-                                        st.session_state["new_monthly_rent"] = max(0, int(_chosen_norm["monthly_rent"]))
-                                    st.rerun()
-                                st.divider()
-                else:
-                    if rejected_nearby_rows:
-                        st.warning(
-                            f"Square Yards returned {rejected_nearby_rows} result(s) for a different or nearby location, "
-                            f"not an exact match for {display_location}. Those results were hidden. "
-                            "Try the exact city/locality name (for Ladakh, try Leh if that is the intended area). "
-                            "If the exact place still has no listings, the provider may not currently cover it."
+                            candidate_id = _first_value(candidate, "id", "listing_id", "listingId", "propertyId", "propertyid")
+                            candidate_title = str(_first_value(candidate, "title", "name") or "").strip().casefold()
+                            candidate_place = str(_first_value(candidate, "address", "locality", "location", "city") or "").strip().casefold()
+                            dedupe_key = (str(candidate_id).strip() if candidate_id else f"{candidate_title}|{candidate_place}")
+                            if dedupe_key and dedupe_key not in seen_listing_keys:
+                                seen_listing_keys.add(dedupe_key)
+                                unique_rows.append(candidate)
+                        live_rows = unique_rows
+                        # The live API response becomes the single source for the dashboard,
+                        # charts and comparable listings. CSV remains only the ML training reference.
+                        st.session_state["live_api_results"] = live_rows
+                        st.session_state["live_api_search_meta"] = {
+                            "location": display_location,
+                            "transaction": live_search_type,
+                            "provider": provider_name,
+                            "country": live_country,
+                        }
+                        if live_rows:
+                            _first_live = dict(live_rows[0])
+                            _first_live["_provider"] = provider_name
+                            _first_live["_country_code"] = currency_code
+                            _first_live["_country_name"] = live_country
+                            _first_live["_is_international"] = False
+                            _first_live.setdefault("city", _first_live.get("city") or _first_live.get("locality") or display_location)
+                            _first_live.setdefault("listingType", "Rent" if live_search_type == "For rent" else "Sale")
+                            st.session_state["selected_live_property"] = _first_live
+                            _first_norm = _normalise_live_listing(_first_live, display_location)
+                            if _first_norm.get("price_lakh") is not None:
+                                st.session_state["new_property_price"] = max(1.0, float(_first_norm["price_lakh"]))
+                            if _first_norm.get("monthly_rent") is not None:
+                                st.session_state["new_monthly_rent"] = max(0, int(_first_norm["monthly_rent"]))
+                        else:
+                            st.session_state.pop("selected_live_property", None)
+                        st.session_state["voice_last_results"] = [
+                            {
+                                "title": str(_first_value(item, "title", "name") or "Property listing"),
+                                "place": str(_first_value(item, "address", "locality", "city") or display_location),
+                                "price": str(_first_value(item, "priceText", "price") or "Price not supplied"),
+                                "bedrooms": str(_first_value(item, "bhk", "bedrooms") or "Not supplied"),
+                            }
+                            for item in live_rows[:10] if isinstance(item, dict)
+                        ]
+                        seen_photo_urls = set()
+                        st.success(
+                            f"Found {len(live_rows)} unique {live_search_type.lower()} result(s) "
+                            f"for {display_location}. Showing up to {len(live_rows)}."
                         )
+                        if _voice_triggered_search:
+                            _result_language = st.session_state.get("_voice_search_language", "en-IN")
+                            _result_pack = st.session_state.get("_voice_search_personality", "luxury_agent")
+                            _results_reply = _dynamic_voice_dialogue(
+                                _result_pack, _result_language, "found",
+                                location=display_location, count=len(live_rows)
+                            )
+                            _spoken_listings = st.session_state.get("voice_last_results", [])[:2]
+                            _spoken_details = " ".join(
+                                f"{item.get('title', 'Property listing')}, "
+                                f"{item.get('place', display_location)}, "
+                                f"{item.get('price', 'price not supplied')}."
+                                for item in _spoken_listings
+                            )
+                            if _spoken_details:
+                                _results_reply += " " + _spoken_details
+                            try:
+                                _results_audio = _make_natural_voice_audio(
+                                    _results_reply,
+                                    st.session_state.get("_voice_search_voice_name", "en-IN-NeerjaNeural"),
+                                    st.session_state.get("_voice_search_personality", "luxury_agent")
+                                )
+                                _play_voice_audio(
+                                    _results_audio, _results_reply, _result_language,
+                                    st.session_state.get("_voice_search_gender", "female"),
+                                    st.session_state.get("_voice_search_personality", "luxury_agent")
+                                )
+                            except Exception as _voice_error:
+                                st.warning(
+                                    "Voice service is temporarily unavailable after automatic retries. "
+                                    f"Your property results are ready; please try voice again. Details: {str(_voice_error)[:220]}"
+                                )
+                        for row_start in range(0, len(live_rows), 2):
+                            card_cols = st.columns(2)
+                            for card_col, item in zip(card_cols, live_rows[row_start:row_start + 2]):
+                                if not isinstance(item, dict):
+                                    continue
+                                with card_col:
+                                    if is_india_search:
+                                        title = _first_value(item, "title", "name") or "Property listing"
+                                        place = ", ".join(str(x) for x in [
+                                            item.get("locality"), item.get("city")
+                                        ] if x)
+                                        price_value = _first_value(item, "priceText", "price")
+                                        if isinstance(price_value, (int, float)):
+                                            price_display = f"₹{price_value:,.0f}"
+                                        else:
+                                            price_display = str(price_value) if price_value is not None else "Price not supplied"
+                                        area_value = _first_value(item, "areaSqft", "areaText", "area")
+                                        bedrooms_value = _first_value(item, "bhk", "bedrooms")
+                                        image_candidates = _listing_image_urls(item)
+                                        # Keep the first results render fast: do not make a
+                                        # second network request for every listing just to find a photo.
+                                        # The listing's own image URL is used when supplied.
+                                        listing_url = _first_value(item, "url", "link", "propertyUrl", "detailUrl")
+                                        map_location = _first_value(item, "address", "locality", "location") or place or display_location
+                                        map_country = "India"
+                                    else:
+                                        title = _first_value(item, "title", "name") or "International property listing"
+                                        place = ", ".join(str(x) for x in [
+                                            item.get("address"), item.get("city"), item.get("countryName") or item.get("country")
+                                        ] if x)
+                                        usd_price = _first_value(item, "price_usd", "priceUsd")
+                                        original_price = _first_value(item, "original_price", "originalPrice")
+                                        original_currency = _first_value(item, "original_currency", "originalCurrency")
+                                        if original_price is not None and original_currency:
+                                            price_display = f"{original_currency} {original_price:,.0f}" if isinstance(original_price, (int, float)) else f"{original_currency} {original_price}"
+                                        elif usd_price is not None:
+                                            price_display = f"US$ {float(usd_price):,.0f}"
+                                        else:
+                                            price_display = "Price not supplied"
+                                        area_value = _first_value(item, "area_sqm", "areaSqm", "size_sqm", "area")
+                                        bedrooms_value = _first_value(item, "bedrooms", "beds")
+                                        image_candidates = _listing_image_urls(item)
+
+                                        # Do not call the detail endpoint per card during the
+                                        # initial search render; it serializes network waits.
+                                        listing_url = _first_value(item, "url", "listing_url", "source_url", "sourceUrl", "listingUrl")
+                                        map_location = _first_value(item, "address", "location", "city") or display_location
+                                        map_country = live_country
+                                        if area_value is not None:
+                                            try:
+                                                area_value = f"{float(area_value):,.0f} m²"
+                                            except (TypeError, ValueError):
+                                                area_value = str(area_value)
+
+                                    # FAST IMAGE RENDERING:
+                                    # Use provider image URLs directly in the browser instead of
+                                    # downloading bytes and searching external photo indexes in
+                                    # Python for every card. Those serial requests delayed results.
+                                    image_url = next(
+                                        (
+                                            candidate for candidate in image_candidates[:3]
+                                            if isinstance(candidate, str)
+                                            and candidate.startswith(("https://", "http://"))
+                                            and candidate not in seen_photo_urls
+                                        ),
+                                        None
+                                    )
+                                    if image_url:
+                                        seen_photo_urls.add(image_url)
+                                        st.image(image_url, use_container_width=True)
+                                        st.caption(f"Listing image supplied by {provider_name}")
+                                    else:
+                                        st.markdown(
+                                            "<div style='height:170px;display:flex;align-items:center;justify-content:center;"
+                                            "border:1px dashed rgba(90,120,160,.45);border-radius:18px;"
+                                            "background:rgba(255,255,255,.12);color:#9aa8b8;text-align:center;padding:18px;'>"
+                                            "<div><div style='font-size:30px;'>🏡</div>"
+                                            "<b>Property photo unavailable</b></div></div>",
+                                            unsafe_allow_html=True
+                                        )
+
+                                    st.markdown(f"**{title}**")
+                                    if place:
+                                        st.caption(f"📍 {place}")
+                                    st.markdown(f"### {price_display}")
+
+                                    detail_parts = []
+                                    if bedrooms_value:
+                                        detail_parts.append(f"{bedrooms_value} bedrooms")
+                                    if area_value:
+                                        detail_parts.append(str(area_value))
+                                    prop_type = _first_value(item, "type", "property_type", "propertyType")
+                                    if prop_type:
+                                        detail_parts.append(str(prop_type))
+                                    if detail_parts:
+                                        st.write(" · ".join(detail_parts))
+
+                                    if is_india_search and item.get("isVerified") is True:
+                                        st.caption("✓ Square Yards verified listing")
+
+                                    map_query = urllib.parse.quote(f"{title}, {map_location}, {map_country}")
+                                    st.link_button(
+                                        "🗺️ View this property on Google Maps",
+                                        f"https://www.google.com/maps/search/?api=1&query={map_query}",
+                                        use_container_width=True
+                                    )
+                                    if listing_url and str(listing_url).startswith(("https://", "http://")):
+                                        st.link_button("View original listing", str(listing_url), use_container_width=True)
+
+                                    # Each card needs its own stable key. Some provider
+                                    # records omit an ID, so fall back to row index + title.
+                                    listing_id = _first_value(
+                                        item, "id", "listing_id", "listingId", "propertyId", "propertyid"
+                                    )
+                                    listing_key = str(
+                                        listing_id if listing_id not in (None, "")
+                                        else f"{row_start}_{str(title)[:30]}"
+                                    )
+                                    if st.button(
+                                        "Use this listing for AI dashboard",
+                                        key=f"use_global_listing_{provider_name}_{listing_key}",
+                                        use_container_width=True
+                                    ):
+                                        selected_live = dict(item)
+                                        selected_live["_provider"] = provider_name
+                                        selected_live["_country_code"] = currency_code
+                                        selected_live["_country_name"] = live_country
+                                        selected_live["_is_international"] = not is_india_search
+                                        selected_live.setdefault("city", item.get("city") or display_location)
+                                        selected_live.setdefault(
+                                            "listingType",
+                                            "Rent" if live_search_type == "For rent" else "Sale"
+                                        )
+                                        if not is_india_search:
+                                            selected_live["_display_price"] = price_display
+                                            selected_live["_display_location"] = display_location
+                                        st.session_state["selected_live_property"] = selected_live
+                                        _chosen_norm = _normalise_live_listing(selected_live, display_location)
+                                        if _chosen_norm.get("price_lakh") is not None:
+                                            st.session_state["new_property_price"] = max(1.0, float(_chosen_norm["price_lakh"]))
+                                        if _chosen_norm.get("monthly_rent") is not None:
+                                            st.session_state["new_monthly_rent"] = max(0, int(_chosen_norm["monthly_rent"]))
+                                        st.rerun()
+                                    st.divider()
                     else:
-                        st.info(
-                            f"No exact property listings were returned for {display_location}. "
-                            "This app searches across India, but available results depend on Square Yards' location and listing coverage."
-                        )
-                    if _voice_triggered_search:
-                        _result_language = st.session_state.get("_voice_search_language", "en-IN")
-                        _result_pack = st.session_state.get("_voice_search_personality", "luxury_agent")
-                        _no_results_reply = _dynamic_voice_dialogue(
-                            _result_pack, _result_language, "empty",
-                            location=display_location
-                        )
-                        try:
-                            _no_results_audio = _make_natural_voice_audio(
-                                _no_results_reply,
-                                st.session_state.get("_voice_search_voice_name", "en-IN-NeerjaNeural"),
-                                st.session_state.get("_voice_search_personality", "luxury_agent")
-                            )
-                            _play_voice_audio(
-                                _no_results_audio, _no_results_reply,
-                                _result_language,
-                                st.session_state.get("_voice_search_gender", "female"),
-                                st.session_state.get("_voice_search_personality", "luxury_agent")
-                            )
-                        except Exception as _voice_error:
+                        if rejected_nearby_rows:
                             st.warning(
-                                "Voice service is temporarily unavailable after automatic retries. "
-                                f"Your property results are ready; please try voice again. Details: {str(_voice_error)[:220]}"
+                                f"Square Yards returned {rejected_nearby_rows} result(s) for a different or nearby location, "
+                                f"not an exact match for {display_location}. Those results were hidden. "
+                                "Try the exact city/locality name (for Ladakh, try Leh if that is the intended area). "
+                                "If the exact place still has no listings, the provider may not currently cover it."
                             )
-                    api_message = (
-                        live_payload.get("message") or live_payload.get("note")
-                        if isinstance(live_payload, dict) else None
-                    )
-                    # Square Yards may return a location-resolution note even
-                    # when no listings match. Show it as context, not as an error
-                    # or as if it were a property-search result.
-                    if rejected_nearby_rows:
-                        st.caption("Nearby-city results were intentionally excluded to keep the search location accurate.")
-                    elif is_india_search and isinstance(api_message, str) and api_message.strip().lower().startswith("resolved "):
-                        st.caption(f"Location recognized by Square Yards: {normalized_city}.")
-                        st.info(
-                            "The location was recognized, but no listings matched the current filters. "
-                            "Try Bedrooms = Any or remove the budget limit."
+                        else:
+                            st.info(
+                                f"No exact property listings were returned for {display_location}. "
+                                "This app searches across India, but available results depend on Square Yards' location and listing coverage."
+                            )
+                        if _voice_triggered_search:
+                            _result_language = st.session_state.get("_voice_search_language", "en-IN")
+                            _result_pack = st.session_state.get("_voice_search_personality", "luxury_agent")
+                            _no_results_reply = _dynamic_voice_dialogue(
+                                _result_pack, _result_language, "empty",
+                                location=display_location
+                            )
+                            try:
+                                _no_results_audio = _make_natural_voice_audio(
+                                    _no_results_reply,
+                                    st.session_state.get("_voice_search_voice_name", "en-IN-NeerjaNeural"),
+                                    st.session_state.get("_voice_search_personality", "luxury_agent")
+                                )
+                                _play_voice_audio(
+                                    _no_results_audio, _no_results_reply,
+                                    _result_language,
+                                    st.session_state.get("_voice_search_gender", "female"),
+                                    st.session_state.get("_voice_search_personality", "luxury_agent")
+                                )
+                            except Exception as _voice_error:
+                                st.warning(
+                                    "Voice service is temporarily unavailable after automatic retries. "
+                                    f"Your property results are ready; please try voice again. Details: {str(_voice_error)[:220]}"
+                                )
+                        api_message = (
+                            live_payload.get("message") or live_payload.get("note")
+                            if isinstance(live_payload, dict) else None
                         )
-                    else:
-                        st.info(api_message or "No listings matched this exact location. Try another name for the same area or remove filters.")
-            except ImportError:
-                st.error(
-                    "The Square Yards MCP package is missing. Install the project's "
-                    "requirements.txt dependencies and redeploy."
-                )
-            except Exception as error:
-                st.error(f"Property search could not be completed: {error}")
-                st.caption("Check the country, location and API key settings, then try again.")
+                        # Square Yards may return a location-resolution note even
+                        # when no listings match. Show it as context, not as an error
+                        # or as if it were a property-search result.
+                        if rejected_nearby_rows:
+                            st.caption("Nearby-city results were intentionally excluded to keep the search location accurate.")
+                        elif is_india_search and isinstance(api_message, str) and api_message.strip().lower().startswith("resolved "):
+                            st.caption(f"Location recognized by Square Yards: {normalized_city}.")
+                            st.info(
+                                "The location was recognized, but no listings matched the current filters. "
+                                "Try Bedrooms = Any or remove the budget limit."
+                            )
+                        else:
+                            st.info(api_message or "No listings matched this exact location. Try another name for the same area or remove filters.")
+                except ImportError:
+                    st.error(
+                        "The Square Yards MCP package is missing. Install the project's "
+                        "requirements.txt dependencies and redeploy."
+                    )
+                except Exception as error:
+                    st.error(f"Property search could not be completed: {error}")
+                    st.caption("Check the country, location and API key settings, then try again.")
 
-    if not is_india_search:
-        st.markdown(
-            '<div style="font-size:12px;color:#60748d;margin-top:8px;">'
-            'Powered by '
-            '<a href="https://untera.io" target="_blank">Untera</a>'
-            '</div>',
-            unsafe_allow_html=True
-        )
-
-st.caption(
-    "Data note: Square Yards listings are informational and may not reflect "
-    "current availability or final transaction prices. Verify details with the listing provider. "
-    "The AI estimate uses a sample-data model and is not a live market valuation. "
-    "Only unique photo URLs supplied by the listing provider are displayed. Missing or repeated photos are shown as unavailable, never replaced with stock images."
-)
-
-# ==========================================
-# LIVE API -> SINGLE DASHBOARD DATA SOURCE
-# ==========================================
-
-_dashboard_meta = st.session_state.get("live_api_search_meta", {})
-_dashboard_raw_rows = st.session_state.get("live_api_results", [])
-_dashboard_selected = st.session_state.get("selected_live_property", {})
-_dashboard_live_mode = isinstance(_dashboard_selected, dict) and bool(_dashboard_selected)
-
-_live_dashboard_records = [
-    _normalise_live_listing(row, _dashboard_meta.get("location", location))
-    for row in _dashboard_raw_rows if isinstance(row, dict)
-]
-live_dashboard_df = pd.DataFrame(_live_dashboard_records)
-if not live_dashboard_df.empty:
-    live_dashboard_df = live_dashboard_df.drop_duplicates(
-        subset=["property_name", "location", "price_display"], keep="first"
-    ).reset_index(drop=True)
-
-_live_rent_available = False
-_is_rental_listing = False
-if _dashboard_live_mode:
-    _selected_live = _dashboard_selected
-    _selected_listing_display = dict(_dashboard_selected)
-    _selected_is_international = False
-    _selected_norm = _normalise_live_listing(_dashboard_selected, _dashboard_meta.get("location", ""))
-    location = str(_selected_norm.get("city") or _dashboard_meta.get("location") or location)
-    property_type = str(_selected_norm.get("property_type") or "Property")
-    _is_rental_listing = _selected_norm.get("listing_type") == "For rent"
-    price_lakh = float(_selected_norm["price_lakh"] or 0) if not _is_rental_listing else 0.0
-    area = int(_selected_norm["area_sqft"] or 0) if _selected_norm.get("area_sqft") else 0
-    age = int(_selected_norm["building_age"] or 0) if _selected_norm.get("building_age") else 0
-    monthly_rent = int(_selected_norm["monthly_rent"] or 0) if _selected_norm.get("monthly_rent") is not None else 0
-    _live_rent_available = _selected_norm.get("monthly_rent") is not None
-    price_rupees = price_lakh * 100000
-    price_per_sqft = price_rupees / area if price_rupees > 0 and area > 0 else 0
-    annual_rent = monthly_rent * 12
-    gross_yield = (annual_rent / price_rupees * 100) if price_rupees > 0 and _live_rent_available else 0
-    if not _is_rental_listing and price_lakh > 0 and area > 0:
-        input_data = pd.DataFrame([{
-            "city": location, "property_type": property_type,
-            "area_sqft": area, "building_age": age
-        }])
-        predicted_lakh = max(0, float(model.predict(input_data)[0]))
-    else:
-        predicted_lakh = 0.0
-    difference = price_lakh - predicted_lakh
-    difference_percent = difference / predicted_lakh * 100 if predicted_lakh > 0 else 0
-    compare_location = True
-else:
-    _selected_is_international = False
-    _selected_listing_display = {}
-    _live_rent_available = False
-
-# The charts and comparison table use only the current API response after a search.
-# Before the first search, show a clear empty state rather than silently using CSV records.
-_live_comparable_df = live_dashboard_df.copy() if not live_dashboard_df.empty else pd.DataFrame(
-    columns=["property_name", "location", "city", "property_type", "price_lakh", "area_sqft", "monthly_rent", "building_age", "bedrooms", "price_per_sqft", "gross_yield", "listing_type", "price_display", "listing_id"]
-)
-if not _live_comparable_df.empty:
-    _live_comparable_df["price_per_sqft"] = pd.to_numeric(_live_comparable_df["price_per_sqft"], errors="coerce")
-    _live_comparable_df["price_lakh"] = pd.to_numeric(_live_comparable_df["price_lakh"], errors="coerce")
-    _live_comparable_df["area_sqft"] = pd.to_numeric(_live_comparable_df["area_sqft"], errors="coerce")
-    _live_comparable_df["monthly_rent"] = pd.to_numeric(_live_comparable_df["monthly_rent"], errors="coerce")
-
-# ==========================================
-# 1. MAIN PROPERTY KPI CARDS
-# ==========================================
-
-st.markdown("### 📊 Property Overview")
-if _dashboard_live_mode:
-    st.caption("Live dashboard · Values are connected to your selected API property and current search results.")
-elif st.session_state.get("live_api_search_meta"):
-    st.info("Your current API search did not return a selected listing. Run another search to refresh the live dashboard.")
-else:
-    st.info("Search for a live property above. The dashboard will switch from demo data to the API listing automatically.")
-
-m1, m2, m3, m4 = st.columns(4)
-
-m1.metric(
-    "🏠 Asking Price",
-    (f"₹{monthly_rent:,.0f} / month" if _is_rental_listing else (f"₹{price_lakh:,.1f} L" if _dashboard_live_mode else f"₹{price_lakh:,.1f} L"))
-)
-
-m2.metric(
-    "🤖 AI Estimated Value",
-    f"₹{predicted_lakh:,.1f} L" if predicted_lakh > 0 and not _is_rental_listing else "Not available"
-)
-
-m3.metric(
-    "📐 Price / Sq. Ft.",
-    f"₹{price_per_sqft:,.0f}" if price_per_sqft > 0 else "Not supplied"
-)
-
-m4.metric(
-    "💰 Rental Yield",
-    f"{gross_yield:.2f}%" if _live_rent_available and gross_yield > 0 else "Not supplied"
-)
-
-st.divider()
-
-
-# CSV-backed featured-property cards removed. The single Explore Properties
-# feature above is the live Square Yards search and is the source for property discovery.
-
-# ==========================================
-# 3. AI PROPERTY ANALYTICS
-# ==========================================
-
-st.markdown('<div id="ai-insights"></div>', unsafe_allow_html=True)
-
-ai_col1, ai_col2 = st.columns(2)
-
-# AI valuation insight
-with ai_col1:
-
-    st.markdown("#### 📈 AI Price Analysis")
-
-    if predicted_lakh <= 0:
-        st.info("AI valuation is unavailable because the selected API listing did not provide enough sale-price and area details.")
-    else:
-        st.metric("AI Estimated Property Value", f"₹{predicted_lakh:,.2f} L")
-        st.write(f"Your live asking price is ₹{price_lakh:,.2f} lakh.")
-
-    if predicted_lakh <= 0:
-        pass
-    elif difference > 0:
-
-        st.warning(
-            f"Your asking price is "
-            f"{difference_percent:.1f}% above the "
-            "AI estimated value."
-        )
-
-    elif difference < 0:
-
-        st.success(
-            f"Your asking price is "
-            f"{abs(difference_percent):.1f}% below the "
-            "AI estimated value."
-        )
-
-    else:
-
-        st.info(
-            "Your asking price matches the AI estimated value."
-        )
-
-# Investment insights
-with ai_col2:
-
-    st.markdown("#### 💡 Investment Snapshot")
-
-    st.metric("Monthly Rental Income", f"₹{monthly_rent:,.0f}" if _live_rent_available else "Not supplied by provider")
-    st.metric("Annual Rental Income", f"₹{annual_rent:,.0f}" if _live_rent_available else "Not supplied by provider")
-    st.metric("Gross Rental Yield", f"{gross_yield:.2f}%" if _live_rent_available and gross_yield > 0 else "Not available")
-    st.metric("Price per Sq. Ft.", f"₹{price_per_sqft:,.0f}" if price_per_sqft > 0 else "Not supplied")
-
-st.divider()
-
-# ==========================================
-# 4. AI RECOMMENDATION
-# ==========================================
-
-st.markdown("### 🧠 Smart AI Recommendation")
-
-if predicted_lakh > 0 and not _is_rental_listing:
-
-    if abs(difference_percent) <= 10:
-
-        st.success(
-            "The asking price is within 10% of the "
-            "machine learning estimate. Compare similar "
-            "properties before making a decision."
-        )
-
-    elif difference > 0:
-
-        st.warning(
-            "The asking price is higher than the AI estimate. "
-            "Consider checking comparable properties and "
-            "negotiating the price."
-        )
-
-    else:
-
-        st.success(
-            "The asking price is below the AI estimate. "
-            "Check the property's condition, documents and "
-            "location before making a decision."
-        )
-
-else:
-
-    st.info(
-        "The AI valuation is unavailable for this property."
-    )
-
-st.caption(
-    "The Random Forest model is trained on the project's sample CSV, but the selected property's inputs and asking price come from the live API listing. This is an estimate, not a verified market valuation."
-)
-
-st.divider()
-# Prediction explanation
-st.markdown("## 🤖 AI price analysis")
-
-left, right = st.columns(2)
-
-with left:
-    st.markdown("### Estimated vs Asking Price")
-
-    comparison_chart = pd.DataFrame({
-        "Price Type": ["AI Estimate", "Asking Price"],
-        "Price (₹ lakh)": [predicted_lakh, price_lakh]
-    })
-
-    fig = px.bar(
-        comparison_chart,
-        x="Price Type",
-        y="Price (₹ lakh)",
-        color="Price Type",
-        text="Price (₹ lakh)",
-        color_discrete_sequence=["#60A5FA", "#A78BFA"]
-    )
-
-    fig.update_traces(
-        marker_line_width=0,
-        texttemplate="₹%{y:.2f} L",
-        textposition="outside",
-        marker_cornerradius=12
-    )
-
-    fig.update_layout(
-        paper_bgcolor="rgba(255,255,255,0)",
-        plot_bgcolor="rgba(255,255,255,0)",
-        font=dict(color="#243B53", size=14),
-        showlegend=False,
-        height=400,
-        margin=dict(l=20, r=20, t=40, b=20),
-        yaxis=dict(
-            showgrid=True,
-            gridcolor="rgba(100,140,200,0.15)",
-            zeroline=False
-        ),
-        xaxis=dict(showgrid=False),
-        bargap=0.45
-    )
-
-    st.plotly_chart(
-        fig,
-        use_container_width=True,
-        config={"displayModeBar": False}
-    )
-
-with right:
-    st.markdown("### Assessment")
-
-    if predicted_lakh <= 0:
-        st.info("A price assessment is unavailable because the API listing does not contain enough data for the model.")
-    elif abs(difference_percent) <= 10:
-        st.info(
-            "The asking price is within 10% of the model estimate. "
-            "Check more comparable properties before deciding."
-        )
-    elif difference > 0:
-        st.warning(
-            f"The asking price is {difference_percent:.1f}% above "
-            "the model estimate. Investigate the difference."
-        )
-    else:
-        st.success(
-            f"The asking price is {abs(difference_percent):.1f}% below "
-            "the model estimate. Verify property condition and documents."
-        )
-
-    st.write(f"Estimated annual rent: ₹{annual_rent:,.0f}" if _live_rent_available else "Rental data was not supplied by the listing API.")
-    st.write(f"Estimated monthly rent: ₹{monthly_rent:,.0f}" if _live_rent_available else "")
+        if not is_india_search:
+            st.markdown(
+                '<div style="font-size:12px;color:#60748d;margin-top:8px;">'
+                'Powered by '
+                '<a href="https://untera.io" target="_blank">Untera</a>'
+                '</div>',
+                unsafe_allow_html=True
+            )
 
     st.caption(
-        "Gross yield excludes maintenance, vacancy, taxes and "
-        "other ownership costs."
+        "Data note: Square Yards listings are informational and may not reflect "
+        "current availability or final transaction prices. Verify details with the listing provider. "
+        "The AI estimate uses a sample-data model and is not a live market valuation. "
+        "Only unique photo URLs supplied by the listing provider are displayed. Missing or repeated photos are shown as unavailable, never replaced with stock images."
     )
 
-# Comparable properties from the current live API search (never from the CSV dataset).
-st.markdown("## 🏘️ Comparable live properties")
+    # ==========================================
+    # LIVE API -> SINGLE DASHBOARD DATA SOURCE
+    # ==========================================
 
-comparison = _live_comparable_df.copy()
-if not comparison.empty:
-    comparison = comparison[comparison["price_lakh"].notna() & comparison["area_sqft"].notna()]
+    _dashboard_meta = st.session_state.get("live_api_search_meta", {})
+    _dashboard_raw_rows = st.session_state.get("live_api_results", [])
+    _dashboard_selected = st.session_state.get("selected_live_property", {})
+    _dashboard_live_mode = isinstance(_dashboard_selected, dict) and bool(_dashboard_selected)
 
-if not comparison.empty:
-    median_price = comparison["price_per_sqft"].dropna().median()
-    if pd.notna(median_price):
-        st.metric("Live search median price per sq. ft.", f"₹{median_price:,.0f}")
-    display_columns = [c for c in ["property_name", "location", "property_type", "price_lakh", "area_sqft", "monthly_rent", "bedrooms", "price_per_sqft"] if c in comparison.columns]
-    st.dataframe(
-        comparison[display_columns].rename(columns={
-            "property_name": "Property", "location": "Location", "property_type": "Type",
-            "price_lakh": "Price (₹ lakh)", "area_sqft": "Area (sq. ft.)",
-            "monthly_rent": "Monthly rent (₹)", "bedrooms": "Bedrooms",
-            "price_per_sqft": "Price / sq. ft. (₹)"
-        }), use_container_width=True, hide_index=True
+    _live_dashboard_records = [
+        _normalise_live_listing(row, _dashboard_meta.get("location", location))
+        for row in _dashboard_raw_rows if isinstance(row, dict)
+    ]
+    live_dashboard_df = pd.DataFrame(_live_dashboard_records)
+    if not live_dashboard_df.empty:
+        live_dashboard_df = live_dashboard_df.drop_duplicates(
+            subset=["property_name", "location", "price_display"], keep="first"
+        ).reset_index(drop=True)
+
+    _live_rent_available = False
+    _is_rental_listing = False
+    if _dashboard_live_mode:
+        _selected_live = _dashboard_selected
+        _selected_listing_display = dict(_dashboard_selected)
+        _selected_is_international = False
+        _selected_norm = _normalise_live_listing(_dashboard_selected, _dashboard_meta.get("location", ""))
+        location = str(_selected_norm.get("city") or _dashboard_meta.get("location") or location)
+        property_type = str(_selected_norm.get("property_type") or "Property")
+        _is_rental_listing = _selected_norm.get("listing_type") == "For rent"
+        price_lakh = float(_selected_norm["price_lakh"] or 0) if not _is_rental_listing else 0.0
+        area = int(_selected_norm["area_sqft"] or 0) if _selected_norm.get("area_sqft") else 0
+        age = int(_selected_norm["building_age"] or 0) if _selected_norm.get("building_age") else 0
+        monthly_rent = int(_selected_norm["monthly_rent"] or 0) if _selected_norm.get("monthly_rent") is not None else 0
+        _live_rent_available = _selected_norm.get("monthly_rent") is not None
+        price_rupees = price_lakh * 100000
+        price_per_sqft = price_rupees / area if price_rupees > 0 and area > 0 else 0
+        annual_rent = monthly_rent * 12
+        gross_yield = (annual_rent / price_rupees * 100) if price_rupees > 0 and _live_rent_available else 0
+        if not _is_rental_listing and price_lakh > 0 and area > 0:
+            input_data = pd.DataFrame([{
+                "city": location, "property_type": property_type,
+                "area_sqft": area, "building_age": age
+            }])
+            predicted_lakh = max(0, float(model.predict(input_data)[0]))
+        else:
+            predicted_lakh = 0.0
+        difference = price_lakh - predicted_lakh
+        difference_percent = difference / predicted_lakh * 100 if predicted_lakh > 0 else 0
+        compare_location = True
+    else:
+        _selected_is_international = False
+        _selected_listing_display = {}
+        _live_rent_available = False
+
+    # The charts and comparison table use only the current API response after a search.
+    # Before the first search, show a clear empty state rather than silently using CSV records.
+    _live_comparable_df = live_dashboard_df.copy() if not live_dashboard_df.empty else pd.DataFrame(
+        columns=["property_name", "location", "city", "property_type", "price_lakh", "area_sqft", "monthly_rent", "building_age", "bedrooms", "price_per_sqft", "gross_yield", "listing_type", "price_display", "listing_id"]
     )
-    st.markdown("### 🏙️ Live Property Price Distribution")
-    chart_data = comparison.dropna(subset=["price_lakh"]).copy()
-    if not chart_data.empty:
-        fig = px.bar(
-            chart_data, x="property_name", y="price_lakh", color="price_lakh",
-            color_continuous_scale=["#60A5FA", "#A78BFA", "#6366F1"],
-            labels={"property_name": "Live API property", "price_lakh": "Price (₹ lakh)"},
-            text="price_lakh"
-        )
-        fig.update_traces(marker_line_width=0, texttemplate="₹%{y:.1f} L", textposition="outside")
-        fig.update_layout(paper_bgcolor="rgba(255,255,255,0)", plot_bgcolor="rgba(255,255,255,0)", font=dict(color="#243B53", size=13), height=450, margin=dict(l=20, r=20, t=40, b=30), coloraxis_showscale=False, xaxis=dict(showgrid=False), yaxis=dict(showgrid=True, gridcolor="rgba(100,140,200,0.15)"), bargap=0.35)
-        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
-else:
-    st.info("Search properties above. This table and chart will populate from the live API results; CSV sample records are not used as comparables.")
+    if not _live_comparable_df.empty:
+        _live_comparable_df["price_per_sqft"] = pd.to_numeric(_live_comparable_df["price_per_sqft"], errors="coerce")
+        _live_comparable_df["price_lakh"] = pd.to_numeric(_live_comparable_df["price_lakh"], errors="coerce")
+        _live_comparable_df["area_sqft"] = pd.to_numeric(_live_comparable_df["area_sqft"], errors="coerce")
+        _live_comparable_df["monthly_rent"] = pd.to_numeric(_live_comparable_df["monthly_rent"], errors="coerce")
 
-# Download report
-st.markdown("## 📥 Download your analysis")
+    # ==========================================
+    # 1. MAIN PROPERTY KPI CARDS
+    # ==========================================
 
-report = pd.DataFrame([{
-    "location": location,
-    "property_type": property_type,
-    "asking_price_lakh": price_lakh,
-    "predicted_price_lakh": round(predicted_lakh, 2),
-    "area_sqft": area,
-    "building_age": age,
-    "price_per_sqft_rupees": round(price_per_sqft, 2),
-    "monthly_rent_rupees": monthly_rent,
-    "annual_rent_rupees": annual_rent,
-    "gross_rental_yield_percent": round(gross_yield, 2)
-}])
+    st.markdown("### 📊 Property Overview")
+    if _dashboard_live_mode:
+        st.caption("Live dashboard · Values are connected to your selected API property and current search results.")
+    elif st.session_state.get("live_api_search_meta"):
+        st.info("Your current API search did not return a selected listing. Run another search to refresh the live dashboard.")
+    else:
+        st.info("Search for a live property above. The dashboard will switch from demo data to the API listing automatically.")
 
-st.download_button(
-    "Download property report (CSV)",
-    data=report.to_csv(index=False).encode("utf-8"),
-    file_name="smartproperty_ai_report.csv",
-    mime="text/csv"
-)
+    m1, m2, m3, m4 = st.columns(4)
 
-st.divider()
-st.caption(
-    "Educational prototype only. The model trains on a very small "
-    "illustrative dataset and may produce misleading estimates. "
-    "It is not a verified market valuation or investment advice."
-)
-# Location map and neighbourhood insights
-st.divider()
-st.subheader("📍 Location & Neighbourhood Insights")
-
-st.write(
-    "Explore the selected property location on Google Maps. "
-    "Location results depend on Google Maps search data."
-)
-
-import urllib.parse
-import urllib.request
-import urllib.error
-
-maps_query = urllib.parse.quote(
-    f"{location}, India"
-)
-
-st.link_button(
-    "🗺️ View Neighbourhood on Google Maps",
-    f"https://www.google.com/maps/search/?api=1&query={maps_query}",
-    use_container_width=True
-)
-
-st.caption(
-    "Note: This opens Google Maps in a new page. "
-    "Nearby places and distances should be verified independently."
-)
-
-# =====================================================
-# HOME AFFORDABILITY & TRUE COST CALCULATOR
-# PROFESSIONAL DASHBOARD VERSION
-# =====================================================
-
-st.divider()
-st.markdown('<div id="affordability"></div>', unsafe_allow_html=True)
-st.header("🏡 Home Affordability & Loan Calculator")
-
-if _selected_is_international:
-    st.warning("This calculator currently uses INR and Indian home-loan assumptions. It is not applied to the selected international listing; enter an Indian property selection before relying on these figures.")
-
-st.write(
-    "Plan your home purchase by understanding your income, "
-    "savings, loan EMI and additional property expenses."
-)
-
-st.info(
-    "Educational estimates only. Actual home-loan eligibility, "
-    "interest rates and purchase charges depend on the lender "
-    "and applicable local rules."
-)
-
-# =====================================================
-# 1. SELECTED PROPERTY INFORMATION FROM YOUR PROJECT
-# =====================================================
-
-st.subheader("🏠 1. Selected Property Overview")
-
-property_data = _live_comparable_df.copy()
-if not property_data.empty:
-    property_data = property_data[
-        property_data["location"].astype(str).str.contains(re.escape(str(location)), case=False, na=False)
-        | property_data["city"].astype(str).str.contains(re.escape(str(location)), case=False, na=False)
-    ].copy()
-
-p1, p2, p3, p4 = st.columns(4)
-
-p1.metric("Selected Location", location)
-p2.metric("Property Type", property_type)
-p3.metric("Asking Price", f"₹{monthly_rent:,.0f} / month" if _is_rental_listing else (f"₹{price_lakh:,.2f} L" if price_lakh > 0 else "Not supplied"))
-p4.metric("Property Area", f"{area:,.0f} sq. ft." if area > 0 else "Not supplied")
-
-# Compare with current live API records
-if not property_data.empty:
-
-    average_price = pd.to_numeric(property_data["price_lakh"], errors="coerce").median()
-    average_rent = pd.to_numeric(property_data["monthly_rent"], errors="coerce").median()
-    average_area = pd.to_numeric(property_data["area_sqft"], errors="coerce").median()
-
-    st.markdown("#### 📊 Live Search Comparison")
-
-    d1, d2, d3 = st.columns(3)
-
-    d1.metric(
-        "Median Live Property Price",
-        f"₹{average_price:,.2f} L"
+    m1.metric(
+        "🏠 Asking Price",
+        (f"₹{monthly_rent:,.0f} / month" if _is_rental_listing else (f"₹{price_lakh:,.1f} L" if _dashboard_live_mode else f"₹{price_lakh:,.1f} L"))
     )
 
-    d2.metric(
-        "Median Monthly Rent",
-        f"₹{average_rent:,.0f}" if pd.notna(average_rent) else "Not supplied"
+    m2.metric(
+        "🤖 AI Estimated Value",
+        f"₹{predicted_lakh:,.1f} L" if predicted_lakh > 0 and not _is_rental_listing else "Not available"
     )
 
-    d3.metric(
-        "Median Live Property Area",
-        f"{average_area:,.0f} sq. ft."
+    m3.metric(
+        "📐 Price / Sq. Ft.",
+        f"₹{price_per_sqft:,.0f}" if price_per_sqft > 0 else "Not supplied"
     )
 
-    st.caption(f"Comparison uses {len(property_data)} live API listing(s) from the current search for {location}.")
-
-else:
-    average_price = None
-    average_rent = None
-
-    st.info("No live comparable API records are available yet. Run a property search above to populate this section.")
-
-# =====================================================
-# 2. YOUR FINANCIAL PROFILE
-# =====================================================
-
-st.divider()
-st.subheader("💰 2. Your Financial Profile")
-
-st.caption(
-    "Enter your household income, current loan payments "
-    "and savings to estimate your home-buying capacity."
-)
-
-col1, col2 = st.columns(2)
-
-with col1:
-
-    monthly_income = st.number_input(
-        "Monthly Household Income (₹)",
-        min_value=0,
-        value=80000,
-        step=5000,
-        key="aff_income",
-        help="Total monthly income earned by all household members."
+    m4.metric(
+        "💰 Rental Yield",
+        f"{gross_yield:.2f}%" if _live_rent_available and gross_yield > 0 else "Not supplied"
     )
 
-    existing_emi = st.number_input(
-        "Existing Monthly Loan EMIs (₹)",
-        min_value=0,
-        value=5000,
-        step=1000,
-        key="aff_existing_emi",
-        help="Monthly payments for your existing loans."
-    )
+    st.divider()
 
-with col2:
 
-    savings = st.number_input(
-        "Available Home-Buying Savings (₹)",
-        min_value=0,
-        value=1000000,
-        step=50000,
-        key="aff_savings",
-        help="Savings available for your down payment and purchase costs."
-    )
+    # CSV-backed featured-property cards removed. The single Explore Properties
+    # feature above is the live Square Yards search and is the source for property discovery.
 
-    monthly_maintenance = st.number_input(
-        "Estimated Monthly Property Maintenance (₹)",
-        min_value=0,
-        value=3000,
-        step=500,
-        key="aff_maintenance",
-        help="Estimated monthly society maintenance and property upkeep."
-    )
+    # ==========================================
+    # 3. AI PROPERTY ANALYTICS
+    # ==========================================
 
-# =====================================================
-# 3. HOME LOAN CONFIGURATION
-# =====================================================
 
-st.divider()
-st.subheader("🏦 3. Home Loan Configuration")
+with _sp_insights:
+    st.markdown('<div id="ai-insights"></div>', unsafe_allow_html=True)
 
-st.caption(
-    "Choose your down payment, annual interest rate "
-    "and repayment period."
-)
+    ai_col1, ai_col2 = st.columns(2)
 
-col3, col4, col5 = st.columns(3)
+    # AI valuation insight
+    with ai_col1:
 
-with col3:
+        st.markdown("#### 📈 AI Price Analysis")
 
-    down_payment_percent = st.slider(
-        "Down Payment (%)",
-        min_value=10,
-        max_value=50,
-        value=20,
-        key="aff_down_payment",
-        help="Percentage of property price paid using your own money."
-    )
+        if predicted_lakh <= 0:
+            st.info("AI valuation is unavailable because the selected API listing did not provide enough sale-price and area details.")
+        else:
+            st.metric("AI Estimated Property Value", f"₹{predicted_lakh:,.2f} L")
+            st.write(f"Your live asking price is ₹{price_lakh:,.2f} lakh.")
 
-with col4:
+        if predicted_lakh <= 0:
+            pass
+        elif difference > 0:
 
-    interest_rate = st.number_input(
-        "Annual Home Loan Interest Rate (%)",
-        min_value=1.0,
-        max_value=20.0,
-        value=8.5,
-        step=0.25,
-        key="aff_interest",
-        help="Assumed yearly interest rate on your home loan."
-    )
-
-with col5:
-
-    loan_years = st.slider(
-        "Loan Tenure (Years)",
-        min_value=5,
-        max_value=30,
-        value=20,
-        key="aff_tenure",
-        help="Number of years taken to repay the loan."
-    )
-
-# =====================================================
-# 4. ADDITIONAL PROPERTY PURCHASE COSTS
-# =====================================================
-
-st.divider()
-st.subheader("🧾 4. Additional Property Purchase Costs")
-
-st.caption(
-    "Estimate additional expenses such as stamp duty, "
-    "registration and other purchase-related charges."
-)
-
-purchase_cost_percent = st.number_input(
-    "Estimated Additional Buying Costs (% of Property Price)",
-    min_value=0.0,
-    max_value=20.0,
-    value=7.0,
-    step=0.5,
-    key="aff_purchase_costs",
-    help="Estimated percentage for registration, stamp duty and other expenses."
-)
-
-st.caption(
-    "This is an assumption. Actual government charges and "
-    "other expenses may vary by location and property."
-)
-
-# =====================================================
-# 5. FINANCIAL CALCULATIONS
-# =====================================================
-
-monthly_rate = interest_rate / 1200
-number_of_payments = loan_years * 12
-
-if monthly_rate > 0:
-
-    emi_factor = (
-        monthly_rate * (1 + monthly_rate) ** number_of_payments
-        / ((1 + monthly_rate) ** number_of_payments - 1)
-    )
-
-else:
-
-    emi_factor = 1 / number_of_payments
-
-# Assumed 35% monthly income limit
-assumed_income_limit = monthly_income * 0.35
-
-available_monthly_emi = max(
-    0,
-    assumed_income_limit - existing_emi - monthly_maintenance
-)
-
-affordable_loan = (
-    available_monthly_emi / emi_factor
-    if emi_factor > 0 else 0
-)
-
-down_fraction = down_payment_percent / 100
-cost_fraction = purchase_cost_percent / 100
-
-# Income-based property budget
-income_budget = (
-    affordable_loan / (1 - down_fraction)
-    if down_fraction < 1 else 0
-)
-
-# Savings-based property budget
-cash_budget = (
-    savings / (down_fraction + cost_fraction)
-    if down_fraction + cost_fraction > 0 else 0
-)
-
-# Final estimated maximum budget
-estimated_home_budget = min(income_budget, cash_budget)
-
-estimated_down_payment = estimated_home_budget * down_fraction
-estimated_extra_costs = estimated_home_budget * cost_fraction
-
-estimated_loan = max(
-    0,
-    estimated_home_budget - estimated_down_payment
-)
-
-estimated_emi = estimated_loan * emi_factor
-
-estimated_monthly_total = (
-    estimated_emi + monthly_maintenance + existing_emi
-)
-
-total_interest = (
-    estimated_emi * number_of_payments - estimated_loan
-)
-
-total_loan_repayment = estimated_emi * number_of_payments
-
-initial_cash_required = (
-    estimated_down_payment + estimated_extra_costs
-)
-
-remaining_savings = savings - initial_cash_required
-
-# =====================================================
-# 6. AFFORDABILITY RESULTS
-# =====================================================
-
-st.divider()
-st.subheader("📊 5. Your Home Affordability Results")
-
-st.caption(
-    "These results estimate the home price you may afford "
-    "based on your financial inputs and selected loan settings."
-)
-
-r1, r2, r3 = st.columns(3)
-
-r1.metric(
-    "Maximum Estimated Home Budget",
-    f"₹{estimated_home_budget / 100000:.2f} L"
-)
-
-r2.metric(
-    "Estimated Home Loan Amount",
-    f"₹{estimated_loan / 100000:.2f} L"
-)
-
-r3.metric(
-    "Estimated Monthly EMI",
-    f"₹{estimated_emi:,.0f}"
-)
-
-r4, r5, r6 = st.columns(3)
-
-r4.metric(
-    "Required Down Payment",
-    f"₹{estimated_down_payment:,.0f}"
-)
-
-r5.metric(
-    "Estimated Buying Expenses",
-    f"₹{estimated_extra_costs:,.0f}"
-)
-
-r6.metric(
-    "Total Initial Cash Required",
-    f"₹{initial_cash_required:,.0f}"
-)
-
-# =====================================================
-# 7. SELECTED PROPERTY AFFORDABILITY CHECK
-# =====================================================
-
-st.divider()
-st.subheader("🔍 6. Can You Afford This Selected Property?")
-
-selected_price = price_lakh * 100000
-
-selected_down_payment = selected_price * down_fraction
-selected_extra_cost = selected_price * cost_fraction
-
-selected_loan = selected_price - selected_down_payment
-
-selected_emi = selected_loan * emi_factor
-
-selected_initial_cash = (
-    selected_down_payment + selected_extra_cost
-)
-
-selected_monthly_outgo = (
-    selected_emi + monthly_maintenance + existing_emi
-)
-
-selected_income_ratio = (
-    selected_monthly_outgo / monthly_income * 100
-    if monthly_income > 0 else 0
-)
-
-cash_shortfall = max(0, selected_initial_cash - savings)
-
-budget_difference = estimated_home_budget - selected_price
-
-a1, a2, a3 = st.columns(3)
-
-a1.metric(
-    "Selected Property Price",
-    f"₹{selected_price / 100000:.2f} L"
-)
-
-a2.metric(
-    "Estimated EMI for This Property",
-    f"₹{selected_emi:,.0f}"
-)
-
-a3.metric(
-    "Initial Cash Required",
-    f"₹{selected_initial_cash:,.0f}"
-)
-
-if selected_price <= estimated_home_budget and cash_shortfall == 0:
-
-    st.success(
-        "The selected property is within your estimated "
-        "income-based budget and available savings."
-    )
-
-elif selected_price > estimated_home_budget:
-
-    st.warning(
-        f"The selected property is approximately "
-        f"₹{abs(budget_difference) / 100000:.2f} lakh "
-        "above your estimated affordable budget."
-    )
-
-else:
-
-    st.warning(
-        f"You need approximately ₹{cash_shortfall:,.0f} "
-        "more savings for the estimated initial payment."
-    )
-
-st.metric(
-    "Monthly Housing Outgo as % of Income",
-    f"{selected_income_ratio:.1f}%"
-)
-
-# =====================================================
-# 8. LOAN REPAYMENT SUMMARY
-# =====================================================
-
-st.divider()
-st.subheader("📈 7. Loan Repayment Summary")
-
-loan1, loan2, loan3 = st.columns(3)
-
-loan1.metric(
-    "Total Loan Repayment",
-    f"₹{total_loan_repayment:,.0f}"
-)
-
-loan2.metric(
-    "Total Estimated Interest",
-    f"₹{total_interest:,.0f}"
-)
-
-loan3.metric(
-    "Loan Duration",
-    f"{loan_years} Years"
-)
-
-st.caption(
-    "Total repayment includes the estimated principal "
-    "and interest across the selected loan tenure."
-)
-
-# =====================================================
-# 9. VISUAL FINANCIAL ANALYSIS
-# =====================================================
-
-st.divider()
-st.subheader("📊 8. Visual Financial Analysis")
-
-chart1, chart2 = st.columns(2)
-
-with chart1:
-
-
-    st.markdown("#### 🏦 Loan Principal vs Interest")
-
-    loan_data = pd.DataFrame({
-        "Category": ["Loan Principal", "Total Interest"],
-        "Amount": [
-            estimated_loan,
-            max(0, total_interest)
-        ]
-    })
-
-    fig1 = px.pie(
-        loan_data,
-        names="Category",
-        values="Amount",
-        hole=0.65,
-        color="Category",
-        color_discrete_sequence=["#60A5FA", "#A78BFA"]
-    )
-
-    fig1.update_traces(
-        textinfo="percent",
-        textfont_size=15,
-        marker=dict(
-            line=dict(
-                color="rgba(255,255,255,0.8)",
-                width=3
+            st.warning(
+                f"Your asking price is "
+                f"{difference_percent:.1f}% above the "
+                "AI estimated value."
             )
-        ),
-        hovertemplate=(
-            "<b>%{label}</b><br>"
-            "Amount: ₹%{value:,.0f}<br>"
-            "Percentage: %{percent}"
-            "<extra></extra>"
+
+        elif difference < 0:
+
+            st.success(
+                f"Your asking price is "
+                f"{abs(difference_percent):.1f}% below the "
+                "AI estimated value."
+            )
+
+        else:
+
+            st.info(
+                "Your asking price matches the AI estimated value."
+            )
+
+    # Investment insights
+    with ai_col2:
+
+        st.markdown("#### 💡 Investment Snapshot")
+
+        st.metric("Monthly Rental Income", f"₹{monthly_rent:,.0f}" if _live_rent_available else "Not supplied by provider")
+        st.metric("Annual Rental Income", f"₹{annual_rent:,.0f}" if _live_rent_available else "Not supplied by provider")
+        st.metric("Gross Rental Yield", f"{gross_yield:.2f}%" if _live_rent_available and gross_yield > 0 else "Not available")
+        st.metric("Price per Sq. Ft.", f"₹{price_per_sqft:,.0f}" if price_per_sqft > 0 else "Not supplied")
+
+    st.divider()
+
+    # ==========================================
+    # 4. AI RECOMMENDATION
+    # ==========================================
+
+    st.markdown("### 🧠 Smart AI Recommendation")
+
+    if predicted_lakh > 0 and not _is_rental_listing:
+
+        if abs(difference_percent) <= 10:
+
+            st.success(
+                "The asking price is within 10% of the "
+                "machine learning estimate. Compare similar "
+                "properties before making a decision."
+            )
+
+        elif difference > 0:
+
+            st.warning(
+                "The asking price is higher than the AI estimate. "
+                "Consider checking comparable properties and "
+                "negotiating the price."
+            )
+
+        else:
+
+            st.success(
+                "The asking price is below the AI estimate. "
+                "Check the property's condition, documents and "
+                "location before making a decision."
+            )
+
+    else:
+
+        st.info(
+            "The AI valuation is unavailable for this property."
         )
+
+    st.caption(
+        "The Random Forest model is trained on the project's sample CSV, but the selected property's inputs and asking price come from the live API listing. This is an estimate, not a verified market valuation."
     )
 
-    fig1.update_layout(
-        paper_bgcolor="rgba(255,255,255,0)",
-        plot_bgcolor="rgba(255,255,255,0)",
-        font=dict(color="#243B53", size=13),
-        height=400,
-        showlegend=True,
-        legend=dict(
-            orientation="h",
-            y=-0.08,
-            x=0.5,
-            xanchor="center"
-        ),
-        margin=dict(l=15, r=15, t=30, b=30)
+    st.divider()
+    # Prediction explanation
+    st.markdown("## 🤖 AI price analysis")
+
+    left, right = st.columns(2)
+
+    with left:
+        st.markdown("### Estimated vs Asking Price")
+
+        comparison_chart = pd.DataFrame({
+            "Price Type": ["AI Estimate", "Asking Price"],
+            "Price (₹ lakh)": [predicted_lakh, price_lakh]
+        })
+
+        fig = px.bar(
+            comparison_chart,
+            x="Price Type",
+            y="Price (₹ lakh)",
+            color="Price Type",
+            text="Price (₹ lakh)",
+            color_discrete_sequence=["#60A5FA", "#A78BFA"]
+        )
+
+        fig.update_traces(
+            marker_line_width=0,
+            texttemplate="₹%{y:.2f} L",
+            textposition="outside",
+            marker_cornerradius=12
+        )
+
+        fig.update_layout(
+            paper_bgcolor="rgba(255,255,255,0)",
+            plot_bgcolor="rgba(255,255,255,0)",
+            font=dict(color="#243B53", size=14),
+            showlegend=False,
+            height=400,
+            margin=dict(l=20, r=20, t=40, b=20),
+            yaxis=dict(
+                showgrid=True,
+                gridcolor="rgba(100,140,200,0.15)",
+                zeroline=False
+            ),
+            xaxis=dict(showgrid=False),
+            bargap=0.45
+        )
+
+        st.plotly_chart(
+            fig,
+            use_container_width=True,
+            config={"displayModeBar": False}
+        )
+
+    with right:
+        st.markdown("### Assessment")
+
+        if predicted_lakh <= 0:
+            st.info("A price assessment is unavailable because the API listing does not contain enough data for the model.")
+        elif abs(difference_percent) <= 10:
+            st.info(
+                "The asking price is within 10% of the model estimate. "
+                "Check more comparable properties before deciding."
+            )
+        elif difference > 0:
+            st.warning(
+                f"The asking price is {difference_percent:.1f}% above "
+                "the model estimate. Investigate the difference."
+            )
+        else:
+            st.success(
+                f"The asking price is {abs(difference_percent):.1f}% below "
+                "the model estimate. Verify property condition and documents."
+            )
+
+        st.write(f"Estimated annual rent: ₹{annual_rent:,.0f}" if _live_rent_available else "Rental data was not supplied by the listing API.")
+        st.write(f"Estimated monthly rent: ₹{monthly_rent:,.0f}" if _live_rent_available else "")
+
+        st.caption(
+            "Gross yield excludes maintenance, vacancy, taxes and "
+            "other ownership costs."
+        )
+
+    # Comparable properties from the current live API search (never from the CSV dataset).
+    st.markdown("## 🏘️ Comparable live properties")
+
+    comparison = _live_comparable_df.copy()
+    if not comparison.empty:
+        comparison = comparison[comparison["price_lakh"].notna() & comparison["area_sqft"].notna()]
+
+    if not comparison.empty:
+        median_price = comparison["price_per_sqft"].dropna().median()
+        if pd.notna(median_price):
+            st.metric("Live search median price per sq. ft.", f"₹{median_price:,.0f}")
+        display_columns = [c for c in ["property_name", "location", "property_type", "price_lakh", "area_sqft", "monthly_rent", "bedrooms", "price_per_sqft"] if c in comparison.columns]
+        st.dataframe(
+            comparison[display_columns].rename(columns={
+                "property_name": "Property", "location": "Location", "property_type": "Type",
+                "price_lakh": "Price (₹ lakh)", "area_sqft": "Area (sq. ft.)",
+                "monthly_rent": "Monthly rent (₹)", "bedrooms": "Bedrooms",
+                "price_per_sqft": "Price / sq. ft. (₹)"
+            }), use_container_width=True, hide_index=True
+        )
+        st.markdown("### 🏙️ Live Property Price Distribution")
+        chart_data = comparison.dropna(subset=["price_lakh"]).copy()
+        if not chart_data.empty:
+            fig = px.bar(
+                chart_data, x="property_name", y="price_lakh", color="price_lakh",
+                color_continuous_scale=["#60A5FA", "#A78BFA", "#6366F1"],
+                labels={"property_name": "Live API property", "price_lakh": "Price (₹ lakh)"},
+                text="price_lakh"
+            )
+            fig.update_traces(marker_line_width=0, texttemplate="₹%{y:.1f} L", textposition="outside")
+            fig.update_layout(paper_bgcolor="rgba(255,255,255,0)", plot_bgcolor="rgba(255,255,255,0)", font=dict(color="#243B53", size=13), height=450, margin=dict(l=20, r=20, t=40, b=30), coloraxis_showscale=False, xaxis=dict(showgrid=False), yaxis=dict(showgrid=True, gridcolor="rgba(100,140,200,0.15)"), bargap=0.35)
+            st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+    else:
+        st.info("Search properties above. This table and chart will populate from the live API results; CSV sample records are not used as comparables.")
+
+    # Download report
+    st.markdown("## 📥 Download your analysis")
+
+    report = pd.DataFrame([{
+        "location": location,
+        "property_type": property_type,
+        "asking_price_lakh": price_lakh,
+        "predicted_price_lakh": round(predicted_lakh, 2),
+        "area_sqft": area,
+        "building_age": age,
+        "price_per_sqft_rupees": round(price_per_sqft, 2),
+        "monthly_rent_rupees": monthly_rent,
+        "annual_rent_rupees": annual_rent,
+        "gross_rental_yield_percent": round(gross_yield, 2)
+    }])
+
+    st.download_button(
+        "Download property report (CSV)",
+        data=report.to_csv(index=False).encode("utf-8"),
+        file_name="smartproperty_ai_report.csv",
+        mime="text/csv"
     )
 
-    st.plotly_chart(
-        fig1,
-        use_container_width=True,
-        config={"displayModeBar": False}
+    st.divider()
+    st.caption(
+        "Educational prototype only. The model trains on a very small "
+        "illustrative dataset and may produce misleading estimates. "
+        "It is not a verified market valuation or investment advice."
     )
-  
+    # Location map and neighbourhood insights
+    st.divider()
+    st.subheader("📍 Location & Neighbourhood Insights")
 
-with chart2:
-
-    st.markdown("#### 💳 Monthly Expense Breakdown")
-
-    expense_data = pd.DataFrame({
-        "Expense": [
-            "New Home EMI",
-            "Existing EMIs",
-            "Maintenance"
-        ],
-        "Amount": [
-            estimated_emi,
-            existing_emi,
-            monthly_maintenance
-        ]
-    })
-
-    fig2 = px.bar(
-        expense_data,
-        x="Amount",
-        y="Expense",
-        orientation="h",
-        color="Expense",
-        text="Amount",
-        color_discrete_sequence=[
-            "#60A5FA",
-            "#A78BFA",
-            "#34D399"
-        ]
+    st.write(
+        "Explore the selected property location on Google Maps. "
+        "Location results depend on Google Maps search data."
     )
 
-    fig2.update_traces(
-        texttemplate="₹%{x:,.0f}",
-        textposition="outside",
-        marker_line_width=0
+    import urllib.parse
+    import urllib.request
+    import urllib.error
+
+    maps_query = urllib.parse.quote(
+        f"{location}, India"
     )
 
-    fig2.update_layout(
-        paper_bgcolor="rgba(255,255,255,0)",
-        plot_bgcolor="rgba(255,255,255,0)",
-        font=dict(color="#243B53", size=13),
-        showlegend=False,
-        height=400,
-        margin=dict(l=20, r=50, t=30, b=20),
-        xaxis=dict(
-            title="Monthly Amount (₹)",
-            showgrid=True,
-            gridcolor="rgba(100,140,200,0.15)"
-        ),
-        yaxis=dict(showgrid=False)
+    st.link_button(
+        "🗺️ View Neighbourhood on Google Maps",
+        f"https://www.google.com/maps/search/?api=1&query={maps_query}",
+        use_container_width=True
     )
 
-    st.plotly_chart(
-        fig2,
-        use_container_width=True,
-        config={"displayModeBar": False}
-    )
-    
-
-# =====================================================
-# 10. FINANCIAL RECOMMENDATION
-# =====================================================
-
-st.divider()
-st.subheader("💡 9. Financial Recommendation")
-
-if monthly_income == 0:
-
-    st.warning(
-        "Enter your monthly household income "
-        "to calculate your affordability."
+    st.caption(
+        "Note: This opens Google Maps in a new page. "
+        "Nearby places and distances should be verified independently."
     )
 
-elif estimated_home_budget <= 0:
+    # =====================================================
+    # HOME AFFORDABILITY & TRUE COST CALCULATOR
+    # PROFESSIONAL DASHBOARD VERSION
+    # =====================================================
 
-    st.warning(
-        "Your current income or savings may not be "
-        "sufficient for the selected loan assumptions. "
-        "Review your financial inputs."
+
+with _sp_affordability:
+    st.divider()
+    st.markdown('<div id="affordability"></div>', unsafe_allow_html=True)
+    st.header("🏡 Home Affordability & Loan Calculator")
+
+    if _selected_is_international:
+        st.warning("This calculator currently uses INR and Indian home-loan assumptions. It is not applied to the selected international listing; enter an Indian property selection before relying on these figures.")
+
+    st.write(
+        "Plan your home purchase by understanding your income, "
+        "savings, loan EMI and additional property expenses."
     )
 
-else:
+    st.info(
+        "Educational estimates only. Actual home-loan eligibility, "
+        "interest rates and purchase charges depend on the lender "
+        "and applicable local rules."
+    )
+
+    # =====================================================
+    # 1. SELECTED PROPERTY INFORMATION FROM YOUR PROJECT
+    # =====================================================
+
+    st.subheader("🏠 1. Selected Property Overview")
+
+    property_data = _live_comparable_df.copy()
+    if not property_data.empty:
+        property_data = property_data[
+            property_data["location"].astype(str).str.contains(re.escape(str(location)), case=False, na=False)
+            | property_data["city"].astype(str).str.contains(re.escape(str(location)), case=False, na=False)
+        ].copy()
+
+    p1, p2, p3, p4 = st.columns(4)
+
+    p1.metric("Selected Location", location)
+    p2.metric("Property Type", property_type)
+    p3.metric("Asking Price", f"₹{monthly_rent:,.0f} / month" if _is_rental_listing else (f"₹{price_lakh:,.2f} L" if price_lakh > 0 else "Not supplied"))
+    p4.metric("Property Area", f"{area:,.0f} sq. ft." if area > 0 else "Not supplied")
+
+    # Compare with current live API records
+    if not property_data.empty:
+
+        average_price = pd.to_numeric(property_data["price_lakh"], errors="coerce").median()
+        average_rent = pd.to_numeric(property_data["monthly_rent"], errors="coerce").median()
+        average_area = pd.to_numeric(property_data["area_sqft"], errors="coerce").median()
+
+        st.markdown("#### 📊 Live Search Comparison")
+
+        d1, d2, d3 = st.columns(3)
+
+        d1.metric(
+            "Median Live Property Price",
+            f"₹{average_price:,.2f} L"
+        )
+
+        d2.metric(
+            "Median Monthly Rent",
+            f"₹{average_rent:,.0f}" if pd.notna(average_rent) else "Not supplied"
+        )
+
+        d3.metric(
+            "Median Live Property Area",
+            f"{average_area:,.0f} sq. ft."
+        )
+
+        st.caption(f"Comparison uses {len(property_data)} live API listing(s) from the current search for {location}.")
+
+    else:
+        average_price = None
+        average_rent = None
+
+        st.info("No live comparable API records are available yet. Run a property search above to populate this section.")
+
+    # =====================================================
+    # 2. YOUR FINANCIAL PROFILE
+    # =====================================================
+
+    st.divider()
+    st.subheader("💰 2. Your Financial Profile")
+
+    st.caption(
+        "Enter your household income, current loan payments "
+        "and savings to estimate your home-buying capacity."
+    )
+
+    col1, col2 = st.columns(2)
+
+    with col1:
+
+        monthly_income = st.number_input(
+            "Monthly Household Income (₹)",
+            min_value=0,
+            value=80000,
+            step=5000,
+            key="aff_income",
+            help="Total monthly income earned by all household members."
+        )
+
+        existing_emi = st.number_input(
+            "Existing Monthly Loan EMIs (₹)",
+            min_value=0,
+            value=5000,
+            step=1000,
+            key="aff_existing_emi",
+            help="Monthly payments for your existing loans."
+        )
+
+    with col2:
+
+        savings = st.number_input(
+            "Available Home-Buying Savings (₹)",
+            min_value=0,
+            value=1000000,
+            step=50000,
+            key="aff_savings",
+            help="Savings available for your down payment and purchase costs."
+        )
+
+        monthly_maintenance = st.number_input(
+            "Estimated Monthly Property Maintenance (₹)",
+            min_value=0,
+            value=3000,
+            step=500,
+            key="aff_maintenance",
+            help="Estimated monthly society maintenance and property upkeep."
+        )
+
+    # =====================================================
+    # 3. HOME LOAN CONFIGURATION
+    # =====================================================
+
+    st.divider()
+    st.subheader("🏦 3. Home Loan Configuration")
+
+    st.caption(
+        "Choose your down payment, annual interest rate "
+        "and repayment period."
+    )
+
+    col3, col4, col5 = st.columns(3)
+
+    with col3:
+
+        down_payment_percent = st.slider(
+            "Down Payment (%)",
+            min_value=10,
+            max_value=50,
+            value=20,
+            key="aff_down_payment",
+            help="Percentage of property price paid using your own money."
+        )
+
+    with col4:
+
+        interest_rate = st.number_input(
+            "Annual Home Loan Interest Rate (%)",
+            min_value=1.0,
+            max_value=20.0,
+            value=8.5,
+            step=0.25,
+            key="aff_interest",
+            help="Assumed yearly interest rate on your home loan."
+        )
+
+    with col5:
+
+        loan_years = st.slider(
+            "Loan Tenure (Years)",
+            min_value=5,
+            max_value=30,
+            value=20,
+            key="aff_tenure",
+            help="Number of years taken to repay the loan."
+        )
+
+    # =====================================================
+    # 4. ADDITIONAL PROPERTY PURCHASE COSTS
+    # =====================================================
+
+    st.divider()
+    st.subheader("🧾 4. Additional Property Purchase Costs")
+
+    st.caption(
+        "Estimate additional expenses such as stamp duty, "
+        "registration and other purchase-related charges."
+    )
+
+    purchase_cost_percent = st.number_input(
+        "Estimated Additional Buying Costs (% of Property Price)",
+        min_value=0.0,
+        max_value=20.0,
+        value=7.0,
+        step=0.5,
+        key="aff_purchase_costs",
+        help="Estimated percentage for registration, stamp duty and other expenses."
+    )
+
+    st.caption(
+        "This is an assumption. Actual government charges and "
+        "other expenses may vary by location and property."
+    )
+
+    # =====================================================
+    # 5. FINANCIAL CALCULATIONS
+    # =====================================================
+
+    monthly_rate = interest_rate / 1200
+    number_of_payments = loan_years * 12
+
+    if monthly_rate > 0:
+
+        emi_factor = (
+            monthly_rate * (1 + monthly_rate) ** number_of_payments
+            / ((1 + monthly_rate) ** number_of_payments - 1)
+        )
+
+    else:
+
+        emi_factor = 1 / number_of_payments
+
+    # Assumed 35% monthly income limit
+    assumed_income_limit = monthly_income * 0.35
+
+    available_monthly_emi = max(
+        0,
+        assumed_income_limit - existing_emi - monthly_maintenance
+    )
+
+    affordable_loan = (
+        available_monthly_emi / emi_factor
+        if emi_factor > 0 else 0
+    )
+
+    down_fraction = down_payment_percent / 100
+    cost_fraction = purchase_cost_percent / 100
+
+    # Income-based property budget
+    income_budget = (
+        affordable_loan / (1 - down_fraction)
+        if down_fraction < 1 else 0
+    )
+
+    # Savings-based property budget
+    cash_budget = (
+        savings / (down_fraction + cost_fraction)
+        if down_fraction + cost_fraction > 0 else 0
+    )
+
+    # Final estimated maximum budget
+    estimated_home_budget = min(income_budget, cash_budget)
+
+    estimated_down_payment = estimated_home_budget * down_fraction
+    estimated_extra_costs = estimated_home_budget * cost_fraction
+
+    estimated_loan = max(
+        0,
+        estimated_home_budget - estimated_down_payment
+    )
+
+    estimated_emi = estimated_loan * emi_factor
+
+    estimated_monthly_total = (
+        estimated_emi + monthly_maintenance + existing_emi
+    )
+
+    total_interest = (
+        estimated_emi * number_of_payments - estimated_loan
+    )
+
+    total_loan_repayment = estimated_emi * number_of_payments
+
+    initial_cash_required = (
+        estimated_down_payment + estimated_extra_costs
+    )
+
+    remaining_savings = savings - initial_cash_required
+
+    # =====================================================
+    # 6. AFFORDABILITY RESULTS
+    # =====================================================
+
+    st.divider()
+    st.subheader("📊 5. Your Home Affordability Results")
+
+    st.caption(
+        "These results estimate the home price you may afford "
+        "based on your financial inputs and selected loan settings."
+    )
+
+    r1, r2, r3 = st.columns(3)
+
+    r1.metric(
+        "Maximum Estimated Home Budget",
+        f"₹{estimated_home_budget / 100000:.2f} L"
+    )
+
+    r2.metric(
+        "Estimated Home Loan Amount",
+        f"₹{estimated_loan / 100000:.2f} L"
+    )
+
+    r3.metric(
+        "Estimated Monthly EMI",
+        f"₹{estimated_emi:,.0f}"
+    )
+
+    r4, r5, r6 = st.columns(3)
+
+    r4.metric(
+        "Required Down Payment",
+        f"₹{estimated_down_payment:,.0f}"
+    )
+
+    r5.metric(
+        "Estimated Buying Expenses",
+        f"₹{estimated_extra_costs:,.0f}"
+    )
+
+    r6.metric(
+        "Total Initial Cash Required",
+        f"₹{initial_cash_required:,.0f}"
+    )
+
+    # =====================================================
+    # 7. SELECTED PROPERTY AFFORDABILITY CHECK
+    # =====================================================
+
+    st.divider()
+    st.subheader("🔍 6. Can You Afford This Selected Property?")
+
+    selected_price = price_lakh * 100000
+
+    selected_down_payment = selected_price * down_fraction
+    selected_extra_cost = selected_price * cost_fraction
+
+    selected_loan = selected_price - selected_down_payment
+
+    selected_emi = selected_loan * emi_factor
+
+    selected_initial_cash = (
+        selected_down_payment + selected_extra_cost
+    )
+
+    selected_monthly_outgo = (
+        selected_emi + monthly_maintenance + existing_emi
+    )
+
+    selected_income_ratio = (
+        selected_monthly_outgo / monthly_income * 100
+        if monthly_income > 0 else 0
+    )
+
+    cash_shortfall = max(0, selected_initial_cash - savings)
+
+    budget_difference = estimated_home_budget - selected_price
+
+    a1, a2, a3 = st.columns(3)
+
+    a1.metric(
+        "Selected Property Price",
+        f"₹{selected_price / 100000:.2f} L"
+    )
+
+    a2.metric(
+        "Estimated EMI for This Property",
+        f"₹{selected_emi:,.0f}"
+    )
+
+    a3.metric(
+        "Initial Cash Required",
+        f"₹{selected_initial_cash:,.0f}"
+    )
 
     if selected_price <= estimated_home_budget and cash_shortfall == 0:
 
         st.success(
-            "Your selected property fits within the "
-            "calculator's estimated budget and savings limit."
+            "The selected property is within your estimated "
+            "income-based budget and available savings."
+        )
+
+    elif selected_price > estimated_home_budget:
+
+        st.warning(
+            f"The selected property is approximately "
+            f"₹{abs(budget_difference) / 100000:.2f} lakh "
+            "above your estimated affordable budget."
         )
 
     else:
 
-        st.info(
-            "Consider a lower-priced property, a larger "
-            "down payment or additional savings."
+        st.warning(
+            f"You need approximately ₹{cash_shortfall:,.0f} "
+            "more savings for the estimated initial payment."
         )
 
-st.write("### Understanding Your Results")
+    st.metric(
+        "Monthly Housing Outgo as % of Income",
+        f"{selected_income_ratio:.1f}%"
+    )
 
-st.markdown(
-    """
+    # =====================================================
+    # 8. LOAN REPAYMENT SUMMARY
+    # =====================================================
+
+    st.divider()
+    st.subheader("📈 7. Loan Repayment Summary")
+
+    loan1, loan2, loan3 = st.columns(3)
+
+    loan1.metric(
+        "Total Loan Repayment",
+        f"₹{total_loan_repayment:,.0f}"
+    )
+
+    loan2.metric(
+        "Total Estimated Interest",
+        f"₹{total_interest:,.0f}"
+    )
+
+    loan3.metric(
+        "Loan Duration",
+        f"{loan_years} Years"
+    )
+
+    st.caption(
+        "Total repayment includes the estimated principal "
+        "and interest across the selected loan tenure."
+    )
+
+    # =====================================================
+    # 9. VISUAL FINANCIAL ANALYSIS
+    # =====================================================
+
+    st.divider()
+    st.subheader("📊 8. Visual Financial Analysis")
+
+    chart1, chart2 = st.columns(2)
+
+    with chart1:
+
+
+        st.markdown("#### 🏦 Loan Principal vs Interest")
+
+        loan_data = pd.DataFrame({
+            "Category": ["Loan Principal", "Total Interest"],
+            "Amount": [
+                estimated_loan,
+                max(0, total_interest)
+            ]
+        })
+
+        fig1 = px.pie(
+            loan_data,
+            names="Category",
+            values="Amount",
+            hole=0.65,
+            color="Category",
+            color_discrete_sequence=["#60A5FA", "#A78BFA"]
+        )
+
+        fig1.update_traces(
+            textinfo="percent",
+            textfont_size=15,
+            marker=dict(
+                line=dict(
+                    color="rgba(255,255,255,0.8)",
+                    width=3
+                )
+            ),
+            hovertemplate=(
+                "<b>%{label}</b><br>"
+                "Amount: ₹%{value:,.0f}<br>"
+                "Percentage: %{percent}"
+                "<extra></extra>"
+            )
+        )
+
+        fig1.update_layout(
+            paper_bgcolor="rgba(255,255,255,0)",
+            plot_bgcolor="rgba(255,255,255,0)",
+            font=dict(color="#243B53", size=13),
+            height=400,
+            showlegend=True,
+            legend=dict(
+                orientation="h",
+                y=-0.08,
+                x=0.5,
+                xanchor="center"
+            ),
+            margin=dict(l=15, r=15, t=30, b=30)
+        )
+
+        st.plotly_chart(
+            fig1,
+            use_container_width=True,
+            config={"displayModeBar": False}
+        )
+  
+
+    with chart2:
+
+        st.markdown("#### 💳 Monthly Expense Breakdown")
+
+        expense_data = pd.DataFrame({
+            "Expense": [
+                "New Home EMI",
+                "Existing EMIs",
+                "Maintenance"
+            ],
+            "Amount": [
+                estimated_emi,
+                existing_emi,
+                monthly_maintenance
+            ]
+        })
+
+        fig2 = px.bar(
+            expense_data,
+            x="Amount",
+            y="Expense",
+            orientation="h",
+            color="Expense",
+            text="Amount",
+            color_discrete_sequence=[
+                "#60A5FA",
+                "#A78BFA",
+                "#34D399"
+            ]
+        )
+
+        fig2.update_traces(
+            texttemplate="₹%{x:,.0f}",
+            textposition="outside",
+            marker_line_width=0
+        )
+
+        fig2.update_layout(
+            paper_bgcolor="rgba(255,255,255,0)",
+            plot_bgcolor="rgba(255,255,255,0)",
+            font=dict(color="#243B53", size=13),
+            showlegend=False,
+            height=400,
+            margin=dict(l=20, r=50, t=30, b=20),
+            xaxis=dict(
+                title="Monthly Amount (₹)",
+                showgrid=True,
+                gridcolor="rgba(100,140,200,0.15)"
+            ),
+            yaxis=dict(showgrid=False)
+        )
+
+        st.plotly_chart(
+            fig2,
+            use_container_width=True,
+            config={"displayModeBar": False}
+        )
+    
+
+    # =====================================================
+    # 10. FINANCIAL RECOMMENDATION
+    # =====================================================
+
+    st.divider()
+    st.subheader("💡 9. Financial Recommendation")
+
+    if monthly_income == 0:
+
+        st.warning(
+            "Enter your monthly household income "
+            "to calculate your affordability."
+        )
+
+    elif estimated_home_budget <= 0:
+
+        st.warning(
+            "Your current income or savings may not be "
+            "sufficient for the selected loan assumptions. "
+            "Review your financial inputs."
+        )
+
+    else:
+
+        if selected_price <= estimated_home_budget and cash_shortfall == 0:
+
+            st.success(
+                "Your selected property fits within the "
+                "calculator's estimated budget and savings limit."
+            )
+
+        else:
+
+            st.info(
+                "Consider a lower-priced property, a larger "
+                "down payment or additional savings."
+            )
+
+    st.write("### Understanding Your Results")
+
+    st.markdown(
+        """
     - **Home Budget:** Estimated maximum property price.
     - **Down Payment:** Your contribution towards the property.
     - **Loan Amount:** Estimated amount borrowed from a lender.
@@ -5282,241 +5314,243 @@ st.markdown(
     - **Buying Expenses:** Estimated additional purchase costs.
     - **Total Monthly Outgo:** New EMI, existing EMIs and maintenance.
     """
-)
-
-# =====================================================
-# 11. DOWNLOAD FINANCIAL REPORT
-# =====================================================
-
-st.divider()
-st.subheader("📥 10. Download Your Financial Report")
-
-financial_report = pd.DataFrame([{
-    "Location": location,
-    "Property Type": property_type,
-    "Property Price (₹)": selected_price,
-    "Monthly Income (₹)": monthly_income,
-    "Existing EMIs (₹)": existing_emi,
-    "Available Savings (₹)": savings,
-    "Down Payment (%)": down_payment_percent,
-    "Interest Rate (%)": interest_rate,
-    "Loan Tenure (Years)": loan_years,
-    "Estimated Home Budget (₹)": estimated_home_budget,
-    "Estimated Loan (₹)": estimated_loan,
-    "Estimated Monthly EMI (₹)": estimated_emi,
-    "Estimated Buying Costs (₹)": estimated_extra_costs,
-    "Initial Cash Required (₹)": selected_initial_cash,
-    "Total Monthly Outgo (₹)": selected_monthly_outgo,
-    "Estimated Total Interest (₹)": total_interest
-}])
-
-st.download_button(
-    "📄 Download Home Affordability Report (CSV)",
-    data=financial_report.to_csv(index=False).encode("utf-8"),
-    file_name="home_affordability_report.csv",
-    mime="text/csv",
-    use_container_width=True
-)
-
-st.caption(
-    "All figures are estimates based on user inputs and "
-    "illustrative assumptions. This tool is not a bank approval, "
-    "loan offer, property valuation or financial advice."
-)
-
-# ==========================================
-# SMART PROPERTY ANALYZER — LIVE API INSIGHTS
-# ==========================================
-
-st.divider()
-st.header("🏡 Smart Property Risk & Opportunity Analyzer")
-st.write("Review the current live search results and the selected property's available listing facts.")
-st.subheader("📍 1. Live Locality & Listing Analysis")
-
-if _live_comparable_df.empty:
-    st.info("Search a property above to generate live locality and listing insights. The dashboard will not substitute old CSV locality records.")
-else:
-    _api_rows = _live_comparable_df.copy()
-    _api_prices = pd.to_numeric(_api_rows.get("price_lakh"), errors="coerce")
-    _api_areas = pd.to_numeric(_api_rows.get("area_sqft"), errors="coerce")
-    _api_rents = pd.to_numeric(_api_rows.get("monthly_rent"), errors="coerce")
-    _api_types = _api_rows.get("property_type", pd.Series(dtype=str)).dropna().astype(str)
-    _api_bhk = pd.to_numeric(_api_rows.get("bedrooms"), errors="coerce")
-    _median_price = _api_prices.median() if not _api_prices.empty else float("nan")
-    _median_area = _api_areas.median() if not _api_areas.empty else float("nan")
-    _median_rent = _api_rents.median() if not _api_rents.empty else float("nan")
-    _median_bhk = _api_bhk.median() if not _api_bhk.empty else float("nan")
-    _l1, _l2, _l3, _l4 = st.columns(4)
-    _l1.metric("Live Listings Analysed", len(_api_rows))
-    _l2.metric("Median Asking Price", f"₹{_median_price:,.1f} L" if pd.notna(_median_price) else "Not supplied")
-    _l3.metric("Median Area", f"{_median_area:,.0f} sq. ft." if pd.notna(_median_area) else "Not supplied")
-    _l4.metric("Median Bedrooms", f"{_median_bhk:.1f} BHK" if pd.notna(_median_bhk) else "Not supplied")
-    if pd.notna(_median_rent):
-        st.metric("Median Monthly Rent supplied by API", f"₹{_median_rent:,.0f}")
-    if not _api_types.empty:
-        _type_counts = _api_types.value_counts().rename_axis("Property Type").reset_index(name="Listings")
-        st.markdown("#### Property mix in current API results")
-        _type_fig = px.pie(_type_counts, names="Property Type", values="Listings", hole=0.55)
-        _type_fig.update_layout(paper_bgcolor="rgba(255,255,255,0)", plot_bgcolor="rgba(255,255,255,0)", font=dict(color="#243B53"), height=340)
-        st.plotly_chart(_type_fig, use_container_width=True, config={"displayModeBar": False})
-    st.caption("Only fields returned by the live listing provider are analysed. Water supply, power cuts, internet quality and hospital distance are not inferred when the API does not provide them.")
-    with st.expander("View normalised live API listing data"):
-        _show_cols = [c for c in ["property_name", "location", "property_type", "price_lakh", "area_sqft", "monthly_rent", "building_age", "bedrooms", "price_per_sqft"] if c in _api_rows.columns]
-        st.dataframe(_api_rows[_show_cols], use_container_width=True, hide_index=True)
-
-
-# ==========================================
-# FEATURE 2: FUTURE INVESTMENT ANALYSIS
-# ==========================================
-
-st.divider()
-st.markdown('<div id="investment-analysis"></div>', unsafe_allow_html=True)
-st.subheader("📈 2. Future Investment Analysis")
-
-st.write(
-    "Estimate possible future property values "
-    "using different annual growth assumptions."
-)
-
-col3, col4 = st.columns(2)
-
-with col3:
-    property_price = st.number_input(
-        "Current Property Price (₹ lakh)",
-        min_value=1.0,
-        value=max(1.0, float(price_lakh)) if price_lakh > 0 else 50.0,
-        step=1.0,
-        key="new_property_price"
     )
 
-    monthly_rent = st.number_input(
-        "Expected Monthly Rent (₹)",
-        min_value=0,
-        value=max(0, int(monthly_rent)),
-        step=1000,
-        key="new_monthly_rent"
+    # =====================================================
+    # 11. DOWNLOAD FINANCIAL REPORT
+    # =====================================================
+
+    st.divider()
+    st.subheader("📥 10. Download Your Financial Report")
+
+    financial_report = pd.DataFrame([{
+        "Location": location,
+        "Property Type": property_type,
+        "Property Price (₹)": selected_price,
+        "Monthly Income (₹)": monthly_income,
+        "Existing EMIs (₹)": existing_emi,
+        "Available Savings (₹)": savings,
+        "Down Payment (%)": down_payment_percent,
+        "Interest Rate (%)": interest_rate,
+        "Loan Tenure (Years)": loan_years,
+        "Estimated Home Budget (₹)": estimated_home_budget,
+        "Estimated Loan (₹)": estimated_loan,
+        "Estimated Monthly EMI (₹)": estimated_emi,
+        "Estimated Buying Costs (₹)": estimated_extra_costs,
+        "Initial Cash Required (₹)": selected_initial_cash,
+        "Total Monthly Outgo (₹)": selected_monthly_outgo,
+        "Estimated Total Interest (₹)": total_interest
+    }])
+
+    st.download_button(
+        "📄 Download Home Affordability Report (CSV)",
+        data=financial_report.to_csv(index=False).encode("utf-8"),
+        file_name="home_affordability_report.csv",
+        mime="text/csv",
+        use_container_width=True
     )
 
-with col4:
-    annual_expenses = st.number_input(
-        "Annual Maintenance and Other Costs (₹)",
-        min_value=0,
-        value=30000,
-        step=5000,
-        key="new_annual_expenses"
+    st.caption(
+        "All figures are estimates based on user inputs and "
+        "illustrative assumptions. This tool is not a bank approval, "
+        "loan offer, property valuation or financial advice."
     )
 
-    years = st.slider(
-        "Investment Period (Years)",
-        min_value=1,
-        max_value=10,
-        value=5,
-        key="new_investment_years"
+
+with _sp_risk:
+    # ==========================================
+    # SMART PROPERTY ANALYZER — LIVE API INSIGHTS
+    # ==========================================
+
+    st.divider()
+    st.header("🏡 Smart Property Risk & Opportunity Analyzer")
+    st.write("Review the current live search results and the selected property's available listing facts.")
+    st.subheader("📍 1. Live Locality & Listing Analysis")
+
+    if _live_comparable_df.empty:
+        st.info("Search a property above to generate live locality and listing insights. The dashboard will not substitute old CSV locality records.")
+    else:
+        _api_rows = _live_comparable_df.copy()
+        _api_prices = pd.to_numeric(_api_rows.get("price_lakh"), errors="coerce")
+        _api_areas = pd.to_numeric(_api_rows.get("area_sqft"), errors="coerce")
+        _api_rents = pd.to_numeric(_api_rows.get("monthly_rent"), errors="coerce")
+        _api_types = _api_rows.get("property_type", pd.Series(dtype=str)).dropna().astype(str)
+        _api_bhk = pd.to_numeric(_api_rows.get("bedrooms"), errors="coerce")
+        _median_price = _api_prices.median() if not _api_prices.empty else float("nan")
+        _median_area = _api_areas.median() if not _api_areas.empty else float("nan")
+        _median_rent = _api_rents.median() if not _api_rents.empty else float("nan")
+        _median_bhk = _api_bhk.median() if not _api_bhk.empty else float("nan")
+        _l1, _l2, _l3, _l4 = st.columns(4)
+        _l1.metric("Live Listings Analysed", len(_api_rows))
+        _l2.metric("Median Asking Price", f"₹{_median_price:,.1f} L" if pd.notna(_median_price) else "Not supplied")
+        _l3.metric("Median Area", f"{_median_area:,.0f} sq. ft." if pd.notna(_median_area) else "Not supplied")
+        _l4.metric("Median Bedrooms", f"{_median_bhk:.1f} BHK" if pd.notna(_median_bhk) else "Not supplied")
+        if pd.notna(_median_rent):
+            st.metric("Median Monthly Rent supplied by API", f"₹{_median_rent:,.0f}")
+        if not _api_types.empty:
+            _type_counts = _api_types.value_counts().rename_axis("Property Type").reset_index(name="Listings")
+            st.markdown("#### Property mix in current API results")
+            _type_fig = px.pie(_type_counts, names="Property Type", values="Listings", hole=0.55)
+            _type_fig.update_layout(paper_bgcolor="rgba(255,255,255,0)", plot_bgcolor="rgba(255,255,255,0)", font=dict(color="#243B53"), height=340)
+            st.plotly_chart(_type_fig, use_container_width=True, config={"displayModeBar": False})
+        st.caption("Only fields returned by the live listing provider are analysed. Water supply, power cuts, internet quality and hospital distance are not inferred when the API does not provide them.")
+        with st.expander("View normalised live API listing data"):
+            _show_cols = [c for c in ["property_name", "location", "property_type", "price_lakh", "area_sqft", "monthly_rent", "building_age", "bedrooms", "price_per_sqft"] if c in _api_rows.columns]
+            st.dataframe(_api_rows[_show_cols], use_container_width=True, hide_index=True)
+
+
+    # ==========================================
+    # FEATURE 2: FUTURE INVESTMENT ANALYSIS
+    # ==========================================
+
+    st.divider()
+    st.markdown('<div id="investment-analysis"></div>', unsafe_allow_html=True)
+    st.subheader("📈 2. Future Investment Analysis")
+
+    st.write(
+        "Estimate possible future property values "
+        "using different annual growth assumptions."
     )
 
-st.caption(
-    "Growth rates below are assumptions, not predictions "
-    "based on verified market data."
-)
+    col3, col4 = st.columns(2)
 
-col5, col6, col7 = st.columns(3)
-
-with col5:
-    conservative_growth = st.number_input(
-        "Conservative Growth (%)",
-        min_value=-20.0,
-        max_value=30.0,
-        value=2.0,
-        step=1.0,
-        key="new_conservative_growth"
-    )
-
-with col6:
-    base_growth = st.number_input(
-        "Base Growth (%)",
-        min_value=-20.0,
-        max_value=30.0,
-        value=5.0,
-        step=1.0,
-        key="new_base_growth"
-    )
-
-with col7:
-    optimistic_growth = st.number_input(
-        "Optimistic Growth (%)",
-        min_value=-20.0,
-        max_value=30.0,
-        value=8.0,
-        step=1.0,
-        key="new_optimistic_growth"
-    )
-
-# Estimate future prices using compound growth.
-current_price_rupees = property_price * 100000
-
-scenarios = {
-    "Conservative": conservative_growth,
-    "Base": base_growth,
-    "Optimistic": optimistic_growth
-}
-
-results = []
-
-for scenario, growth in scenarios.items():
-    future_value = current_price_rupees * (
-        1 + growth / 100
-    ) ** years
-
-    results.append({
-        "Scenario": scenario,
-        "Annual Growth (%)": growth,
-        "Future Property Value (₹ lakh)": round(
-            future_value / 100000, 2
-        ),
-        "Price Change (₹ lakh)": round(
-            (future_value - current_price_rupees) / 100000,
-            2
+    with col3:
+        property_price = st.number_input(
+            "Current Property Price (₹ lakh)",
+            min_value=1.0,
+            value=max(1.0, float(price_lakh)) if price_lakh > 0 else 50.0,
+            step=1.0,
+            key="new_property_price"
         )
-    })
 
-st.write(f"### Estimated Value After {years} Years")
+        monthly_rent = st.number_input(
+            "Expected Monthly Rent (₹)",
+            min_value=0,
+            value=max(0, int(monthly_rent)),
+            step=1000,
+            key="new_monthly_rent"
+        )
 
-st.dataframe(
-    results,
-    use_container_width=True,
-    hide_index=True
-)
+    with col4:
+        annual_expenses = st.number_input(
+            "Annual Maintenance and Other Costs (₹)",
+            min_value=0,
+            value=30000,
+            step=5000,
+            key="new_annual_expenses"
+        )
 
-# Calculate estimated net rental yield.
-annual_rent = monthly_rent * 12
-net_annual_rent = annual_rent - annual_expenses
+        years = st.slider(
+            "Investment Period (Years)",
+            min_value=1,
+            max_value=10,
+            value=5,
+            key="new_investment_years"
+        )
 
-net_rental_yield = (
-    net_annual_rent / current_price_rupees
-) * 100
+    st.caption(
+        "Growth rates below are assumptions, not predictions "
+        "based on verified market data."
+    )
 
-st.metric(
-    "Estimated Net Rental Yield",
-    f"{net_rental_yield:.2f}%"
-)
+    col5, col6, col7 = st.columns(3)
 
-st.metric(
-    "Estimated Annual Rent After Expenses",
-    f"₹{net_annual_rent:,.0f}"
-)
+    with col5:
+        conservative_growth = st.number_input(
+            "Conservative Growth (%)",
+            min_value=-20.0,
+            max_value=30.0,
+            value=2.0,
+            step=1.0,
+            key="new_conservative_growth"
+        )
 
-st.caption(
-    "Net rental yield here deducts only the expenses entered. "
-    "It excludes loan interest, taxes, vacancy and other "
-    "costs unless included above. Future values are estimates, "
-    "not guaranteed returns."
-)
+    with col6:
+        base_growth = st.number_input(
+            "Base Growth (%)",
+            min_value=-20.0,
+            max_value=30.0,
+            value=5.0,
+            step=1.0,
+            key="new_base_growth"
+        )
+
+    with col7:
+        optimistic_growth = st.number_input(
+            "Optimistic Growth (%)",
+            min_value=-20.0,
+            max_value=30.0,
+            value=8.0,
+            step=1.0,
+            key="new_optimistic_growth"
+        )
+
+    # Estimate future prices using compound growth.
+    current_price_rupees = property_price * 100000
+
+    scenarios = {
+        "Conservative": conservative_growth,
+        "Base": base_growth,
+        "Optimistic": optimistic_growth
+    }
+
+    results = []
+
+    for scenario, growth in scenarios.items():
+        future_value = current_price_rupees * (
+            1 + growth / 100
+        ) ** years
+
+        results.append({
+            "Scenario": scenario,
+            "Annual Growth (%)": growth,
+            "Future Property Value (₹ lakh)": round(
+                future_value / 100000, 2
+            ),
+            "Price Change (₹ lakh)": round(
+                (future_value - current_price_rupees) / 100000,
+                2
+            )
+        })
+
+    st.write(f"### Estimated Value After {years} Years")
+
+    st.dataframe(
+        results,
+        use_container_width=True,
+        hide_index=True
+    )
+
+    # Calculate estimated net rental yield.
+    annual_rent = monthly_rent * 12
+    net_annual_rent = annual_rent - annual_expenses
+
+    net_rental_yield = (
+        net_annual_rent / current_price_rupees
+    ) * 100
+
+    st.metric(
+        "Estimated Net Rental Yield",
+        f"{net_rental_yield:.2f}%"
+    )
+
+    st.metric(
+        "Estimated Annual Rent After Expenses",
+        f"₹{net_annual_rent:,.0f}"
+    )
+
+    st.caption(
+        "Net rental yield here deducts only the expenses entered. "
+        "It excludes loan interest, taxes, vacancy and other "
+        "costs unless included above. Future values are estimates, "
+        "not guaranteed returns."
+    )
 
 
-# Voice conversation and audio playback are embedded in the main India property-search panel.
+    # Voice conversation and audio playback are embedded in the main India property-search panel.
 
-# Premium blue liquid-orb signature + branded closing section
-st.components.v1.html(r"""
+    # Premium blue liquid-orb signature + branded closing section
+    st.components.v1.html(r"""
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
 *{box-sizing:border-box}
 html,body{margin:0;background:transparent;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Helvetica Neue",Inter,sans-serif}
@@ -5570,8 +5604,8 @@ html,body{margin:0;background:transparent;font-family:-apple-system,BlinkMacSyst
 </script></body></html>
 """, height=710, scrolling=False)
 
-# Final visible full-page motion layer (added after all previous CSS).
-st.markdown(r"""
+    # Final visible full-page motion layer (added after all previous CSS).
+    st.markdown(r"""
 <style>
 /* ===============================================================
    SMARTPROPERTY AI — FOUR FULL-PAGE 3D MOTION ENVIRONMENTS
@@ -5845,8 +5879,8 @@ st.markdown(r"""
 
 
 
-# DRIFT-inspired forest-glass visual skin — UI-only override.
-st.markdown(r"""<style>
+    # DRIFT-inspired forest-glass visual skin — UI-only override.
+    st.markdown(r"""<style>
 :root{--sp-bg:#070b08;--sp-panel:rgba(18,29,19,.68);--sp-panel-strong:rgba(21,35,22,.84);--sp-border:rgba(205,255,174,.19);--sp-lime:#c8ff83;--sp-lime-soft:#a9d979;--sp-text:#edf4e9;--sp-muted:#aab9a2}
 .stApp{background:radial-gradient(ellipse at 78% 10%,rgba(102,151,63,.17),transparent 34%),radial-gradient(ellipse at 12% 38%,rgba(73,119,58,.13),transparent 36%),linear-gradient(135deg,#060906 0%,#0b120c 48%,#080d09 100%)!important;color:var(--sp-text)!important;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
 .stApp [data-testid="stAppViewContainer"],.stApp [data-testid="stMain"],.stApp [data-testid="stMainBlockContainer"],.stApp .block-container{background:transparent!important}
@@ -5885,6 +5919,6 @@ section[data-testid="stSidebar"] h1,section[data-testid="stSidebar"] h2,section[
 @media(prefers-reduced-motion:reduce){.stApp *{scroll-behavior:auto!important;transition-duration:.01ms!important}}
 </style>""",unsafe_allow_html=True)
 
-# DRIFT-style pointer-responsive glass motion (UI only; no model/backend changes)
-st.markdown('\n<style>\n/* DRIFT-inspired dark glass UI — visual-only override */\n:root{\n --sp-bg:#070b08; --sp-panel:rgba(17,28,18,.60);\n --sp-border:rgba(206,255,177,.20); --sp-lime:#c4ff69;\n --sp-ink:#edf4e7; --sp-muted:#aab5a2;\n}\n.stApp{\n background:\n  radial-gradient(ellipse at 50% calc(18% + var(--sp-pointer-y,0px)*.08),rgba(108,159,55,.20),transparent 48%),\n  radial-gradient(ellipse at calc(12% + var(--sp-pointer-x,0px)*.06) 78%,rgba(51,100,57,.16),transparent 40%),\n  linear-gradient(145deg,#070b08,#101910 52%,#070b08)!important;\n color:var(--sp-ink)!important;\n}\n.stApp, .stApp p, .stApp label, .stApp span, .stApp div{ color:inherit; }\n.block-container{position:relative;z-index:1;max-width:1440px!important;padding-top:2rem!important}\nh1,h2,h3,h4,[data-testid="stMarkdownContainer"] h1,[data-testid="stMarkdownContainer"] h2{\n color:#eff5e9!important; letter-spacing:-.045em!important; font-weight:400!important;\n}\np,.stCaption{color:var(--sp-muted)!important}\nsection[data-testid="stSidebar"]{\n background:rgba(9,16,11,.76)!important;\n border-right:1px solid var(--sp-border)!important;\n backdrop-filter:blur(28px) saturate(145%)!important;\n}\nsection[data-testid="stSidebar"] *{color:#e6eddf!important}\n.stApp [data-testid="stVerticalBlockBorderWrapper"],\n.stApp [data-testid="stExpander"],\n.stApp [data-testid="stDataFrame"],\n.stApp [data-testid="stTable"],\n.stApp [data-testid="stMetric"],\n.stApp [data-testid="stForm"]{\n background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;\n border:1px solid var(--sp-border)!important;\n border-radius:20px!important;\n backdrop-filter:blur(22px) saturate(145%)!important;\n box-shadow:0 18px 60px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07)!important;\n}\n.stApp [data-testid="stVerticalBlockBorderWrapper"]{\n transform:perspective(1100px) rotateX(calc(var(--sp-tilt-y,0deg)*.18)) rotateY(calc(var(--sp-tilt-x,0deg)*.18));\n transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s,background .3s;\n}\n.stApp [data-testid="stVerticalBlockBorderWrapper"]:hover{\n border-color:rgba(196,255,105,.42)!important;\n}\n.stApp [data-testid="stMetricValue"]{color:var(--sp-lime)!important}\n.stApp button[kind="primary"],.stApp button[kind="secondary"]{\n border-radius:999px!important; transition:transform .22s,box-shadow .22s,background .22s!important;\n}\n.stApp button[kind="primary"]{\n background:var(--sp-lime)!important;color:#17210e!important;border:1px solid rgba(225,255,196,.8)!important;\n box-shadow:0 8px 28px rgba(160,230,83,.16)!important;\n}\n.stApp button:hover{transform:translateY(-2px)!important;box-shadow:0 10px 30px rgba(169,230,110,.15)!important}\n.stApp input,.stApp textarea,[data-baseweb="select"]>div{\n background:rgba(255,255,255,.055)!important;color:#f0f5eb!important;\n border:1px solid rgba(205,245,183,.22)!important;border-radius:13px!important;\n}\n.stApp [data-baseweb="select"] *{color:#eef4e8!important}\n.stApp hr{border-color:rgba(210,245,190,.15)!important}\n.stApp a{color:var(--sp-lime)!important}\n.stApp [data-testid="stAppViewContainer"]{overflow-x:hidden}\n@media(hover:hover) and (pointer:fine){\n .stApp [data-testid="stVerticalBlockBorderWrapper"]:hover{\n  transform:perspective(1100px) rotateX(var(--sp-tilt-y,0deg)) rotateY(var(--sp-tilt-x,0deg)) translateY(-3px);\n }\n}\n@media(prefers-reduced-motion:reduce){\n .stApp *, .stApp *::before,.stApp *::after{transition:none!important;animation:none!important;transform:none!important}\n}\n</style>\n', unsafe_allow_html=True)
-st.components.v1.html("\n<script>\n(function(){\n try{\n  const d=window.parent.document, w=window.parent;\n  if(w.__smartPropertyDriftMotionInstalled) return;\n  w.__smartPropertyDriftMotionInstalled=true;\n  const root=d.documentElement;\n  let raf=0, px=0, py=0;\n  function move(e){\n    const x=(e.clientX/w.innerWidth-.5), y=(e.clientY/w.innerHeight-.5);\n    px=x; py=y;\n    if(raf) return;\n    raf=w.requestAnimationFrame(()=>{\n      root.style.setProperty('--sp-pointer-x',(px*100).toFixed(1)+'px');\n      root.style.setProperty('--sp-pointer-y',(py*100).toFixed(1)+'px');\n      root.style.setProperty('--sp-tilt-x',(px*5).toFixed(2)+'deg');\n      root.style.setProperty('--sp-tilt-y',(-py*5).toFixed(2)+'deg');\n      raf=0;\n    });\n  }\n  d.addEventListener('pointermove',move,{passive:true});\n  d.addEventListener('pointerleave',()=> {\n    root.style.setProperty('--sp-tilt-x','0deg');\n    root.style.setProperty('--sp-tilt-y','0deg');\n  },{passive:true});\n  // Touch drag creates a subtle parallax response on mobile too.\n  d.addEventListener('touchmove',e=>{\n    if(!e.touches || !e.touches[0]) return;\n    move({clientX:e.touches[0].clientX,clientY:e.touches[0].clientY});\n  },{passive:true});\n }catch(e){}\n})();\n</script>\n", height=0, scrolling=False)
+    # DRIFT-style pointer-responsive glass motion (UI only; no model/backend changes)
+    st.markdown('\n<style>\n/* DRIFT-inspired dark glass UI — visual-only override */\n:root{\n --sp-bg:#070b08; --sp-panel:rgba(17,28,18,.60);\n --sp-border:rgba(206,255,177,.20); --sp-lime:#c4ff69;\n --sp-ink:#edf4e7; --sp-muted:#aab5a2;\n}\n.stApp{\n background:\n  radial-gradient(ellipse at 50% calc(18% + var(--sp-pointer-y,0px)*.08),rgba(108,159,55,.20),transparent 48%),\n  radial-gradient(ellipse at calc(12% + var(--sp-pointer-x,0px)*.06) 78%,rgba(51,100,57,.16),transparent 40%),\n  linear-gradient(145deg,#070b08,#101910 52%,#070b08)!important;\n color:var(--sp-ink)!important;\n}\n.stApp, .stApp p, .stApp label, .stApp span, .stApp div{ color:inherit; }\n.block-container{position:relative;z-index:1;max-width:1440px!important;padding-top:2rem!important}\nh1,h2,h3,h4,[data-testid="stMarkdownContainer"] h1,[data-testid="stMarkdownContainer"] h2{\n color:#eff5e9!important; letter-spacing:-.045em!important; font-weight:400!important;\n}\np,.stCaption{color:var(--sp-muted)!important}\nsection[data-testid="stSidebar"]{\n background:rgba(9,16,11,.76)!important;\n border-right:1px solid var(--sp-border)!important;\n backdrop-filter:blur(28px) saturate(145%)!important;\n}\nsection[data-testid="stSidebar"] *{color:#e6eddf!important}\n.stApp [data-testid="stVerticalBlockBorderWrapper"],\n.stApp [data-testid="stExpander"],\n.stApp [data-testid="stDataFrame"],\n.stApp [data-testid="stTable"],\n.stApp [data-testid="stMetric"],\n.stApp [data-testid="stForm"]{\n background:linear-gradient(135deg,rgba(255,255,255,.075),rgba(255,255,255,.018))!important;\n border:1px solid var(--sp-border)!important;\n border-radius:20px!important;\n backdrop-filter:blur(22px) saturate(145%)!important;\n box-shadow:0 18px 60px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.07)!important;\n}\n.stApp [data-testid="stVerticalBlockBorderWrapper"]{\n transform:perspective(1100px) rotateX(calc(var(--sp-tilt-y,0deg)*.18)) rotateY(calc(var(--sp-tilt-x,0deg)*.18));\n transition:transform .35s cubic-bezier(.2,.7,.2,1),border-color .3s,background .3s;\n}\n.stApp [data-testid="stVerticalBlockBorderWrapper"]:hover{\n border-color:rgba(196,255,105,.42)!important;\n}\n.stApp [data-testid="stMetricValue"]{color:var(--sp-lime)!important}\n.stApp button[kind="primary"],.stApp button[kind="secondary"]{\n border-radius:999px!important; transition:transform .22s,box-shadow .22s,background .22s!important;\n}\n.stApp button[kind="primary"]{\n background:var(--sp-lime)!important;color:#17210e!important;border:1px solid rgba(225,255,196,.8)!important;\n box-shadow:0 8px 28px rgba(160,230,83,.16)!important;\n}\n.stApp button:hover{transform:translateY(-2px)!important;box-shadow:0 10px 30px rgba(169,230,110,.15)!important}\n.stApp input,.stApp textarea,[data-baseweb="select"]>div{\n background:rgba(255,255,255,.055)!important;color:#f0f5eb!important;\n border:1px solid rgba(205,245,183,.22)!important;border-radius:13px!important;\n}\n.stApp [data-baseweb="select"] *{color:#eef4e8!important}\n.stApp hr{border-color:rgba(210,245,190,.15)!important}\n.stApp a{color:var(--sp-lime)!important}\n.stApp [data-testid="stAppViewContainer"]{overflow-x:hidden}\n@media(hover:hover) and (pointer:fine){\n .stApp [data-testid="stVerticalBlockBorderWrapper"]:hover{\n  transform:perspective(1100px) rotateX(var(--sp-tilt-y,0deg)) rotateY(var(--sp-tilt-x,0deg)) translateY(-3px);\n }\n}\n@media(prefers-reduced-motion:reduce){\n .stApp *, .stApp *::before,.stApp *::after{transition:none!important;animation:none!important;transform:none!important}\n}\n</style>\n', unsafe_allow_html=True)
+    st.components.v1.html("\n<script>\n(function(){\n try{\n  const d=window.parent.document, w=window.parent;\n  if(w.__smartPropertyDriftMotionInstalled) return;\n  w.__smartPropertyDriftMotionInstalled=true;\n  const root=d.documentElement;\n  let raf=0, px=0, py=0;\n  function move(e){\n    const x=(e.clientX/w.innerWidth-.5), y=(e.clientY/w.innerHeight-.5);\n    px=x; py=y;\n    if(raf) return;\n    raf=w.requestAnimationFrame(()=>{\n      root.style.setProperty('--sp-pointer-x',(px*100).toFixed(1)+'px');\n      root.style.setProperty('--sp-pointer-y',(py*100).toFixed(1)+'px');\n      root.style.setProperty('--sp-tilt-x',(px*5).toFixed(2)+'deg');\n      root.style.setProperty('--sp-tilt-y',(-py*5).toFixed(2)+'deg');\n      raf=0;\n    });\n  }\n  d.addEventListener('pointermove',move,{passive:true});\n  d.addEventListener('pointerleave',()=> {\n    root.style.setProperty('--sp-tilt-x','0deg');\n    root.style.setProperty('--sp-tilt-y','0deg');\n  },{passive:true});\n  // Touch drag creates a subtle parallax response on mobile too.\n  d.addEventListener('touchmove',e=>{\n    if(!e.touches || !e.touches[0]) return;\n    move({clientX:e.touches[0].clientX,clientY:e.touches[0].clientY});\n  },{passive:true});\n }catch(e){}\n})();\n</script>\n", height=0, scrolling=False)
