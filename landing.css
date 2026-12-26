@@ -606,3 +606,93 @@ section[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap:.85rem; }
     transition-duration:.01ms !important;
   }
 }
+
+
+/* ==========================================================
+   GLOBAL BLUE GLASS POLISH â€” applies beyond the hero
+========================================================== */
+.stApp [data-testid="stVerticalBlockBorderWrapper"],
+.stApp [data-testid="stForm"],
+.stApp [data-testid="stExpander"],
+.stApp [data-testid="stMetric"],
+.stApp [data-testid="stPlotlyChart"],
+.stApp [data-testid="stDataFrame"],
+.stApp [data-testid="stTable"],
+.stApp [data-testid="stAlert"],
+.stApp [data-testid="stFileUploader"] {
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+}
+.stApp [data-testid="stVerticalBlockBorderWrapper"]::after,
+.stApp [data-testid="stMetric"]::after,
+.stApp [data-testid="stForm"]::after,
+.stApp [data-testid="stExpander"]::after {
+  content:"";
+  position:absolute;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  border-radius:inherit;
+  background:linear-gradient(118deg,transparent 0%,rgba(255,255,255,.36) 22%,transparent 43%);
+  transform:translateX(-125%);
+  transition:transform .85s cubic-bezier(.2,.7,.2,1);
+}
+.stApp [data-testid="stVerticalBlockBorderWrapper"]:hover::after,
+.stApp [data-testid="stMetric"]:hover::after,
+.stApp [data-testid="stForm"]:hover::after,
+.stApp [data-testid="stExpander"]:hover::after {
+  transform:translateX(125%);
+}
+.stApp button,
+.stApp [data-testid="stDownloadButton"] button,
+.stApp [data-testid="stLinkButton"] a {
+  transition:transform .26s cubic-bezier(.2,.8,.2,1),box-shadow .26s ease,filter .26s ease !important;
+}
+.stApp button:hover,
+.stApp [data-testid="stDownloadButton"] button:hover,
+.stApp [data-testid="stLinkButton"] a:hover {
+  transform:translateY(-2px) perspective(700px) rotateX(1deg) !important;
+  filter:saturate(1.08);
+}
+.stApp [data-testid="stTextInput"] input:focus,
+.stApp [data-testid="stNumberInput"] input:focus,
+.stApp [data-testid="stTextArea"] textarea:focus,
+.stApp [data-baseweb="select"] > div:focus-within {
+  border-color:rgba(94,157,207,.82) !important;
+  box-shadow:0 0 0 3px rgba(117,181,226,.16),0 8px 22px rgba(44,91,132,.10),inset 0 1px 2px #fff !important;
+}
+.stApp [data-testid="stTabs"] [role="tab"]:focus-visible,
+.stApp button:focus-visible {
+  outline:3px solid rgba(104,169,216,.58) !important;
+  outline-offset:3px !important;
+}
+.sp-landing { will-change:transform; }
+.sp-house { perspective:1100px; }
+.sp-house svg { filter:drop-shadow(0 22px 24px rgba(4,21,37,.20)); }
+@media (hover:hover) and (pointer:fine) {
+  .sp-landing { transition:transform .45s cubic-bezier(.2,.8,.2,1),box-shadow .45s ease; }
+  .sp-landing:hover { box-shadow:0 34px 90px rgba(15,42,66,.29),inset 0 1px 2px rgba(255,255,255,.82),inset 0 -2px 0 rgba(3,17,29,.22); }
+}
+
+
+/* Dashboard shortcut rail retained from the former hero navigation. */
+.sp-hero-nav {
+  position:relative; z-index:4; display:flex; flex-wrap:wrap; gap:9px;
+  margin:0 0 0 auto; padding:13px 15px; width:max-content; max-width:100%;
+  border:1px solid rgba(223,241,255,.28); border-radius:20px;
+  background:rgba(211,233,251,.105);
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.18),0 12px 28px rgba(2,15,28,.12);
+  backdrop-filter:blur(20px) saturate(155%); -webkit-backdrop-filter:blur(20px) saturate(155%);
+}
+.sp-hero-nav a {
+  display:inline-flex; align-items:center; padding:9px 12px; border-radius:13px;
+  color:#e7f4ff !important; text-decoration:none !important; font-size:12px; font-weight:700;
+  border:1px solid rgba(224,242,255,.16); background:rgba(255,255,255,.055);
+  transition:transform .22s ease,background .22s ease,box-shadow .22s ease;
+}
+.sp-hero-nav a:hover {
+  transform:translateY(-2px); background:rgba(216,239,255,.17);
+  box-shadow:0 8px 20px rgba(0,0,0,.15),inset 0 1px 1px rgba(255,255,255,.22);
+}
+@media(max-width:700px) { .sp-hero-nav { width:100%; margin-top:14px; gap:6px; padding:10px; } .sp-hero-nav a {font-size:11px;padding:8px 10px;} }
